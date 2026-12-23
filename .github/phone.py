@@ -8,8 +8,11 @@ def adb(c,t=90,raw=False):
     return r.stdout if raw else (r.stdout+r.stderr).decode('utf8','replace').strip()
 def sh(c,t=90): return adb('shell '+json.dumps(c),t)
 n=[0]
+def alive():
+    if 'device' in adb('get-state',20).split(): return True
+    say('가상 휴대폰이 꺼졌다'); print(open('/tmp/emu.log').read()[-1500:]); log.close(); sys.exit(0)
 def shot(name):
-    n[0]+=1; b=adb('exec-out screencap -p',60,True); f=f'{O}/{n[0]:02d}-{name}.png'; open(f,'wb').write(b); say('화면',f,len(b))
+    alive(); n[0]+=1; b=adb('exec-out screencap -p',60,True); f=f'{O}/{n[0]:02d}-{name}.png'; open(f,'wb').write(b); say('화면',f,len(b))
 def tree():
     for _ in range(4):
         r=sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml',60)
@@ -40,12 +43,13 @@ adb('root'); time.sleep(4); adb('wait-for-device')
 # 1) 휴대폰 브라우저로 공개 주소를 열어 내려받기
 if 'site' in sys.argv:
     sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
-    sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/ com.android.chrome'); time.sleep(20); shot('site'); say([s for s,_ in tree()][:40])
+    sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/ com.android.chrome'); time.sleep(20); shot('site'); say([s for s,_ in tree()][:40]);
+    [tap(x) for x in ('No thanks','No, thanks') if any(x==s for s,_ in tree())]; time.sleep(2); shot('site-1')
     if tap('내려받기') or tap('다운로드') or tap('받기'): time.sleep(6); shot('site-down'); [tap(x) for x in ('Download anyway','Continue','Allow') if any(x in s for s,_ in tree())]; time.sleep(15); shot('site-down2'); say(sh('ls -la /sdcard/Download; sha256sum /sdcard/Download/*.apk'))
     sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/app/ com.android.chrome'); time.sleep(22); shot('webapp'); sh('am force-stop com.android.chrome')
 # 2) 설치하고 첫 화면
 say('설치 파일',sp.run('sha256sum site/geungeoji.apk; ls -l site/geungeoji.apk',shell=True,capture_output=True,text=True).stdout.strip()); say('설치',adb('install -r site/geungeoji.apk',200)); sh('logcat -c'); start(); time.sleep(3); shot('3s'); time.sleep(9); shot('first'); ask(S,'첫 화면')
-W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
+alive(); W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
 sh(f'input swipe {W*4//5} {H*68//100} {W//6} {H*68//100} 260'); time.sleep(5); shot('next-card'); ask(S,'넘긴 카드')
 sh(f'input swipe {W//2} {H*72//100} {W//2} {H*22//100} 420'); time.sleep(2); shot('scroll'); sh(f'input swipe {W//2} {H*30//100} {W//2} {H*92//100} 300'); time.sleep(2)
 ask("document.querySelector('.bg.on').click()",'카드 열기'); time.sleep(3); shot('item'); sh(f'input swipe {W//2} {H*78//100} {W//2} {H*20//100} 420'); time.sleep(2); shot('item2'); sh('input keyevent 4'); time.sleep(2); ask('location.hash','뒤로')

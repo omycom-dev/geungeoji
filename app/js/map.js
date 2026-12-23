@@ -59,7 +59,7 @@ export class Relief {
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
     this.P = prog(VS, FS); this.Q = prog(VT, FS); this.K = prog(VQ, FQ); this.L = prog(VL, FL); this.R = prog(VR, FR); this.B0 = prog(VB, FB); this.vq = gl.createVertexArray(); this.build(geo); this.towers(); this.rails(rail); this.tex();
     this.resize(); this.bind(); this.ro = new ResizeObserver(() => { this.resize(); }); this.ro.observe(cv);
-    this.loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(this.loop); this.pace(now); this.step(now); this.tick = (this.tick || 0) + 1; if ((this.dirty || this.live && this.tick % (this.every || 2) === 0) && this.w) { this.dirty = false; this.draw(); this.cb.frame?.(); } };
+    this.loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(this.loop); this.pace(now); this.step(now); this.tick = (this.tick || 0) + 1; this.drew = (this.dirty || this.live && !this.still && this.tick % (this.every || 2) === 0) && this.w > 0; if (this.drew) { this.dirty = false; this.draw(); this.cb.frame?.(); } };
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.stop(); this.cb.lost?.(); });
   }
   build(geo) {
@@ -105,26 +105,29 @@ export class Relief {
   up(t, w, h, a) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.FLOAT, a); }
   // dong/단지별 [r,g,b,높이0~1]
   set(fD, fC, ms = 900) {
+    if (this.still && ms) ms = 1;
     const e = this.ease(this.t), mix = (a, b) => { for (let i = 0; i < a.length; i++) a[i] += (b[i] - a[i]) * e; };
     if (this.nxD) { mix(this.curD, this.nxD); mix(this.curC, this.nxC); } else { this.nxD = this.curD.slice(); this.nxC = this.curC.slice(); }
     for (let i = 0; i < this.nD; i++) this.nxD.set(fD(i), i * 4); if (fC) for (let i = 0; i < this.C.length; i++) this.nxC.set(fC(i), i * 4);
     this.up(this.dt[0], 64, this.hD, this.curD); this.up(this.dt[1], 64, this.hD, this.nxD); this.up(this.ct[0], 128, this.hC, this.curC); this.up(this.ct[1], 128, this.hC, this.nxC); this.t = ms ? 0 : 1; this.ms = ms; this.lin = ms < 300; this.dirty = true;
   }
-  pace(now) { // 버벅이면 그림을 조금 성기게 그려 움직임을 지키고, 여유가 생기면 되돌린다
-    const g = now - (this.pv || now); this.pv = now; if (g <= 0 || g > 400) { this.an = -30; this.ag = 0; return; } if ((this.an = (this.an ?? -60) + 1) < 0) return; this.ag = this.ag ? this.ag * .94 + g * .06 : g; const q = this.ql || 1, set = v => { this.ql = v; this.an = -30; this.ag = 0; this.w = 0; this.resize(); };
-    if (this.an > 45 && this.ag > 35 && q > .5) set(q * .78); else if (this.an > 400 && this.ag < 19 && q < 1 && !this.rz) { this.rz = 1; set(Math.min(1, q / .78)); }
+  pace(now) { // 버벅이면 그림을 성기게 그려 움직임을 지키고, 그래도 느리면 바뀔 때만 그린다. 여유가 생기면 되돌린다
+    const g = now - (this.pv || now), q = this.ql || 1, set = v => { this.ql = v; this.an = -30; this.ag = 0; this.sl = 0; this.w = 0; this.resize(); }; this.pv = now; if (g <= 0) return;
+    if (g > 170 && this.drew) { if ((this.sl = (this.sl || 0) + 1) > 4) { this.sl = 0; if (q > .5) set(.5); else if (!this.still) { this.still = true; this.dirty = true; this.cb.still?.(); } } } else if (g < 90) this.sl = 0;
+    if (g > 400) { this.an = -30; this.ag = 0; return; } if ((this.an = (this.an ?? -60) + 1) < 0) return; this.ag = this.ag ? this.ag * .94 + g * .06 : g;
+    if (this.an > 45 && this.ag > 35 && q > .5) set(Math.max(.5, q * .78)); else if (this.an > 400 && this.ag < 19 && q < 1 && (this.rz || 0) < 3) { this.rz = (this.rz || 0) + 1; set(Math.min(1, q / .78)); }
   }
   ease(t) { return this.lin ? t : 1 - (1 - t) ** 3; }
-  sky(e, ms = 900) { this.sk = { a: { ...this.env }, b: { ...this.env, ...e }, k: 0, ms }; }
+  sky(e, ms = 900) { if (this.still) ms = 1; this.sk = { a: { ...this.env }, b: { ...this.env, ...e }, k: 0, ms }; }
   step(now) {
     const dt = Math.min(220, now - (this.last || now)); this.last = now; this.time += dt / 1000;
     if (this.t < 1) { this.t = Math.min(1, this.t + dt / (this.ms || 1)); this.dirty = true; }
     if (this.sk) { const s = this.sk; s.k = Math.min(1, s.k + dt / s.ms); for (const q in s.b) this.env[q] = Array.isArray(s.b[q]) ? s.b[q].map((v, i) => (s.a[q]?.[i] ?? v) + (v - (s.a[q]?.[i] ?? v)) * s.k) : (s.a[q] ?? s.b[q]) + (s.b[q] - (s.a[q] ?? s.b[q])) * s.k; if (s.k >= 1) this.sk = null; this.dirty = true; }
     if (this.fly) { const f = this.fly; f.k = Math.min(1, f.k + dt / f.ms); const e = f.k < .5 ? 4 * f.k ** 3 : 1 - (2 - 2 * f.k) ** 3 / 2; for (const q in f.b) this.cam[q] = q === 'd' ? Math.exp(Math.log(f.a.d) + (Math.log(f.b.d) - Math.log(f.a.d)) * e) * (1 + (f.arc || 0) * Math.sin(Math.PI * e)) : f.a[q] + (f.b[q] - f.a[q]) * e; if (f.k >= 1) { this.fly = null; f.end?.(); this.cb.idle?.(); } this.dirty = true; }
-    else if (this.drift) { this.cam.yaw += this.drift * dt; this.dirty = true; } else if (this.sway) { this.swt = (this.swt || 0) + dt / 1000; this.cam.yaw = this.sway[0] + Math.sin(this.swt * .16) * this.sway[1]; this.dirty = true; }
+    else if (this.still) { this.sway = null; this.drift = 0; } else if (this.drift) { this.cam.yaw += this.drift * dt; this.dirty = true; } else if (this.sway) { this.swt = (this.swt || 0) + dt / 1000; this.cam.yaw = this.sway[0] + Math.sin(this.swt * .16) * this.sway[1]; this.dirty = true; }
     if (this.vel) { this.cam.x += this.vel[0] * dt; this.cam.y += this.vel[1] * dt; const d = Math.exp(-dt / 160); this.vel[0] *= d; this.vel[1] *= d; if (Math.hypot(...this.vel) < this.cam.d * 2e-6) { this.vel = null; this.cb.idle?.(); } this.dirty = true; }
   }
-  to(b, ms = 900, o = {}) { this.vel = null; this.sway = null; this.drift = 0; this.fly = { a: { ...this.cam }, b, k: 0, ms, ...o }; }
+  to(b, ms = 900, o = {}) { if (this.still) ms = 1; this.vel = null; this.sway = null; this.drift = 0; this.fly = { a: { ...this.cam }, b, k: 0, ms, ...o }; }
   start() { if (!this.raf && !this.dead && !this.lost) { this.last = 0; this.pv = 0; this.dirty = true; this.raf = requestAnimationFrame(this.loop); } }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
   resize() { const r = Math.min(2, devicePixelRatio || 1) * (this.ql || 1), w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || w === this.w && h === this.h) { this.dirty = true; return; } this.w = w; this.h = h; this.cv.width = w * r; this.cv.height = h * r; this.dirty = true; }
