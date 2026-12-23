@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 80
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url || steps.pages2.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
       WHEN: ${{ github.event.schedule }}
@@ -76,7 +76,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      - run: sleep 12   # 방금 올린 묶음이 깃허브 목록에 보일 때까지
       - id: pages
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: 한 번 더 올리기
+        if: steps.pages.outcome == 'failure'
+        run: sleep 60
+      - id: pages2
+        if: steps.pages.outcome == 'failure'
         uses: actions/deploy-pages@v5
       - name: 결과 적기
         if: steps.keep.outputs.mode == 'full'
