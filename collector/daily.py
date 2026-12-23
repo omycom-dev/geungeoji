@@ -77,17 +77,17 @@ def live(today,prev):
     try: say('줍줍',applyhome.run(ST+'/apply.json'))
     except Exception: traceback.print_exc()
     node('now.mjs',DATA,ST,TMP,*([prev] if prev else []))
-def ver(kind):
-    """앱이 새 자료가 있는지 알아보는 표"""
+def ver(kind,full=''):
+    """앱이 새 자료가 있는지 알아보는 표. full 은 실거래까지 마지막으로 다 받은 때로, 예약 차례가 밀린 일을 알아보는 데 쓴다(due.py)"""
     h=lambda f:hashlib.sha256(open(DATA+'/'+f,'rb').read()).hexdigest()[:16]; F={f:[h(f),os.path.getsize(DATA+'/'+f)] for f in ('core.json','cx.txt','geo.json','sig.json','nw.json','now.json')}; core=rj(DATA+'/core.json'); j=rj(DATA+'/now.json')
-    was=rj(DATA+'/ver.json',{}); v=dict(v=1,day=core['v'],last=core['last'],at=was.get('at') if kind=='site' and was.get('at') else now().strftime('%Y-%m-%d %H:%M'),now=j['at'],f=F,apk=rj(R+'/site/apk.json')); json.dump(v,open(DATA+'/ver.json','w'),ensure_ascii=False,separators=(',',':')); say('ver',v['day'],v['now'],{k:x[1] for k,x in F.items()})
+    was=rj(DATA+'/ver.json',{}); v=dict(v=1,day=core['v'],last=core['last'],at=was.get('at') if kind=='site' and was.get('at') else now().strftime('%Y-%m-%d %H:%M'),now=j['at'],f=F,apk=rj(R+'/site/apk.json'),full=full or was.get('full','')); json.dump(v,open(DATA+'/ver.json','w'),ensure_ascii=False,separators=(',',':')); say('ver',v['day'],v['now'],{k:x[1] for k,x in F.items()})
 def stamp():   # 구별 거래 파일 첫 줄에 날짜를 적어, 앱이 다른 날 자료와 섞어 읽지 않게 한다
     d=rj(DATA+'/core.json')['v']
     for f in os.listdir(DATA+'/t'):
         p=DATA+'/t/'+f; t=open(p,encoding='utf8').read(); t=t.split('\n',1)[1] if t.startswith('#') else t; open(p,'w',encoding='utf8').write('#'+d+'\n'+t)
 def main(kind):
     if kind=='site': ver(kind); return 0      # 화면이나 설치 파일만 바뀌었다
-    today=now().date(); prev=BD+'/prev'
+    today=now().date(); prev=BD+'/prev'; begin=now().strftime('%Y-%m-%d %H:%M')
     for d in (ST,TMP,BD,OUT): os.makedirs(d,exist_ok=True)
     if kind=='full':
         shutil.rmtree(prev,ignore_errors=True)
@@ -102,7 +102,7 @@ def main(kind):
             traceback.print_exc(); bad=1; say('실거래 새로고침 실패. 어제 자료를 그대로 둔다')
             if not os.path.exists(DATA+'/core.json'): raise
     else: bad=0
-    p=TMP+'/now_prev.json'; os.path.exists(DATA+'/now.json') and shutil.copy(DATA+'/now.json',p); live(today,p if os.path.exists(p) else ''); ver(kind); say('끝',kind); return bad
+    p=TMP+'/now_prev.json'; os.path.exists(DATA+'/now.json') and shutil.copy(DATA+'/now.json',p); live(today,p if os.path.exists(p) else ''); ver(kind,begin if kind=='full' and not bad else ''); say('끝',kind); return bad
 if __name__=='__main__':
     b=main(sys.argv[1] if len(sys.argv)>1 else 'now')
     if b: open(TMP+'/failed','w').write('1')   # 사이트는 올리되, 작업은 실패로 표시해 알림이 가게 한다
