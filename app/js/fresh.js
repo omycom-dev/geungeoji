@@ -31,7 +31,7 @@ function bar(h, b, act) { const u = $('#upd'); if (!u) return; u.innerHTML = `<d
 const still = () => { toast('이 페이지는 미리보기라 자료가 멈춰 있어요. 공개 주소에서는 날마다 바뀌어요'); };
 const spin = v => document.documentElement.classList.toggle('fresh', v);
 // 앱판을 켤 때: 새 자료를 먼저 받아 두고 연다. 느리거나 끊겨 있으면 기다리지 않고 가진 자료로 연다
-export const firstPull = () => new Promise(r => { let on = true; const end = () => { if (!on) return; on = false; FR.first = null; FR.last = Date.now(); r(); }; FR.first = end; setTimeout(end, 9000); window.GG.refresh(false); });
+export const firstPull = () => new Promise(r => { let on = true; const end = () => { if (!on) return; on = false; FR.first = null; FR.last = Date.now(); r(); }; FR.first = end; setTimeout(end, 6000); window.GG.refresh(false); });
 // 앱판: 안드로이드가 내려받기를 끝내면 부른다
 window.onFresh = s => { if (FR.first) { try { FR.newApk = JSON.parse(s).apk; } catch { /* 무시 */ } FR.first(); return; } spin(false); let r = {}; try { r = typeof s === 'string' ? JSON.parse(s) : s; } catch { /* 모르는 답은 무시 */ } const m = FR.man; FR.man = false; if (!r.ok) { if (m) toast(r.msg || '연결을 확인하고 다시 눌러 주세요'); return; } if (r.changed === 'day') newDay(m); else if (r.changed === 'now') newNow(m); else if (m) toast('이미 가장 새로운 자료예요'); apk(r.apk); };
 export function apk(a = FR.newApk || FR.ver?.apk) { const my = window.GG?.ver?.(); if (my && a?.c > my) bar(`<b>앱 새 버전 ${esc(a.n)}이 나왔어요</b><small>내려받아 덮어 설치하면 기록은 그대로예요</small>`, '받기', 'apkget'); }

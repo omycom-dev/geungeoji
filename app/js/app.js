@@ -76,7 +76,7 @@ async function boot() {
   const box = $('#bl'); box.innerHTML = '<i></i>'.repeat(60); const wn = [...box.children].map((e, i) => [(i * 37 + 11) % 60, e]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const got = {}, tot = parts.reduce((a, p) => a + SIZE[p], 0), tick = p => k => { got[p] = Math.min(k, SIZE[p]); const r = Object.values(got).reduce((a, b) => a + b, 0) / tot; wn.forEach((e, i) => e.classList.toggle('on', i < r * 42)); };
   try {
-    if (window.GG?.refresh) { $('#bt').textContent = '오늘 자료를 받고 있어요'; await firstPull(); }
+    if (window.GG?.refresh) { const v = await readVer(1500), h = v?.now ? (Date.now() - Date.parse(v.now.replace(' ', 'T') + ':00+09:00')) / 36e5 : 99; if (h > 5) { $('#bt').textContent = '오늘 자료를 받고 있어요'; await firstPull(); } else setTimeout(() => check(), 4000); } // 가진 자료가 몇 시간 안의 것이면 바로 열고 뒤에서 확인한다
     await readVer(FR.live ? 5000 : 1500); const nw = loadNow().then(() => { $('#bt').innerHTML = `지금 실거래보다 싼 집 <b style="font-size:inherit;display:inline">${hits().length}곳</b>`; }).catch(e => console.error('now', e));
     const [core, tx, sig] = await Promise.all(parts.map(p => getText('data/' + p, tick(p)))); setCore(JSON.parse(core)); setComplexes(tx); Object.assign(today.SIG, JSON.parse(sig)); await nw; build();
   } catch (e) { console.error(e); $('#bt').innerHTML = '자료를 읽지 못했어요. 연결을 확인하고<br>다시 열어 주세요.'; const b = document.createElement('button'); b.className = 'btn'; b.style.width = '180px'; b.textContent = '다시 읽기'; b.onclick = () => location.reload(); $('#boot').append(b); return; }

@@ -85,6 +85,9 @@ def base():
     say('오류',adb('logcat -d -v brief',60) and '\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'geungeoji|CONSOLE|FATAL|AndroidRuntime|Render process|ANR in',l) and not re.search(r'ActivityTaskManager|PackageManager|dex2oat|ActivityManager: Start|nativeloader|InputDispatcher',l)][-60:]))
     sh(f'dumpsys meminfo {PK} > /sdcard/m.txt'); say('메모리',sh('grep -E "TOTAL PSS|TOTAL RSS" /sdcard/m.txt')); 
 
+def drawer(W,H):
+    sh('input keyevent 3'); time.sleep(3); sh(f'input swipe {W//2} {H*88//100} {W//2} {H*25//100} 300'); time.sleep(4); shot('drawer'); say('앱 아이콘 자리',[b for x,b in tree() if x=='근거지'][:3])
+
 def more():
     say('설치',adb('install -r site/geungeoji.apk',200)); adb('install -r -g .github/host.apk',100); sh('logcat -c'); start(); ready(); ask(S,'첫 화면')
     sz=sh('wm size'); W,H=map(int,re.findall(r'(\d+)x(\d+)',sz)[-1])
@@ -109,11 +112,12 @@ def more():
     say('주소 풀이',sh('ping -c 1 -W 3 omycom-dev.github.io; ping6 -c 1 -W 3 omycom-dev.github.io')[:400]); sh('cmd statusbar expand-notifications'); time.sleep(4); shot('notification')
     if tap('새로 나온 급매') : time.sleep(3); ready(40); shot('from-notification'); ask('location.hash','알림으로 연 곳')
     sh('cmd statusbar collapse')
-    if 'note' in sys.argv: return
+    if 'note' in sys.argv: drawer(W,H); return
     # 문자로 받은 매물 글을 앱으로 보내기
     sh("am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '과천 래미안슈르 전용 84 중층 21억 5천 급매 남향' -n "+PK+"/.MainActivity"); time.sleep(7); shot('share-text'); ask("document.querySelector('.page:last-child')?.innerText.slice(0,300)",'보낸 글'); 
     # 위젯
     say('위젯 허락',sh('appwidget grantbind --package kr.test.host --user 0')); sh('am start -W -n kr.test.host/.A'); time.sleep(9); shot('widget'); say('위젯',sh('logcat -d -s HOST | tail -5'))
+    drawer(W,H)
     # 가로로 눕히기
     sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(8); shot('landscape'); ask(S,'가로'); sh('settings put system user_rotation 0'); time.sleep(3)
     # 밝은 화면
