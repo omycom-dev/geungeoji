@@ -1,0 +1,43 @@
+name: 휴대폰에서 열어 보기
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: '안드로이드 버전(34 = 안드로이드 14)'
+        default: '34'
+      arg:
+        description: 'site = 공개 주소에서 내려받는 것까지'
+        default: 'site'
+permissions:
+  contents: write
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      API: ${{ inputs.api }}
+      ARG: ${{ inputs.arg }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 가상 휴대폰 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm; nproc; free -g | head -2
+          export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | sdkmanager --install "system-images;android-$API;google_apis;x86_64" emulator platform-tools > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
+          echo no | avdmanager create avd -n p -k "system-images;android-$API;google_apis;x86_64" -d pixel_6 --force
+          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -no-metrics > /tmp/emu.log 2>&1 &
+          adb wait-for-device
+          for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+          sleep 15; adb shell getprop sys.boot_completed; adb shell settings put global hide_error_dialogs 1; adb shell input keyevent 82; adb shell svc power stayon true
+      - name: 설치하고 눌러 보기
+        run: |
+          pip install -q websocket-client
+          timeout 1500 python3 -u .github/phone.py $ARG
+      - name: 화면 올리기
+        if: always()
+        run: |
+          cp /tmp/emu.log shots/emu.txt 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q --orphan phone && git rm -rqf --cached . && git add -f shots && git commit -qm '가상 휴대폰 화면' && git push -qf origin phone
