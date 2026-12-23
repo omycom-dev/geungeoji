@@ -1,0 +1,26 @@
+name: 올린 묶음 풀기
+on:
+  push:
+    branches: [main]
+    paths: ['in-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          set -e
+          ls in-* && cat in-* > /tmp/b.tar.xz && sha256sum /tmp/b.tar.xz
+          xz -t /tmp/b.tar.xz || { echo '아직 다 올라오지 않았다'; exit 0; }
+          rm -rf app site collector geo
+          tar -xJf /tmp/b.tar.xz
+          rm -f in-*
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m '앱과 수집기 올리기'
+          git push
