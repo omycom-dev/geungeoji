@@ -1,0 +1,8 @@
+state/
+tmp/
+build/
+out/
+_site/
+__pycache__/
+app/data/
+*.jks
