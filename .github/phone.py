@@ -110,7 +110,9 @@ def more():
     try: t=E.fromstring(sh('cat '+D)); J2=json.loads([e for e in t if e.get('name')=='memo'][0].text); say('기억에 다시 들어온 것',sum(1 for o in big[:5] if o['i'] in J2['ids']),'/ 5')
     except Exception as e: say('기억 확인 실패',repr(e)[:200])
     say('주소 풀이',sh('ping -c 1 -W 3 omycom-dev.github.io; ping6 -c 1 -W 3 omycom-dev.github.io')[:400]); sh('cmd statusbar expand-notifications'); time.sleep(4); shot('notification')
-    if tap('새로 나온 급매') : time.sleep(3); ready(40); shot('from-notification'); ask('location.hash','알림으로 연 곳')
+    tap('새로 나온 급매'); time.sleep(3); shot('notification-tap')
+    if any('새로 나온 급매' in x for x,_ in tree()): tap('새로 나온 급매'); time.sleep(2)
+    ready(70); ask('location.hash','알림으로 연 곳'); shot('from-notification')
     sh('cmd statusbar collapse')
     if 'note' in sys.argv: drawer(W,H); return
     # 문자로 받은 매물 글을 앱으로 보내기
