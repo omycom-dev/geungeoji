@@ -2,8 +2,8 @@ name: 날마다 새로고침
 on:
   schedule:
     - cron: '17 21 * * *'   # 한국 시각 06:17, 실거래까지 모두
-    - cron: '11 4 * * *'    # 13:11, 지금 나온 값만
-    - cron: '37 9 * * *'    # 18:37, 지금 나온 값만
+    - cron: '11 4 * * *'    # 13:11, 지금 나온 값만(아침이 빠진 날은 실거래까지)
+    - cron: '37 9 * * *'    # 18:37, 지금 나온 값만(아침이 빠진 날은 실거래까지)
   workflow_dispatch:
     inputs:
       mode:
@@ -43,6 +43,9 @@ jobs:
           if [ -n "$n" ]; then gh release download state -p "$n" -D /tmp/keep && tar -xf "/tmp/keep/$n"; fi
           mode=now
           [ "$WHEN" = "17 21 * * *" ] && mode=full
+          # 아침 차례가 빠지거나 실패한 날에는 낮이나 저녁 차례가 실거래까지 대신 받는다
+          day=$(python3 -c "import json; print(json.load(open('out/data/ver.json'))['day'])" 2>/dev/null || true)
+          [ "$EVENT" = "schedule" ] && [ "$day" != "$(TZ=Asia/Seoul date +%F)" ] && mode=full
           [ "$EVENT" = "push" ] && mode=site
           [ -n "$ASK" ] && mode="$ASK"
           [ -f out/data/core.json ] || mode=full
