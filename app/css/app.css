@@ -19,7 +19,7 @@
 html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{font:440 16px/1.55 "Wanted Sans",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit;align-items:normal}
 a{color:inherit}ul,ol{list-style:none;padding:0}
 h1,h2,h3{letter-spacing:-.038em;line-height:1.28;text-wrap:balance}
 h1{font-size:28px;font-weight:850}h2{font-size:21px;font-weight:800}h3{font-size:17px;font-weight:740}
@@ -323,7 +323,7 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var
 .tag.ka,.tag.kz,.tag.kp{font-weight:800;color:#2B0C10}.tag.ka{background:#FFB061}.tag.kz{background:#7FE3BE}.tag.kp{background:#A9CBFF}
 .bg .nm{display:block;font-size:19px;font-weight:830;letter-spacing:-.045em;line-height:1.28;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bg .ad{display:block;font-size:13px;color:var(--ink2);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bg .pr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px}.bg .pr small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.3;font-weight:600}.bg .pr strong{display:block;font-size:35px;font-weight:930;letter-spacing:-.066em;line-height:1.08;white-space:nowrap}
+.bg .pr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px}.bg .pr small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.3;font-weight:600}.bg .pr strong{display:block;font-size:calc(35px*var(--k,1));font-weight:930;letter-spacing:-.066em;line-height:1.08;white-space:nowrap}
 .bg .off{flex:none;height:42px;line-height:42px;padding:0 15px;border-radius:21px;font-size:23px;font-weight:920;letter-spacing:-.055em;background:var(--grad);color:#2B0C10;box-shadow:0 8px 20px rgba(255,104,66,.36),inset 0 1.500px 0 rgba(255,255,255,.5)}
 .bg .sy{display:block;font-size:14.5px;line-height:1.4;margin-top:7px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bg .sy b{color:#FFCB82;font-weight:830}
 .bg.all,.bg.none{align-items:center;justify-content:center;text-align:center;gap:6px}.bg.all b,.bg.none b{font-size:20px;font-weight:850;letter-spacing:-.045em}.bg.all small,.bg.none small{color:var(--ink2);font-size:14px;line-height:1.45}.bg.all .ic{color:#FFC566}.bg.none .btn{margin-top:10px}
@@ -359,6 +359,8 @@ body.re #app{opacity:.4;transition:opacity .15s}
 .hero.nw{height:max(520px,calc(var(--H) - 44px));padding-top:calc(var(--st) + 57px)}
 .hero.nw .frs{position:relative;height:26px;padding:0 6px 0 3px;background:none;box-shadow:none;font-size:13px}.hero.nw .frs::after{content:"";position:absolute;inset:-8px -8px -6px}
 .hero.nw h1{margin-top:4px;font-size:min(8.5vw,32px)}.hero.nw .rp{margin-top:9px}
-.bgs{padding-top:4px;padding-bottom:10px;bottom:calc(var(--dock) + var(--sb) - 37px)}.bg{padding:13px 17px 8px;border-radius:27px}.bg .nm{margin-top:6px;font-size:18px}.bg .pr{margin-top:5px}.bg .pr strong{font-size:31px}.bg .off{height:38px;line-height:38px;font-size:21px;padding:0 14px}
+.bgs{padding-top:4px;padding-bottom:10px;bottom:calc(var(--dock) + var(--sb) - 37px)}.bg{padding:13px 17px 8px;border-radius:27px}.bg .nm{margin-top:6px;font-size:18px}.bg .pr{margin-top:5px}.bg .pr strong{font-size:calc(31px*var(--k,1))}.bg .off{height:38px;line-height:38px;font-size:21px;padding:0 14px}
 .bg .sy{margin-top:5px;font-size:14px}.bg .rul{height:45px;margin-top:9px}.bg .rul em{top:25px}.bg .rul em.a b,.bg .rul em.b b{display:none}.bg .rul em.m b{display:inline;font-size:12px;margin-left:3px}}
 @media(max-height:610px) and (max-width:979px){.bg .rul{height:26px}.bg .rul em{display:none}.bg .ad{display:none}}
+.nr .s i{font-style:normal;white-space:nowrap}
+@media(max-width:379px){.bg .off{padding:0 12px;font-size:21px}.nr{gap:10px}.nr .th{width:44px;height:44px;border-radius:14px}.nr .th svg{width:44px;height:44px}.nr .s{font-size:13px}.nr .wd{display:none}}

@@ -45,28 +45,37 @@ if 'site' in sys.argv:
     sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome")
     sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/ com.android.chrome'); time.sleep(20); shot('site'); say([s for s,_ in tree()][:40]);
     [tap(x) for x in ('No thanks','No, thanks') if any(x==s for s,_ in tree())]; time.sleep(2); shot('site-1')
-    if tap('내려받기') or tap('다운로드') or tap('받기'): time.sleep(6); shot('site-down'); [tap(x) for x in ('Download anyway','Continue','Allow') if any(x in s for s,_ in tree())]; time.sleep(15); shot('site-down2'); say(sh('ls -la /sdcard/Download; sha256sum /sdcard/Download/*.apk'))
+    if tap('내려받기') or tap('다운로드') or tap('받기'): time.sleep(6); shot('site-down'); say([s for s,_ in tree()][:30]); [tap(x) for x in ('Download anyway','Continue','Allow') if any(x in s for s,_ in tree())]; time.sleep(15); shot('site-down2'); say(sh('ls -la /sdcard/Download; sha256sum /sdcard/Download/*.apk'))
     sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/app/ com.android.chrome'); time.sleep(22); shot('webapp'); sh('am force-stop com.android.chrome')
 # 2) 설치하고 첫 화면
-say('설치 파일',sp.run('sha256sum site/geungeoji.apk; ls -l site/geungeoji.apk',shell=True,capture_output=True,text=True).stdout.strip()); say('설치',adb('install -r site/geungeoji.apk',200)); sh('logcat -c'); start(); time.sleep(3); shot('3s'); time.sleep(9); shot('first'); ask(S,'첫 화면')
+say('설치 파일',sp.run('sha256sum site/geungeoji.apk; ls -l site/geungeoji.apk',shell=True,capture_output=True,text=True).stdout.strip()); say('설치',adb('install -r site/geungeoji.apk',200)); sh('logcat -c'); start(); time.sleep(3); shot('3s')
+def ready(t=60):
+    a=time.time()
+    while time.time()-a<t:
+        try:
+            if web("!document.querySelector('#boot')&&document.querySelectorAll('.bg').length>0",8): break
+        except Exception: pass
+        time.sleep(1)
+    say('첫 화면까지',round(time.time()-a,1),'초'); time.sleep(6)
+ready(); shot('first'); ask(S,'첫 화면')
 alive(); W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
-sh(f'input swipe {W*4//5} {H*68//100} {W//6} {H*68//100} 260'); time.sleep(5); shot('next-card'); ask(S,'넘긴 카드')
+sh(f'input swipe {W*4//5} {H*68//100} {W//6} {H*68//100} 500'); time.sleep(6); shot('next-card'); ask(S,'넘긴 카드')
 sh(f'input swipe {W//2} {H*72//100} {W//2} {H*22//100} 420'); time.sleep(2); shot('scroll'); sh(f'input swipe {W//2} {H*30//100} {W//2} {H*92//100} 300'); time.sleep(2)
 ask("document.querySelector('.bg.on').click()",'카드 열기'); time.sleep(3); shot('item'); sh(f'input swipe {W//2} {H*78//100} {W//2} {H*20//100} 420'); time.sleep(2); shot('item2'); sh('input keyevent 4'); time.sleep(2); ask('location.hash','뒤로')
 for k,nm in (('지도','map'),('찾기','find'),('내 집','mine'),('도구함','tools')):
     if not tap(k,True,True): ask(f"[...document.querySelectorAll('#dock button')].find(b=>b.innerText.includes('{k}')).click()",'눌러 줌 '+k)
     time.sleep(7 if nm=='map' else 3); shot(nm)
 # 3) 단지 화면(거래 파일을 그때 받는다), 알림 화면
-ask("[...document.querySelectorAll('#dock button')][0].click()",'급매로'); time.sleep(2); ask("location.hash='alarm'",'알림 화면'); time.sleep(3); shot('alarm'); sh('input keyevent 4'); time.sleep(1)
+ask("[...document.querySelectorAll('#dock button')][0].click()",'급매로'); time.sleep(2); ask("location.hash='alerts'",'알림 화면'); time.sleep(3); shot('alarm'); sh('input keyevent 4'); time.sleep(1)
 # 4) 스스로 새로 받기와 알림
 say('자료 폴더',sh(f'ls -la /data/data/{PK}/files/gg /data/data/{PK}/files 2>&1 | head -30')); sh(f'pm grant {PK} android.permission.POST_NOTIFICATIONS')
 J=sh(f'dumpsys jobscheduler {PK} | grep -E "JOB #|Run on|Minimum latency|PERIODIC|Periodic" | head -12'); say('예약된 일',J); ids=set(re.findall(r'JOB #u0a\d+/(\d+)',J)) or {'7'}
 for i in ids: say('일 시키기',i,sh(f'cmd jobscheduler run -f {PK} {i}'))
 time.sleep(25); say('새로 받은 뒤',sh(f'ls -la /data/data/{PK}/files/gg 2>&1 | head -30')); say('알림',sh(f'dumpsys notification --noredact | grep -A3 -E "pkg={PK}" | grep -E "tickerText|title|text" | head; dumpsys notification --noredact | grep -E "android.title|android.text" | head -12'))
 # 5) 비행기 모드로 켜기
-sh('cmd connectivity airplane-mode enable'); sh(f'am force-stop {PK}'); time.sleep(2); start(); time.sleep(10); shot('offline'); ask(S,'비행기 모드'); sh('cmd connectivity airplane-mode disable'); time.sleep(8)
+sh('cmd connectivity airplane-mode enable'); sh(f'am force-stop {PK}'); time.sleep(2); start(); ready(); shot('offline'); ask(S,'비행기 모드'); sh('cmd connectivity airplane-mode disable'); time.sleep(8)
 # 6) 작은 화면, 큰 글자
-sh('wm size 720x1600; wm density 320; settings put system font_scale 1.3'); sh(f'am force-stop {PK}'); time.sleep(3); start(); time.sleep(11); shot('small'); ask(S,'작은 화면 큰 글자'); sh('settings put system font_scale 1.0; wm size reset; wm density reset')
+sh('wm size 720x1600; wm density 320; settings put system font_scale 1.3'); sh(f'am force-stop {PK}'); time.sleep(3); start(); ready(); shot('small'); ask(S,'작은 화면 큰 글자'); sh('settings put system font_scale 1.0; wm size reset; wm density reset')
 # 7) 바탕화면 위젯: 시험용으로 직접 붙인다
 say('위젯',sh(f'dumpsys appwidget | grep -A6 -i geungeoji | head -14'))
 say('오류',adb('logcat -d -v brief',60) and '\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'geungeoji|CONSOLE|FATAL|AndroidRuntime|Render process|ANR in',l) and not re.search(r'ActivityTaskManager|PackageManager|dex2oat|ActivityManager: Start|nativeloader|InputDispatcher',l)][-60:]))

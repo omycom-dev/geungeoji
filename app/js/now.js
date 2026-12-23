@@ -32,7 +32,8 @@ const WD = ['일', '월', '화', '수', '목', '금', '토']; export const wd = 
 // 하나로 맞춘 모양. r: 최근 실거래(없으면 주변 시세)와의 차이
 function done(o) {
   const b = o.lt?.length ? o.lt[0][1] : o.near || 0; o.base = b; o.bt = o.lt?.length ? '최근 실거래' : '주변 새 아파트 시세'; o.gap = b ? b - o.pr : 0; o.r = b && o.pr ? o.pr / b - 1 : 0; o.age = o.lt?.length ? -dn(o.lt[0][0]) : 0; o.old = o.age > 365;
-  o.rl = o.dep ? (o.pr + o.dep) / b - 1 : null; o.bad = o.fl.some(f => BAD.has(f)); o.hit = !!b && o.pr > 0 && o.pr < b && (!o.est || o.pr < o.est) && !o.old && !(o.dep && o.rl > -.02);
+  // 그 단지에서 실제로 팔린 값이 있을 때만 '실거래보다 싸다'고 말한다
+  o.rl = o.dep ? (o.pr + o.dep) / b - 1 : null; o.bad = o.fl.some(f => BAD.has(f)); o.hit = !!o.lt?.length && o.pr > 0 && o.pr < b && (!o.est || o.pr < o.est) && !o.old && !(o.dep && o.rl > -.02);
   const cost = o.e ? o.e[1] : o.pr, d = b ? 1 - cost / Math.min(b, o.est || b) : 0; // 추천 순서: 예상 낙찰가로도 싼 정도 × 믿을 만한 정도
   o.sc = Math.max(0, Math.min(.42, d)) * (o.k === 'z' ? 1.35 : o.k === 'p' ? 1.25 : 1) * (o.cf >= 3 ? 1 : o.cf === 2 ? .9 : .7) * (o.hh >= 500 ? 1.12 : o.hh >= 200 ? 1 : o.hh ? .84 : .7) * (o.a >= 40 ? 1 : .55) * (o.age <= 60 ? 1.05 : o.age <= 180 ? 1 : .85) * (o.fl.some(f => (RISK[f]?.[2] || 0) === 1) ? .85 : 1) * (o.isNew ? 1.08 : 1);
   return o;

@@ -32,7 +32,7 @@ def trades(today):
     for sd,k,a,b in jobs:
         f=f'{TMP}/{sd}_{k}_{a}.csv'; df=None
         for t in range(4):   # 사이트가 조건을 잊고 다른 지역이나 기간을 줄 때가 있어, 물은 것과 맞는지 보고 다시 묻는다
-            r=molit.get(sd,k,str(a),str(b),f); time.sleep(4)
+            r=molit.get(sd,k,str(a),str(b),f); time.sleep(13)
             if not r: break
             df=store.read(f,k); os.remove(f); dd=df['day'].values.astype('datetime64[D]'); why='빈 자료' if not len(df) else '다른 지역' if not df['g'].astype(str).str.startswith(SID[sd]+' ').all() else '다른 기간' if dd.min()<np.datetime64(a) or dd.max()>np.datetime64(b) else ''
             if not why: break
