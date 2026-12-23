@@ -30,10 +30,14 @@ def trades(today):
     if not molit.start(): raise RuntimeError('국토부 사이트가 열리지 않는다')
     old={'1':pd.read_parquet(sp) if have else None,'2':pd.read_parquet(rp) if have else None}; new=[]; bad=[]
     for sd,k,a,b in jobs:
-        f=f'{TMP}/{sd}_{k}_{a}.csv'; r=molit.get(sd,k,str(a),str(b),f); time.sleep(3)
-        if not r: bad.append((sd,k,str(a))); continue
-        df=store.read(f,k); os.remove(f)
-        if not len(df): bad.append((sd,k,str(a),'빈 자료')); continue
+        f=f'{TMP}/{sd}_{k}_{a}.csv'; df=None
+        for t in range(4):   # 사이트가 조건을 잊고 다른 지역이나 기간을 줄 때가 있어, 물은 것과 맞는지 보고 다시 묻는다
+            r=molit.get(sd,k,str(a),str(b),f); time.sleep(4)
+            if not r: break
+            df=store.read(f,k); os.remove(f); dd=df['day'].values.astype('datetime64[D]'); why='빈 자료' if not len(df) else '다른 지역' if not df['g'].astype(str).str.startswith(SID[sd]+' ').all() else '다른 기간' if dd.min()<np.datetime64(a) or dd.max()>np.datetime64(b) else ''
+            if not why: break
+            say('물은 것과 다르다',sd,k,a,why,len(df)); df=None; time.sleep(10+10*t); molit.start()
+        if df is None: bad.append((sd,k,str(a))); continue
         o=old[k]
         if o is not None and have:
             day=o['day'].values.astype('datetime64[D]'); m=(day>=np.datetime64(a))&(day<=np.datetime64(b))&o['g'].astype(str).str.startswith(SID[sd]).values

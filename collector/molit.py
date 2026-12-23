@@ -18,8 +18,8 @@ def get(sd,kind,a,b,out,tries=5):
     """kind 1=매매 2=전월세, 기간은 1년 이내. 성공하면 행 수."""
     q=form(sd,kind,a,b)
     for k in range(tries):
-        r=curl("-o",out+".tmp","-w","%{http_code} %{content_type} %{size_download}","-H",f"Referer: {B}/pt/xls/xls.do","-d",q,B+"/pt/xls/ptXlsCSVDown.do",t=600).stdout.decode()
-        if r.startswith("200") and os.path.exists(out+".tmp"):
+        r=curl("-o",out+".tmp","-w","%{http_code} %{content_type} %{size_download} %{exitcode}","-H",f"Referer: {B}/pt/xls/xls.do","-d",q,B+"/pt/xls/ptXlsCSVDown.do",t=600).stdout.decode()
+        if r.startswith("200") and r.endswith(" 0") and os.path.exists(out+".tmp"):   # 끝까지 받은 것만
             h=open(out+".tmp","rb").read(400)
             if "실거래가".encode("cp949") in h or "실거래가".encode() in h or b'"' in h[:200] and b'<html' not in h.lower():
                 os.replace(out+".tmp",out); return r

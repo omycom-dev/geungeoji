@@ -88,13 +88,19 @@ export function focus(i, p) { if (!R || !wide() || calm) return; setTimeout(() =
 export const hero = r => { heroRg = r; };
 export function heroAt(o) {
   heroO = o; if (!R || view !== 'today' || !o) return; const c = o.key && byKey(o.key), i = c ? c.i : -1, w = wide(), x = i >= 0 ? R.pos[i * 2] : o.x, y = i >= 0 ? R.pos[i * 2 + 1] : o.y, far = Math.hypot(x - R.cam.x, y - R.cam.y), yaw = -.30 + (((o.x * 7 + o.y * 13) % 100) / 100 - .5) * .7;
-  R.selC = i; R.selB = beamIx.get(o.id) ?? -1; R.sway = null; R.to({ x, y, d: w ? 1500 : 1250, yaw, pitch: w ? 1.12 : 1.16, z: 1, ox: OX(), oy: w ? -.08 : -.085 }, calm ? 1 : Math.min(2600, 1300 + far * .22), { arc: Math.min(1.1, far / 2600), end: () => { if (view === 'today' && !calm) { R.sway = [yaw, .16]; R.swt = 0; } } });
+  let d = w ? 1500 : 1250, oy = w ? -.08 : -.085; const B = band();
+  if (B && !w) { // 지역 단추와 카드 사이에 이름표와 탑이 함께 보이게 거리와 높이를 맞춘다
+    const h = R.h, H = i >= 0 ? R.cHeight(i) : R.heightAt(near(o)) + 20, px = d => H * .917 / ((d - H * .4) * .3764) * h / 2, room = Math.max(24, B[1] - B[0] - 62) + 44;
+    while (d < 2300 && px(d) > room) d += 50; oy = 1 - 2 * Math.max(B[0] + 62 + px(d), Math.min(h * .5425, B[1] + 30)) / h;
+  }
+  R.selC = i; R.selB = beamIx.get(o.id) ?? -1; R.sway = null; R.to({ x, y, d, yaw, pitch: w ? 1.12 : 1.16, z: 1, ox: OX(), oy }, calm ? 1 : Math.min(2600, 1300 + far * .22), { arc: Math.min(1.1, far / 2600), end: () => { if (view === 'today' && !calm) { R.sway = [yaw, .16]; R.swt = 0; } } });
 }
+let bandTop = 0; function band() { const a = $('#hero .rp'), b = $('#hero .bg.on') || $('#hero .bg'), sc = $('#t-today')?.scrollTop || 0; if (!a || !b || !a.offsetParent) return null; bandTop = a.getBoundingClientRect().bottom + sc; return [bandTop, b.getBoundingClientRect().top + sc]; }
 export const heroNow = () => heroO;
 function flag() {
   if (!flagEl) { flagEl = document.createElement('div'); flagEl.className = 'lab c sel flag'; flagEl.setAttribute('aria-hidden', 'true'); document.body.insertBefore(flagEl, $('#app')); }
   const o = heroO, sc = $('#t-today')?.scrollTop || 0, on = view === 'today' && o && R.cam.d < 2500 && sc < 40; flagEl.style.opacity = on ? 1 : 0; if (!on) return; if (flagEl._o !== o.id) { flagEl._o = o.id; flagEl.innerHTML = `<b>${wonS(o.pr)}</b>${esc(o.n.length > 12 ? o.n.slice(0, 11) + '…' : o.n)}`; flagEl._w = flagEl.offsetWidth; flagEl._h = flagEl.offsetHeight; }
-  const c = o.key && byKey(o.key), p = c ? R.project(R.pos[c.i * 2], R.pos[c.i * 2 + 1], R.cHeight(c.i)) : R.project(o.x, o.y, R.heightAt(near(o)) + 20); if (p) flagEl.style.transform = `translate(${(p[0] - flagEl._w / 2).toFixed(1)}px,${(p[1] - flagEl._h - 7).toFixed(1)}px)`;
+  const c = o.key && byKey(o.key), p = c ? R.project(R.pos[c.i * 2], R.pos[c.i * 2 + 1], R.cHeight(c.i)) : R.project(o.x, o.y, R.heightAt(near(o)) + 20); if (!p) return; const y = p[1] - flagEl._h - 7; if (y + sc < bandTop + 3) flagEl.style.opacity = 0; flagEl.style.transform = `translate(${(p[0] - flagEl._w / 2).toFixed(1)}px,${y.toFixed(1)}px)`;
 }
 export function heroScroll(y, H) { if (!R || view !== 'today' || wide()) return; cv().style.transform = y > 0 ? `translate3d(0,${(-y * .34).toFixed(1)}px,0) scale(${(1 + y * .00022).toFixed(4)})` : ''; if (y > H * 1.02) R.stop(); else if (!R.raf) R.start(); }
 function heroPaint(ms) { const mx = Math.max(...DB.D.filter(d => d.ppa && DB.G[d.g].sd === heroRg).map(d => q.h(d.ppa))), k = heroRg ? [0, .82, .46][heroRg] / mx : 1, cap = heroRg === 2 ? .50 : 1.12; R.set(i => { const d = DB.D[i]; if (!d.ppa) return [...DIM, .004]; const x = V.price.d(d); x[3] = Math.min(cap, x[3] * k); return x; }, i => nowC.has(i) ? [1, .80, .46, .24 + Math.min(1, -nowC.get(i).r / .5) * .34] : V.price.c(DB.C[i]), ms); }

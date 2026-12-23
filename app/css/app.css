@@ -353,4 +353,11 @@ input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var
 .lab.flag{position:fixed;z-index:1;opacity:0;transition:opacity .35s;font-size:12px}.lab.flag b{font-size:17px}.lab.c i{font-style:normal;color:#C0341D}
 body.re #app{opacity:.4;transition:opacity .15s}
 @media(min-width:980px){.hero.nw{height:max(620px,calc(100dvh - 92px))}}
-@media(max-height:700px){.hero.nw h1{font-size:31px}.bg{padding:13px 16px 12px}.bg .pr strong{font-size:31px}}
+/* 낮은 화면(주소창이 보이는 휴대폰 웹 등): 도시와 이름표가 설 자리를 남긴다 */
+@media(max-height:750px) and (max-width:979px){
+.hero.nw{height:max(520px,calc(100dvh - 44px));padding-top:calc(var(--st) + 57px)}
+.hero.nw .frs{position:relative;height:26px;padding:0 6px 0 3px;background:none;box-shadow:none;font-size:13px}.hero.nw .frs::after{content:"";position:absolute;inset:-8px -8px -6px}
+.hero.nw h1{margin-top:4px;font-size:min(8.5vw,32px)}.hero.nw .rp{margin-top:9px}
+.bgs{padding-top:4px;padding-bottom:10px;bottom:calc(var(--dock) + var(--sb) - 37px)}.bg{padding:13px 17px 8px;border-radius:27px}.bg .nm{margin-top:6px;font-size:18px}.bg .pr{margin-top:5px}.bg .pr strong{font-size:31px}.bg .off{height:38px;line-height:38px;font-size:21px;padding:0 14px}
+.bg .sy{margin-top:5px;font-size:14px}.bg .rul{height:45px;margin-top:9px}.bg .rul em{top:25px}.bg .rul em.a b,.bg .rul em.b b{display:none}.bg .rul em.m b{display:inline;font-size:12px;margin-left:3px}}
+@media(max-height:610px) and (max-width:979px){.bg .rul{height:26px}.bg .rul em{display:none}.bg .ad{display:none}}
