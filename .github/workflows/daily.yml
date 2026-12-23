@@ -4,6 +4,7 @@ on:
     - cron: '17 21 * * *'   # 한국 시각 06:17, 실거래까지 모두
     - cron: '11 4 * * *'    # 13:11, 지금 나온 값만(아침이 빠진 날은 실거래까지)
     - cron: '37 9 * * *'    # 18:37, 지금 나온 값만(아침이 빠진 날은 실거래까지)
+    - cron: '47 * * * *'    # 매시 47분, 위의 차례가 늦거나 빠졌을 때만 대신 한다. 밀린 일이 없으면 바로 끝난다
   workflow_dispatch:
     inputs:
       mode:
@@ -22,7 +23,32 @@ concurrency:
   group: geungeoji
   cancel-in-progress: false
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      mode: ${{ steps.due.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 할 일이 있는지 보기
+        id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WHEN: ${{ github.event.schedule }}
+          ASK: ${{ inputs.mode }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          mode="$ASK"
+          [ "$EVENT" = "push" ] && mode=site
+          [ -n "$mode" ] || mode=$(python3 collector/due.py)
+          echo "할 일: $mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
   fresh:
+    needs: due
+    if: needs.due.outputs.mode != 'skip'
     runs-on: ubuntu-latest
     timeout-minutes: 80
     environment:
@@ -30,24 +56,17 @@ jobs:
       url: ${{ steps.pages.outputs.page_url || steps.pages2.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
-      WHEN: ${{ github.event.schedule }}
-      ASK: ${{ inputs.mode }}
-      EVENT: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@v7
       - name: 이어 쓸 보관함 받기
         id: keep
+        env:
+          DO: ${{ needs.due.outputs.mode }}
         run: |
           mkdir -p state out tmp
           n=$(gh release view state --json assets --jq '[.assets[]|select(.name|startswith("state-"))]|sort_by(.createdAt)|last|.name // ""' 2>/dev/null || true)
           if [ -n "$n" ]; then gh release download state -p "$n" -D /tmp/keep && tar -xf "/tmp/keep/$n"; fi
-          mode=now
-          [ "$WHEN" = "17 21 * * *" ] && mode=full
-          # 아침 차례가 빠지거나 실패한 날에는 낮이나 저녁 차례가 실거래까지 대신 받는다
-          day=$(python3 -c "import json; print(json.load(open('out/data/ver.json'))['day'])" 2>/dev/null || true)
-          [ "$EVENT" = "schedule" ] && [ "$day" != "$(TZ=Asia/Seoul date +%F)" ] && mode=full
-          [ "$EVENT" = "push" ] && mode=site
-          [ -n "$ASK" ] && mode="$ASK"
+          mode="$DO"
           [ -f out/data/core.json ] || mode=full
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "보관함: ${n:-없음}, 할 일: $mode"
