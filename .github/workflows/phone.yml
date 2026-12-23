@@ -2,9 +2,6 @@ name: 휴대폰에서 열어 보기
 on:
   workflow_dispatch:
     inputs:
-      api:
-        description: '안드로이드 버전(34 = 안드로이드 14)'
-        default: '34'
       arg:
         description: 'site = 공개 주소에서 내려받는 것까지'
         default: 'site'
@@ -13,9 +10,18 @@ permissions:
 jobs:
   phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 34, gpu: swangle_indirect}
+          - {api: 35, gpu: swangle_indirect}
+          - {api: 35, gpu: swiftshader_indirect}
+          - {api: 35, gpu: lavapipe}
     env:
-      API: ${{ inputs.api }}
+      API: ${{ matrix.api }}
+      GPU: ${{ matrix.gpu }}
       ARG: ${{ inputs.arg }}
     steps:
       - uses: actions/checkout@v7
@@ -28,7 +34,8 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           yes | sdkmanager --install "system-images;android-$API;google_apis;x86_64" emulator platform-tools > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
           echo no | avdmanager create avd -n p -k "system-images;android-$API;google_apis;x86_64" -d pixel_6 --force
-          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -no-metrics > /tmp/emu.log 2>&1 &
+          $ANDROID_HOME/emulator/emulator -version | head -1; $ANDROID_HOME/emulator/emulator -help-gpu | head -40
+          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu $GPU -memory 4096 -cores 4 -no-metrics > /tmp/emu.log 2>&1 &
           sleep 5; tail -5 /tmp/emu.log
           timeout 150 adb wait-for-device || { cat /tmp/emu.log | tail -30; ls -la $ANDROID_AVD_HOME ~/.android ~/.config 2>&1 | head -30; exit 1; }
           for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
@@ -42,4 +49,4 @@ jobs:
         run: |
           cp /tmp/emu.log shots/emu.txt 2>/dev/null || true
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -q --orphan phone && git rm -rqf --cached . && git add -f shots && git commit -qm '가상 휴대폰 화면' && git push -qf origin phone
+          git checkout -q --orphan phone-$API-$GPU && git rm -rqf --cached . && git add -f shots && git commit -qm '가상 휴대폰 화면' && git push -qf origin phone-$API-$GPU
