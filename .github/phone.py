@@ -99,11 +99,12 @@ def more():
         t=E.fromstring(x); m={e.get('name'):e for e in t}; J=json.loads(m['memo'].text); cfg=json.loads(m['cfg'].text) if 'cfg' in m else {}; say('조건',json.dumps(cfg,ensure_ascii=False)[:300]); now=json.loads(sh(f'cat /data/data/{PK}/files/gg/$(cat /data/data/{PK}/files/gg/cur)/now.json')); big=[o for o in now['top'] if o['a']>=40 and 1-o['p']/o['b']>=.2]
         for o in big[:5]: J['ids'].pop(o['i'],None)
         for o in big[5:7]: J['ids'][o['i']]=int(o['p']*1.25)
-        m['memo'].text=json.dumps(J); open('/tmp/f.xml','wb').write(E.tostring(t,encoding='utf-8',xml_declaration=True)); sh('am kill '+PK); time.sleep(2); own=sh('stat -c %u:%g '+D); adb('push /tmp/f.xml /data/local/tmp/f.xml'); say('고침',sh(f'cat /data/local/tmp/f.xml > {D}; chown {own} {D}; pidof {PK}'))
+        m['memo'].text=json.dumps(J); open('/tmp/f.xml','wb').write(E.tostring(t,encoding='utf-8',xml_declaration=True)); sh(f'kill -9 $(pidof {PK})'); time.sleep(2); own=sh('stat -c %u:%g '+D); adb('push /tmp/f.xml /data/local/tmp/f.xml'); say('고침',sh(f'cat /data/local/tmp/f.xml > {D}; chown {own} {D}; pidof {PK}'))
     except Exception as e: say('기억을 못 고침',repr(e)[:300])
-    say('일 시키기',sh(f'cmd jobscheduler run -f {PK} 72')); time.sleep(20); say('알림',sh('dumpsys notification --noredact | grep -A60 "pkg='+PK+'" | grep -E "android.title|android.text|bigText" | head -8')); sh('cmd statusbar expand-notifications'); time.sleep(4); shot('notification')
+    say('일 시키기',sh(f'cmd jobscheduler run -f {PK} 72')); time.sleep(20); say('알림',sh('dumpsys notification --noredact | grep -A60 "pkg='+PK+'" | grep -E "android.title|android.text|bigText|android.bigText" | head -8')); say('다시 뜬 앱',sh('pidof '+PK),sh('logcat -d | grep -E "JobService|Fresh|geungeoji.*job" | tail -4')); sh('cmd statusbar expand-notifications'); time.sleep(4); shot('notification')
     if tap('새로 나온 급매') : time.sleep(3); ready(40); shot('from-notification'); ask('location.hash','알림으로 연 곳')
     sh('cmd statusbar collapse')
+    if 'note' in sys.argv: return
     # 문자로 받은 매물 글을 앱으로 보내기
     sh("am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '과천 래미안슈르 전용 84 중층 21억 5천 급매 남향' -n "+PK+"/.MainActivity"); time.sleep(7); shot('share-text'); ask("document.querySelector('.page:last-child')?.innerText.slice(0,300)",'보낸 글'); 
     # 위젯
@@ -114,4 +115,4 @@ def more():
     sh('cmd uimode night no'); sh('am force-stop '+PK); start(); ready(); shot('light'); sh('cmd uimode night yes')
     say('오류','\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'FATAL|AndroidRuntime.*(Exception|Error)|ANR in|Render process|chromium.*(ERROR:CONSOLE|Uncaught)',l)][-30:]))
 
-(more if 'more' in sys.argv else base)(); log.close()
+(more if {'more','note'}&set(sys.argv) else base)(); log.close()
