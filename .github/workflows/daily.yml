@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full = 실거래까지, now = 지금 나온 값만, site = 화면만 다시 올리기'
+        description: 'full = 실거래까지, now = 지금 나온 값만, site = 화면만 다시 올리기, auto = 예약 때처럼 밀린 일만'
         type: choice
-        options: [now, full, site]
+        options: [now, full, site, auto]
         default: now
   push:
     branches: [main]
@@ -43,7 +43,7 @@ jobs:
         run: |
           mode="$ASK"
           [ "$EVENT" = "push" ] && mode=site
-          [ -n "$mode" ] || mode=$(python3 collector/due.py)
+          if [ -z "$mode" ] || [ "$mode" = auto ]; then mode=$(python3 collector/due.py); fi
           echo "할 일: $mode"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
   fresh:
