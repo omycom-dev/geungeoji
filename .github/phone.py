@@ -101,7 +101,12 @@ def more():
         for o in big[5:7]: J['ids'][o['i']]=int(o['p']*1.25)
         m['memo'].text=json.dumps(J); open('/tmp/f.xml','wb').write(E.tostring(t,encoding='utf-8',xml_declaration=True)); sh(f'kill -9 $(pidof {PK})'); time.sleep(2); own=sh('stat -c %u:%g '+D); adb('push /tmp/f.xml /data/local/tmp/f.xml'); say('고침',sh(f'cat /data/local/tmp/f.xml > {D}; chown {own} {D}; pidof {PK}'))
     except Exception as e: say('기억을 못 고침',repr(e)[:300])
-    say('일 시키기',sh(f'cmd jobscheduler run -f {PK} 72')); time.sleep(20); say('알림',sh('dumpsys notification --noredact | grep -A60 "pkg='+PK+'" | grep -E "android.title|android.text|bigText|android.bigText" | head -8')); say('다시 뜬 앱',sh('pidof '+PK),sh('logcat -d | grep -E "JobService|Fresh|geungeoji.*job" | tail -4')); sh('cmd statusbar expand-notifications'); time.sleep(4); shot('notification')
+    sh('logcat -c'); say('일 시키기',sh(f'cmd jobscheduler run -f {PK} 72')); t0=time.time(); got=''
+    while time.time()-t0<100 and not got: time.sleep(4); got=sh('dumpsys notification --noredact | grep -A60 "pkg='+PK+'" | grep -E "android.title|android.text|bigText" | head -8')
+    say('알림',round(time.time()-t0),'초',got); pid=sh('pidof '+PK); say('다시 뜬 앱',pid); say(sh(f"logcat -d --pid={pid.split()[0] if pid else 0} | tail -25")[:2500]); say(sh('logcat -d | grep -E "NotificationService|JobScheduler.*geungeoji|geungeoji.*(job|Job)" | tail -8')[:1500])
+    try: t=E.fromstring(sh('cat '+D)); J2=json.loads([e for e in t if e.get('name')=='memo'][0].text); say('기억에 다시 들어온 것',sum(1 for o in big[:5] if o['i'] in J2['ids']),'/ 5')
+    except Exception as e: say('기억 확인 실패',repr(e)[:200])
+    say('주소 풀이',sh('ping -c 1 -W 3 omycom-dev.github.io; ping6 -c 1 -W 3 omycom-dev.github.io')[:400]); sh('cmd statusbar expand-notifications'); time.sleep(4); shot('notification')
     if tap('새로 나온 급매') : time.sleep(3); ready(40); shot('from-notification'); ask('location.hash','알림으로 연 곳')
     sh('cmd statusbar collapse')
     if 'note' in sys.argv: return
