@@ -11,6 +11,8 @@ import * as mine from './screens/mine.js';
 import * as tools from './screens/tools.js';
 import * as cx from './screens/complex.js';
 import * as more from './screens/more.js';
+import * as scn from './screens/scene.js';
+import * as plan from './screens/plan.js';
 import { board, post, initBoard } from './screens/board.js';
 import * as nowv from './screens/now.js';
 import { build, hits } from './now.js';
@@ -22,12 +24,12 @@ import { defs } from './art.js';
 
 // 화면 색: 글이 가장 잘 읽히는 밝은 바탕이 기본. 고르면 어둡게 또는 기기 따라
 const root = document.documentElement, mq = matchMedia('(prefers-color-scheme:light)'), bar0 = $('meta[name=theme-color]');
-nav.theme = () => { const lt = !(S.look === 'dark' || (S.look === 'auto' && !mq.matches)); lt ? root.removeAttribute('data-look') : root.setAttribute('data-look', 'dark'); const P = stack[stack.length - 1], bar = $('.top', P ? P.el : $('#t-' + cur)), over = (P ? P.el._dark : cur === 'today' || cur === 'map') && !bar?.classList.contains('scrolled'); window.GG?.theme?.(!lt || !!over, !lt); if (bar0) bar0.content = over ? '#1B0F26' : lt ? (P ? '#FFFFFF' : '#EFEFF3') : P ? '#1A191F' : '#0E0D11'; }; // 휴대폰 맨 위 시계 글자색: 어두운 그림 위에서는 희게, 흰 띠가 내려오면 검게
+nav.theme = () => { const lt = !(S.look === 'dark' || (S.look === 'auto' && !mq.matches)); lt ? root.removeAttribute('data-look') : root.setAttribute('data-look', 'dark'); const P = stack[stack.length - 1], bar = $('.top', P ? P.el : $('#t-' + cur)), over = (P ? P.el._dark || (P.el._stage && mapv.nightSky()) : (cur === 'today' || cur === 'map') && mapv.nightSky()) && !bar?.classList.contains('scrolled'); window.GG?.theme?.(!lt || !!over, !lt); if (bar0) bar0.content = over ? '#0F1A36' : (P ? P.el._stage : cur === 'today' || cur === 'map') && !bar?.classList.contains('scrolled') ? '#8FC2EE' : lt ? (P ? '#FFFFFF' : '#EFEFF3') : P ? '#1A191F' : '#0E0D11'; }; // 휴대폰 맨 위 시계 글자색: 어두운 그림 위에서는 희게, 흰 띠가 내려오면 검게
 const scrolled = (el, at) => el.addEventListener('scroll', () => { const T = $('.top', el), b = el.scrollTop > at(); if (T && T.classList.contains('scrolled') !== b) { T.classList.toggle('scrolled', b); nav.theme(); } }, { passive: true });
 mq.addEventListener?.('change', () => nav.theme());
 
 const TABS = { today: ['급매', el => today.render(el)], map: ['지도', el => mapv.render(el)], find: ['찾기', el => find.render(el)], mine: ['내 집', el => mine.render(el)], tools: ['도구함', el => tools.render(el)] };
-const PAGES = { c: cx.render, t: tools.page, g: more.region, h: mine.home, homeform: mine.form, signals: more.signals, news: more.news, alerts: more.alerts, prefs: more.prefs, recent: more.recent, now: nowv.list, n: nowv.one, 'find-complex': more.finder, board, post, recap, deck, market: today.market };
+const PAGES = { cmp: plan.compare, route: plan.route, sun: scn.sun, look: scn.look, walk: scn.walk, c: cx.render, t: tools.page, g: more.region, h: mine.home, homeform: mine.form, signals: more.signals, news: more.news, alerts: more.alerts, prefs: more.prefs, src: more.sources, recent: more.recent, now: nowv.list, n: nowv.one, 'find-complex': more.finder, board, post, recap, deck, market: today.market };
 let cur = 'today'; const stack = [], drawn = new Set();
 
 const parts = ['core.json', 'cx.txt', 'sig.json'], SIZE = { 'core.json': 136, 'cx.txt': 3590, 'sig.json': 99 };
@@ -36,21 +38,22 @@ nav.fetchText = p => getText(p); const fetchJson = async p => JSON.parse(await g
 
 const setHash = (h, rep) => { try { if (location.hash.slice(1) !== h) rep ? location.replace('#' + h) : (location.hash = h); } catch { /* 주소를 못 바꿔도 화면은 움직인다 */ } };
 const topHash = () => stack.length ? stack[stack.length - 1].hash : cur;
-const stageFor = () => stack.length ? stack[stack.length - 1].el._film ? 'film' : 'cover' : cur === 'today' || cur === 'map' ? cur : 'cover';
+const stageFor = () => stack.length ? stack[stack.length - 1].el._stage || (stack[stack.length - 1].el._film ? 'film' : 'cover') : cur === 'today' || cur === 'map' ? cur : 'cover';
 const glide = () => { const b = $(`#dock [data-to=${cur}]`), g = $('#dock .gl'); if (!b || !g) return; g.style.width = '58px'; g.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - 29}px)`; }; addEventListener('resize', () => glide());
+const stage = now => mapv.go(stageFor(), now, stack[stack.length - 1]?.el), thru = v => $('#app').classList.toggle('thru', v); // thru: 매물 화면의 창으로 도시가 보이게 밑에 깔린 화면을 감춘다
 const deep = () => { const t = stack[stack.length - 1]?.el; $('#app').classList.toggle('deep', !!stack.length); $('#app').classList.toggle('film', !!t?._film); stack.forEach((p, i) => p.el.classList.toggle('under', i < stack.length - 1)); };
 function tab(n, quiet) {
   if (!TABS[n]) return; closeSheet(); while (stack.length) pop(true); const el = $('#t-' + n), was = cur; if (cur !== n) { $('#t-' + cur).hidden = true; } else if (drawn.has(n) && !quiet) el.scrollTo({ top: 0, behavior: 'smooth' }); cur = n; el.hidden = false;
   if (!drawn.has(n)) { drawn.add(n); TABS[n][1](el); scrolled(el, () => n === 'today' ? Math.max(80, ($('#hero')?.offsetHeight || 300) - 110) : 4); } else if (was !== n && n !== 'map') { el.classList.remove('come'); void el.offsetWidth; el.classList.add('come'); }
-  if (was !== n || !drawn.size || quiet) mapv.go(stageFor()); $$('#dock button').forEach(b => b.dataset.to === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); glide(); if (!quiet) { setHash(n); window.GG?.haptic?.(); } nav.theme();
+  if (was !== n || !drawn.size || quiet) stage(); $$('#dock button').forEach(b => b.dataset.to === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); glide(); if (!quiet) { setHash(n); window.GG?.haptic?.(); } nav.theme();
 }
 function push(to, opt = {}, quiet) {
   const name = PAGES[to] ? to : to.split('-')[0], arg = PAGES[to] ? '' : to.slice(name.length + 1); if (!PAGES[name]) return false; const el = document.createElement('section'); el.className = 'page'; $('#pages').append(el);
   const P = { hash: to, name, arg, opt, el }; try { PAGES[name](el, arg, opt); } catch (e) { console.error(e); el.innerHTML = `<header class="top nav"><button class="ib" data-act="back" aria-label="뒤로">${ic('back')}</button></header><p class="empty" style="padding:20px"><b>이 화면을 열지 못했어요</b>뒤로 갔다가 다시 열어 주세요.</p>`; }
-  scrolled(el, () => el._over || 4); const prev = stack[stack.length - 1], under = prev ? prev.el : $('#t-' + cur); prev?.el._cover?.(); stack.push(P); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); deep(); })); const f = stageFor(); f === 'film' ? mapv.go(f) : setTimeout(() => { if (stack.length) mapv.go(stageFor()); }, 420);
+  scrolled(el, () => el._over || 4); const prev = stack[stack.length - 1], under = prev ? prev.el : $('#t-' + cur); prev?.el._cover?.(); stack.push(P); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); deep(); })); const f = stageFor(); f === 'film' ? stage() : setTimeout(() => { if (stack[stack.length - 1] !== P) return; if (el._stage) thru(true); stage(); }, 430);
   setTimeout(() => { if (stack[stack.length - 1] === P && under !== el) under.inert = true; }, 0); if (!quiet) setHash(to); nav.theme(); return true;
 }
-function pop(now) { const P = stack.pop(); if (!P) return; const el = P.el; el._off?.(); el.classList.add('off'); el.classList.remove('on'); const t = stack[stack.length - 1]?.el; (t || $('#t-' + cur)).inert = false; t?._uncover?.(); deep(); if (!now) mapv.go(stageFor()); now ? el.remove() : setTimeout(() => el.remove(), 480); nav.theme(); }
+function pop(now) { const P = stack.pop(); if (!P) return; const el = P.el; $('.win', el)?.classList.remove('live'); thru(false); el._off?.(); el.classList.add('off'); el.classList.remove('on'); const t = stack[stack.length - 1]?.el; (t || $('#t-' + cur)).inert = false; t?._uncover?.(); deep(); if (!now) { if (t?._stage) { $('.win', t)?.classList.remove('live'); setTimeout(() => { if (stack[stack.length - 1]?.el !== t) return; thru(true); stage(); }, 430); } else stage(); } now ? el.remove() : setTimeout(() => el.remove(), 480); nav.theme(); }
 function back() { if (closeSheet()) return; if (stack.length) { pop(); setHash(topHash(), true); } else tab('today'); }
 Object.assign(nav, { tab, push, back, mapMode: k => mapv.setMode(k), pick: cb => push('find-complex', { pick: cb }), flyTo: o => mapv.flyTo(o, 1100), nowIn: () => { build(); const T = $('#t-today'); if (drawn.has('today')) { nowv.hero(T); nowv.flow(T); } mapv.fresh(); nav.refresh('now'); bell(); }, nwIn: () => bell(), alarm: () => window.GG?.setAlarm?.(JSON.stringify(alarmPayload())), ask: t => find.submit(t), refresh(w) {
   const T = $('#t-today'), M = $('#t-mine'); if (w === 'watch' || w === 'mine' || w === 'all') { if (drawn.has('today')) today.watch(T); } if ((w === 'mine' || w === 'works' || w === 'watch' || w === 'all') && drawn.has('mine')) mine.render(M); if ((w === 'works' || w === 'all') && drawn.has('map')) mapv.refresh(); if (w === 'works') stack.forEach(p => p.el._re?.()); if (w === 'now') stack.forEach(p => p.el._now?.()); if (w === 'page' && stack.length) { const p = stack[stack.length - 1]; PAGES[p.name](p.el, p.arg, p.opt); } if (w === 'all') { nav.theme(); while (stack.length) pop(true); }

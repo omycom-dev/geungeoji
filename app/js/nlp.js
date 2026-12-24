@@ -164,8 +164,8 @@ function run(Q, k) {
 export function search(Q, limit = 30) {
   const steps = [[{}, null], [{ min: 8, price: .03 }, `출퇴근 ${(Q.mins || 45) + 8}분, 예산 3%까지 넓혔어요`], [{ min: 15, price: .06, loose: 1 }, '조건을 조금씩 넓혀서 찾았어요'], [{ min: 25, price: .12, loose: 1 }, '딱 맞는 곳이 없어 가장 가까운 곳을 보여드려요']];
   let R = [], note = null; for (const [k, n] of steps) { R = run(Q, k); note = n; if (R.filter(r => r.c.hh >= 100 || r.t.n12 >= 6).length >= 3) break; }
-  const per = {}, out = []; for (const r of R) { per[r.c.d] = (per[r.c.d] || 0) + 1; if (per[r.c.d] > 3) continue; out.push(r); if (out.length >= limit) break; }
-  return { list: out, total: R.length, note: R.length ? note : '맞는 곳이 없어요. 조건을 하나 빼 보세요.' };
+  const per = {}, out = [], more = []; for (const r of R) { per[r.c.d] = (per[r.c.d] || 0) + 1; (per[r.c.d] > 3 ? more : out).push(r); } // 한 동네가 앞자리를 다 차지하지 않게, 넷째부터는 뒤로
+  return { list: out.concat(more).slice(0, limit), total: R.length, note: R.length ? note : '맞는 곳이 없어요. 조건을 하나 빼 보세요.' };
 }
 export const walkText = d => isWalk(d) ? `걸어서 ${Math.max(1, Math.round(walkMin(d)))}분` : `${(d / 100).toFixed(1)}km`;
 export function reasons(r, Q) {

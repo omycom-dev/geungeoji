@@ -42,7 +42,7 @@ const sdOf = g => g.startsWith('서울') ? 0 : g.startsWith('인천') ? 2 : 1;
 function court(i) {
   const h = +i.hm.slice(0, 2) || 10, m = +i.hm.slice(2) || 0, end = at(iso(i.dt), h, m) + 80 * 6e4; if (Date.now() > end) return null;
   const first = i.h?.[0], prev = i.h?.length > 1 ? i.h[i.h.length - 2][1] : 0;
-  return done({ k: 'a', id: i.id, n: i.n, g: i.g, d: i.d, key: i.k, a: i.a, f: i.f, x: i.x, y: i.y, by: i.by, hh: i.hh, pr: i.pr, lt: i.lt, est: i.est, e: i.e, cf: i.cf, n12: i.n12, je: i.je, fl: i.fl, dep: i.dep, ap: i.ap, yu: i.yu, cs: i.cs, ct: i.ct, dp: i.dp, tel: i.tel, pl: i.pl, dt: i.dt, hm: i.hm, end, dd: dn(i.dt), sd: sdOf(i.g), fs: i.fs, isNew: dn(i.fs) > -2 && NOW.first < i.fs, cut: prev && prev > i.pr ? prev : 0, kind: '경매' });
+  return done({ k: 'a', id: i.id, n: i.n, g: i.g, d: i.d, key: i.k, a: i.a, f: i.f, x: i.x, y: i.y, by: i.by, hh: i.hh, pr: i.pr, lt: i.lt, est: i.est, e: i.e, cf: i.cf, n12: i.n12, je: i.je, fl: i.fl, dep: i.dep, dg: i.dg || 0, rr: i.rr, ap: i.ap, yu: i.yu, cs: i.cs, ct: i.ct, dp: i.dp, tel: i.tel, pl: i.pl, dt: i.dt, hm: i.hm, end, dd: dn(i.dt), sd: sdOf(i.g), fs: i.fs, isNew: dn(i.fs) > -2 && NOW.first < i.fs, cut: prev && prev > i.pr ? prev : 0, kind: '경매' });
 }
 function zoop(z) { // 잔여세대 공고 하나에 타입이 여럿이면 가장 이득이 큰 것을 앞세운다
   const end = at(z.b, 17, 30); if (Date.now() > end) return null;
@@ -62,9 +62,12 @@ export function build() {
 }
 export const find = id => NOW.L.find(o => o.id === id) || NOW.notice.flatMap(x => x.u).find(o => o.id === id) || null;
 export const FL0 = { sd: '', g: [], sz: '', mx: 0, kd: '', bad: false, o: 'mix' };
+// 화면에 보일 값. 기준을 '예상 낙찰가'로 바꾸면 경매만 그 값으로 견준다
+export const vw = (o, F = S.now) => { if (F.b !== 'e' || o.k !== 'a' || !o.e) return o; const p = o.e[1], k = p >= 100000 ? 1000 : p >= 10000 ? 100 : 10, pr = Math.round(p / k) * k; return { pr, gap: o.base ? o.base - pr : 0, r: o.base ? pr / o.base - 1 : 0, exp: true }; };
+const good = (o, F) => F.b !== 'e' || o.k !== 'a' || !!o.e && vw(o, F).gap > 0 && (!o.est || vw(o, F).pr < o.est);
 export const pass = (o, F) => (F.sd === '' || o.sd === +F.sd) && (!F.g?.length || F.g.includes(o.g)) && (!F.sz || (F.sz === 's' ? o.a < 40 : F.sz === 'm' ? o.a >= 40 && o.a < 66 : F.sz === 'l' ? o.a >= 66 && o.a <= 86 : o.a > 86)) && (!F.mx || o.pr <= F.mx) && (!F.kd || o.k === F.kd) && (F.bad || !o.bad);
 export const ORD = { mix: ['추천 순', (a, b) => b.sc - a.sc], gap: ['많이 싼 순', (a, b) => a.r - b.r], won: ['차액 큰 순', (a, b) => b.gap - a.gap], end: ['마감 가까운 순', (a, b) => a.end - b.end || b.sc - a.sc], new: ['새로 나온 순', (a, b) => (b.fs > a.fs) - (b.fs < a.fs) || b.sc - a.sc], low: ['싼 값부터', (a, b) => a.pr - b.pr] };
-export function hits(F = S.now) { return NOW.L.filter(o => o.hit && pass(o, F)).sort(ORD[F.o || 'mix'][1]); }
+export function hits(F = S.now) { const e = F.b === 'e', k = F.o || 'mix', f = !e ? ORD[k][1] : k === 'gap' ? (a, b) => vw(a, F).r - vw(b, F).r : k === 'won' ? (a, b) => vw(b, F).gap - vw(a, F).gap : k === 'low' ? (a, b) => vw(a, F).pr - vw(b, F).pr : ORD[k][1]; return NOW.L.filter(o => o.hit && good(o, F) && pass(o, F)).sort(f); }
 // 첫 화면 카드: 같은 단지는 하나만, 지역이 한쪽으로 몰리지 않게
 export function best(n = 14, F = S.now) { const per = {}, out = []; for (const o of hits({ ...F, o: 'mix' })) { const c = o.key || o.id; if (per[c]) continue; per[c] = 1; per[o.g] = (per[o.g] || 0) + 1; if (per[o.g] > 2 && !F.g?.length) continue; out.push(o); if (out.length >= n) break; } return out; }
 export const byKeyNow = k => NOW.L.filter(o => o.key === k && o.k !== 'p');

@@ -80,7 +80,7 @@ async function run(x) { const i = log.indexOf(x); busy = x; try { const out = aw
 
 on({
   fex: (d, b) => submit(b.textContent.trim()), fnew: () => { log = []; lastQ = null; hist.length = 0; draw(); }, fdrop: d => { const x = log[d.i], q = dropChip(x.Q, d.k); q.any = chips(q).length > 0; if (!q.any) { toast('조건이 모두 빠졌어요'); return; } log[d.i] = found(q); draw(); },
-  fmore: d => { log[d.i].show += 10; const y = $('#flog', el).scrollTop; draw(); $('#flog', el).scrollTop = y; }, fmap: d => { nav.tab('map'); showResults(log[d.i].R.list); },
+  fmore: d => { log[d.i].show += 10; const y = $('#flog', el).scrollTop; draw(); $('#flog', el).scrollTop = y; }, fmap: d => { nav.tab('map'); showResults(log[d.i].R.list, log[d.i].R.total); },
   fval: d => { const q = structuredClone(log[d.i].Q); q.sort = 'value'; log.push({ me: '싼 곳부터 보여 줘' }, found(q)); draw(true); }, fsafe: d => { const q = structuredClone(log[d.i].Q); q.sort = 'safe'; log.push({ me: '덜 흔들리는 곳부터 보여 줘' }, found(q)); draw(true); },
   fai: d => { const x = log[d.i], ctx = '사람이 말한 조건: ' + x.Q.raw + '\n찾은 집:\n' + x.R.list.slice(0, 8).map(r => `${addr(r.c)} ${r.c.n} ${r.t.a}㎡ ${won(r.v)}, ${r.c.by}년, ${r.c.hh || '?'}세대, ` + reasons(r, x.Q).map(y => y.join(' ')).join(', ')).join('\n'); const q = '이 중에서 세 곳만 골라 이유와 걱정되는 점을 말해 줘'; const a = { kind: 'ai', ctx, out: '' }; log.push({ me: q }, a); hist.push({ role: 'user', content: q }); draw(true); run(a); },
   faione: d => { const t = DB.T[d.t], q = `${DB.C[t.c].n} ${t.a}㎡, 지금 사도 될지 좋은 점과 걱정되는 점을 나눠 말해 줘`; const a = { kind: 'ai', ctx: packet(t), out: '' }; log.push({ me: q }, a); hist.push({ role: 'user', content: q }); draw(true); run(a); },

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>근거지</title>
 <meta name="description" content="서울·경기·인천 아파트에서 지금 살 수 있는 값과 최근 실거래를 나란히 보여 주는 앱">
-<meta name="claude:search" content="지금 얼마짜리 급매가 있고 최근 실거래보다 얼마나 싼지 보여 주는 휴대폰용 부동산 앱. 서울·경기·인천 아파트의 법원 경매, 줍줍, 내가 담은 매물을 국토교통부 실거래가와 견준다. 흰 바탕에 큰 글씨로 값과 싼 만큼을 한 줄씩 보여 주고, 노을 진 3D 도시에 급매 자리마다 빛기둥이 선다. 예상 낙찰가, 위험 신호, 입찰가 계산, 급매 지도, 층마다 다른 시세, 6년 집값 타임머신, 말로 집 찾기, 매물 문자 판독, 복비·대출·양도세 계산이 들어 있다. 어두운 화면도 고를 수 있다. 부동산 급매 앱, 아파트 실거래가 앱.">
+<meta name="claude:search" content="지금 얼마짜리 급매가 있고 최근 실거래보다 얼마나 싼지 보여 주는 휴대폰용 부동산 앱. 서울·경기·인천 아파트의 법원 경매, 줍줍, 내가 담은 매물을 국토교통부 실거래가와 견준다. 흰 바탕에 큰 글씨로 값과 싼 만큼을 한 줄씩 보여 주고, 위성사진과 실제 건물로 세운 낮의 3D 수도권 지도에서 급매 자리를 찾는다. 예상 낙찰가, 위험 신호, 입찰가 계산, 급매 지도, 내 예산으로 살 수 있는 동네, 같은 돈으로 살 수 있는 다른 집, 동마다 해 드는 시간, 창밖 미리 보기, 역까지 걷는 길과 오르막, 층마다 다른 시세, 6년 집값 타임머신, 말로 집 찾기, 매물 문자 판독, 복비·대출·양도세 계산이 들어 있다. 어두운 화면도 고를 수 있다. 부동산 급매 앱, 아파트 실거래가 앱.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#1B0F26">
+<meta name="theme-color" content="#8FC2EE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -15,11 +15,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body data-sky="day">
 <div id="dusk" aria-hidden="true"></div>
-<canvas id="stage" aria-label="수도권 집값을 솟은 높이로 그린 도시"></canvas>
+<canvas id="stage" aria-label="위성사진과 실제 건물로 그린 수도권 3D 지도"></canvas>
 <div id="labs"></div>
-<div id="hveil"></div>
 <div id="app">
   <main>
     <section class="tab" id="t-today"></section>
@@ -32,7 +31,7 @@
   <div id="pages"></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<div class="boot" id="boot"><div class="bl" id="bl" aria-hidden="true"></div><div><b>근거지</b><p id="bt">창문에 불을 켜고 있어요</p></div></div>
+<div class="boot" id="boot"><div class="bl" id="bl" aria-hidden="true"></div><div><b>근거지</b><p id="bt">도시를 펼치고 있어요</p></div></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

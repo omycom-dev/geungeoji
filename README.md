@@ -25,12 +25,14 @@ GitHub가 예약을 몇 시간 늦게 보내거나 건너뛰는 때가 있어 �
 | `site/` | 내려받는 페이지, 설치 파일, 개인정보 안내 |
 | `collector/` | 자료를 받고 시세를 계산하는 프로그램. `daily.py full` 또는 `daily.py now` |
 | `geo/` | 동 경계, 역과 생활시설, 단지 정보 (자주 바뀌지 않는 자료) |
+| [`land` 가지](https://github.com/omycom-dev/geungeoji/tree/land) | 낮 지도 조각(위성사진, 땅 높이, 건물, 길)을 나눠 담은 묶음. 누리집을 묶을 때 `collector/land.py`가 `land/` 로 풀어 놓음 |
 
 ## 고쳐서 올리기
 
 1. `app/`, `site/`, `collector/`, `geo/` 를 한 묶음(`in-00`, `in-01` …)으로 만들어 맨 위 폴더에 올리면 `올린 묶음 풀기` 작업이 풀어 놓습니다.
 2. `날마다 새로고침` 작업을 `site` 로 돌리면 화면이 바로 바뀝니다.
-3. `휴대폰에서 열어 보기` 작업은 가상 안드로이드 휴대폰에 설치 파일을 깔고 눌러 보며 화면을 찍어 `phone-…` 가지에 올립니다. (`site`: 내려받기까지, `more`: 알림·위젯·공유)
+3. `휴대폰에서 열어 보기` 작업은 가상 안드로이드 휴대폰에 설치 파일을 깔고 눌러 보며 화면을 찍어 `phone-…` 가지에 올립니다. (`site`: 내려받기까지, `more`: 알림·위젯·공유, `v5`: 낮 지도와 새 화면)
+4. 지도 조각은 거의 바뀌지 않습니다. 새로 만들면 다른 폴더 이름으로 올려야 합니다. 앱이 한 번 받은 조각을 휴대폰에 두고 다시 쓰기 때문입니다.
 
 설치 파일을 만드는 원본과 서명 열쇠는 여기에 없습니다.
 
@@ -49,6 +51,9 @@ GitHub가 예약을 몇 시간 늦게 보내거나 건너뛰는 때가 있어 �
 - 단지 정보: K-apt 공동주택관리정보시스템
 - 동 경계: 국가공간정보포털, 공공데이터포털
 - 역, 학교, 공원 위치(`geo/ov.json.xz`): © OpenStreetMap 기여자, Overture Maps Foundation. [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)을 따릅니다.
+- 지도의 건물, 길, 물, 공원: © OpenStreetMap 기여자, Overture Maps Foundation, 동아시아 건물 자료(Shi 외 2023, [doi:10.5281/zenodo.8174931](https://doi.org/10.5281/zenodo.8174931), CC BY 4.0). `land` 가지의 모양 자료는 ODbL 1.0으로 쓸 수 있습니다.
+- 지도의 위성사진: Contains modified Copernicus Sentinel data 2026.
+- 지도의 땅 높이: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - 글꼴: Wanted Sans (SIL OFL 1.1, `app/OFL.txt`)
 
 앱의 코드와 그림에 대한 권리는 만든 이에게 있습니다. 시세는 어림값이고 투자 권유가 아닙니다. 위 기관들과 관계없는 개인이 만든 앱입니다.

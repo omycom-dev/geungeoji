@@ -5,32 +5,35 @@
 <title>근거지: 지금 실거래보다 싸게 나온 집</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="서울·경기·인천 아파트에서 지금 살 수 있는 값과 최근 실거래를 나란히 보여 줍니다. 날마다 저절로 새로고침되는 무료 안드로이드 앱.">
-<meta name="theme-color" content="#1C1038">
-<meta property="og:type" content="website"><meta property="og:title" content="근거지: 지금 실거래보다 싸게 나온 집"><meta property="og:description" content="지금 얼마짜리 급매가 있고 최근 실거래보다 얼마나 싼지, 날마다 새로 받아 한눈에."><meta property="og:image" content="https://omycom-dev.github.io/geungeoji/img/og.png"><meta property="og:url" content="https://omycom-dev.github.io/geungeoji/">
+<meta name="theme-color" content="#7DBBEF">
+<meta property="og:type" content="website"><meta property="og:title" content="근거지: 지금 실거래보다 싸게 나온 집"><meta property="og:description" content="지금 얼마짜리 급매가 있고 최근 실거래보다 얼마나 싼지, 날마다 새로 받아 한눈에."><meta property="og:image" content="https://omycom-dev.github.io/geungeoji/img/og.jpg"><meta property="og:url" content="https://omycom-dev.github.io/geungeoji/">
 <link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-180.png">
 <style>
-/* 앱과 같은 규칙: 화려함은 맨 위 도시에만, 글은 흰 종이에. 붉은 주황은 '싸다'는 뜻에만 쓴다 */
+/* 앱과 같은 규칙: 그림은 낮의 진짜 도시, 글은 흰 종이에. 붉은 주황은 '싸다'는 뜻에만 쓴다 */
 @font-face{font-family:"Wanted Sans";src:url("app/WantedSans.woff2") format("woff2");font-weight:400 1000;font-display:swap}
-:root{color-scheme:light;--bg:#EFEFF3;--card:#fff;--sf:#F4F3F7;--ink:#17131C;--ink2:#544E5C;--ink3:#6F6878;--hair:#EAE8EE;--gam:#CB340E;--gam-w:#FFEDE6;--plum:#6A3FA6;--r:28px}
+:root{color-scheme:light;--bg:#EDF1F6;--card:#fff;--sf:#F3F5F9;--ink:#121826;--ink2:#4A5365;--ink3:#667085;--hair:#E6EAF0;--gam:#C7360F;--gam-w:#FFEDE5;--cta:#14203C;--plum:#26489A;--r:28px}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:450 17px/1.62 "Wanted Sans",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.011em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 a{color:inherit}img{display:block;max-width:100%}:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:12px}
 .w{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
-/* 맨 위: 노을 진 도시 */
-.sky{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#1C1038,#43194B 40%,#A93C58 78%,#F27A4C)}
-#city{position:absolute;inset:auto 0 0;width:100%;height:52%;pointer-events:none}
-header{position:relative;display:flex;align-items:center;gap:9px;padding-top:18px;padding-bottom:8px;font-weight:820;font-size:20px;letter-spacing:-.03em}header a{margin-left:auto;font-size:16px;font-weight:600;letter-spacing:-.011em;text-decoration:none;min-height:46px;display:grid;place-items:center;padding:0 6px}
-.top{position:relative;padding-top:clamp(22px,5vh,64px);padding-bottom:196px}
-h1{font-size:clamp(34px,9.4vw,66px);font-weight:820;letter-spacing:-.036em;line-height:1.22}
-.lead{max-width:29em;margin-top:16px;font-size:clamp(17px,4.5vw,20px);line-height:1.62;color:#FBEDEA}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.cta a{display:flex;align-items:center;gap:9px;min-height:58px;padding:0 26px;border-radius:18px;text-decoration:none;font-weight:720;font-size:18px;letter-spacing:-.018em;transition:opacity .15s}.cta a:active{opacity:.7}@media(max-width:520px){.cta a{width:100%;justify-content:center}}
-.go{background:#fff;color:#17131C}.web{color:#fff;background:rgba(28,8,44,.55);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-.sm{font-size:15.5px;color:#FBEDEA;margin-top:14px}
+/* 맨 위: 앱의 지도로 찍은 한강 */
+.sky{position:relative;overflow:hidden;color:#0E1C38;background:#A9D3F4 url(img/city.webp) 58% bottom/cover no-repeat}
+.sky::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(196,224,247,.80),rgba(210,231,248,.62) 46%,rgba(226,239,250,0) 74%)}
+.sky>*{position:relative}
+header{display:flex;align-items:center;gap:9px;padding-top:18px;padding-bottom:8px;font-weight:820;font-size:20px;letter-spacing:-.03em}header a{margin-left:auto;font-size:16px;font-weight:640;letter-spacing:-.011em;text-decoration:none;min-height:46px;display:grid;place-items:center;padding:0 6px}
+.top{padding-top:clamp(18px,4.4vh,56px);padding-bottom:270px;display:grid;grid-template-columns:1fr}
+.phone{display:none}
+h1{font-size:clamp(35px,9.6vw,66px);font-weight:840;letter-spacing:-.036em;line-height:1.2}
+.lead{max-width:27em;margin-top:16px;font-size:clamp(17px,4.5vw,20px);line-height:1.6;color:#22355C;font-weight:540}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cta a{display:flex;align-items:center;gap:9px;min-height:58px;padding:0 26px;border-radius:18px;text-decoration:none;font-weight:720;font-size:18px;letter-spacing:-.018em;transition:opacity .15s}.cta a:active{opacity:.7}@media(max-width:520px){.cta a{width:100%;justify-content:center}}
+.go{background:var(--cta);color:#fff}.web{color:var(--cta);background:rgba(255,255,255,.94)}
+.sm{display:inline-block;font-size:15.5px;color:#22355C;margin-top:14px;font-weight:560;background:rgba(255,255,255,.74);padding:8px 14px;border-radius:13px}
+@media(min-width:960px){.top{grid-template-columns:minmax(0,1fr) 330px;gap:40px;align-items:start;padding-bottom:330px}.phone{display:block;position:absolute;right:20px;top:10px;width:318px;border-radius:46px;padding:9px;background:#fff;box-shadow:0 30px 70px rgba(20,50,100,.34),0 0 0 1px rgba(20,40,80,.08)}.phone img{border-radius:38px;width:100%;height:auto}.sky .top{position:relative}}
 /* 흰 종이 */
 .box{background:var(--card);border-radius:var(--r);padding:28px 22px}
 section.w{margin-top:14px}h2{font-size:clamp(23px,5.6vw,32px);font-weight:760;letter-spacing:-.028em;line-height:1.36}
 .d{color:var(--ink2);margin-top:6px;max-width:40em}
-.now{position:relative;margin-top:-150px}
+.now{position:relative;margin-top:-170px}
 .nh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin-bottom:8px}.nh span{color:var(--ink2);font-size:15.5px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:16px 0 15px;border-top:1px solid var(--hair);text-decoration:none}.it:active{opacity:.6}.it>*{min-width:0}
 .it .n{font-size:17.5px;font-weight:660;line-height:1.4;letter-spacing:-.018em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .t{justify-self:end;font-size:15px;color:var(--ink2);white-space:nowrap}
@@ -40,50 +43,49 @@ section.w{margin-top:14px}h2{font-size:clamp(23px,5.6vw,32px);font-weight:760;le
 .it .b{font-size:15.5px;line-height:1.5;color:var(--ink2)}.it .o{justify-self:end;font-size:15.5px;font-weight:620;color:var(--gam);white-space:nowrap}
 @media(min-width:760px){.box{padding:36px 38px}}
 .cap{font-size:15.5px;line-height:1.62;color:var(--ink3);margin-top:6px;padding-top:16px;border-top:1px solid var(--hair)}
-.all{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:6px;border-radius:17px;background:var(--ink);color:#fff;text-decoration:none;font-weight:680;font-size:17px}.all:active{opacity:.8}
+.all{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:6px;border-radius:17px;background:var(--cta);color:#fff;text-decoration:none;font-weight:680;font-size:17px}.all:active{opacity:.8}
 /* 앱 화면 */
 .pw{padding-left:0;padding-right:0;overflow:hidden}.pw>h2,.pw>.d{padding:0 22px}
 .ph{display:flex;gap:16px;overflow-x:auto;padding:22px 22px 4px;scroll-snap-type:x mandatory;scroll-padding:22px;scrollbar-width:none}.ph::-webkit-scrollbar{display:none}
-.ph figure{flex:none;width:min(66vw,248px);scroll-snap-align:start}.ph img{width:100%;height:auto;border-radius:26px;box-shadow:0 0 0 1px var(--hair),0 10px 28px rgba(23,19,28,.12)}
+.ph figure{flex:none;width:min(66vw,248px);scroll-snap-align:start}.ph img{width:100%;height:auto;border-radius:26px;box-shadow:0 0 0 1px var(--hair),0 10px 28px rgba(18,32,60,.13)}
 .ph figcaption{margin-top:15px;font-size:15.5px;line-height:1.55;color:var(--ink2)}.ph figcaption b{display:block;font-size:17.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 @media(min-width:760px){.pw>h2,.pw>.d{padding:0 38px}.ph{padding:26px 38px 6px;scroll-padding:38px}}
-@media(min-width:1060px){.ph{justify-content:space-between;gap:14px}.ph figure{width:184px}}
+@media(min-width:1060px){.ph{gap:18px}.ph figure{width:216px}}
+/* 미리 해 보는 임장 */
+.ft{display:grid;gap:22px 34px;margin-top:20px}@media(min-width:760px){.ft{grid-template-columns:1fr 1fr}}.ft p{color:var(--ink2)}.ft b{display:block;font-size:18px;font-weight:720;letter-spacing:-.018em;color:var(--ink);margin-bottom:3px}
 /* 하루 세 번, 설치, 알아 둘 것 */
 .day{margin-top:14px}.day>div{display:grid;grid-template-columns:62px 1fr;gap:4px 12px;padding:17px 0;border-top:1px solid var(--hair)}.day>div:first-child{border-top:0}.day b{font-size:18px;font-weight:740;color:var(--plum)}.day strong{display:block;font-size:17.5px;font-weight:700;letter-spacing:-.018em}.day span{color:var(--ink2);line-height:1.6}
 .day strong{color:var(--ink)}
 .two{display:grid;gap:14px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
 h3{font-size:20px;font-weight:740;letter-spacing:-.02em}ol{list-style:none;padding:0;margin-top:14px;counter-reset:s;display:grid;gap:14px}li{position:relative;padding-left:40px;line-height:1.6;color:var(--ink2)}li b{color:var(--ink);font-weight:700}li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:var(--sf);color:var(--ink);font-weight:720;font-size:15px}
 .kn{display:grid;gap:22px;margin-top:18px}@media(min-width:760px){.kn{grid-template-columns:1fr 1fr;gap:26px 34px}}.kn p{color:var(--ink2)}.kn b{display:block;font-size:18px;font-weight:720;letter-spacing:-.018em;color:var(--ink);margin-bottom:3px}
-.end{text-align:center}.end .cta{justify-content:center}.end .go{background:var(--ink);color:#fff}.end .web{background:var(--sf);color:var(--ink);box-shadow:none}
+.end{text-align:center}.end .cta{justify-content:center}.end .web{background:var(--sf);color:var(--ink)}
 footer{padding:30px 0 44px;color:var(--ink3);font-size:15px;line-height:1.7}footer a{color:var(--ink2);display:inline-block;padding:6px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="sky">
-  <canvas id="city" aria-hidden="true"></canvas>
-  <header class="w"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FF5C4B"/><stop offset="1" stop-color="#FFC566"/></linearGradient></defs><path d="M8 11h29v29" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23.5h16.5V40" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.5" y="31.5" width="10.5" height="10.5" rx="3" fill="url(#g)"/></svg>근거지<a href="#install">설치 방법</a></header>
-  <div class="w top">
+  <header class="w"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FF6A3A"/><stop offset="1" stop-color="#FFB04A"/></linearGradient></defs><path d="M8 11h29v29" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 23.5h16.5V40" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.5" y="31.5" width="10.5" height="10.5" rx="3" fill="url(#g)"/></svg>근거지<a href="#install">설치 방법</a></header>
+  <div class="w top"><div>
     <h1>지금 나온 집이<br>최근 실거래보다<br>얼마나 싼지</h1>
-    <p class="lead">서울, 경기, 인천 아파트에서 오늘 살 수 있는 값을 찾아 마지막으로 팔린 값 옆에 놓아 드려요. 자료는 날마다 저절로 바뀌어요.</p>
+    <p class="lead">서울, 경기, 인천 아파트에서 오늘 살 수 있는 값을 찾아 마지막으로 팔린 값 옆에 놓아 드려요. 집 둘레는 위성사진과 실제 건물로 세운 3D 지도로 둘러봐요.</p>
     <div class="cta"><a class="go" href="geungeoji.apk" download><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>안드로이드 앱 받기</a><a class="web" href="app/">설치 없이 바로 보기</a></div>
     <p class="sm">누구나 무료로 쓸 수 있어요. 로그인도 광고도 없어요. <span id="sz"></span></p>
-  </div>
+  </div><div class="phone"><img src="img/s1.webp" width="780" height="1688" alt="근거지 앱 첫 화면"></div></div>
 </div>
 <div class="w now"><div class="box"><div class="nh"><h2 id="nt">지금 나온 급매</h2><span id="na">자료를 읽는 중이에요</span></div><div id="nl"></div><a class="all" id="al" href="app/#now" hidden>모두 보기</a><p class="cap" id="cp">경매의 시작가는 여기서부터 값을 부르는 최저가예요. 실제로는 더 오른 값에 낙찰되는 때가 많아요.</p></div></div>
 <section class="w"><div class="box pw"><h2>이렇게 보여요</h2><p class="d">값과 지도는 모두 실제 자료로 찍은 앱 화면이에요.</p>
-  <div class="ph" tabindex="0" aria-label="앱 화면 모음"><figure><img src="img/s1.webp" width="780" height="1688" alt="첫 화면. 급매마다 지금 값, 최근 실거래, 싼 만큼이 한 줄에 나온다" loading="lazy"><figcaption><b>열자마자 싼 집부터</b>지금 값과 최근 실거래, 얼마나 싼지가 한 줄에 나와요</figcaption></figure><figure><img src="img/s2.webp" width="780" height="1688" alt="경매 물건 화면. 시작가, 예상 낙찰가, 시세, 최근 실거래를 막대로 견준다" loading="lazy"><figcaption><b>네 가지 값을 나란히</b>시작가, 예상 낙찰가, 시세, 최근 실거래를 막대로 견줘요</figcaption></figure><figure><img src="img/s3.webp" width="780" height="1688" alt="지도 화면. 급매가 있는 곳마다 빛기둥이 서 있다" loading="lazy"><figcaption><b>빛기둥이 선 곳이 급매</b>동네마다 몇 곳인지 보고 눌러서 들어가요</figcaption></figure><figure><img src="img/s4.webp" width="780" height="1688" alt="단지 화면. 평형과 층을 고르면 시세가 바뀐다" loading="lazy"><figcaption><b>층마다 다른 시세</b>평형과 층을 고르면 그 집의 값을 셈해요</figcaption></figure><figure><img src="img/s5.webp" width="780" height="1688" alt="매물 판독 화면. 붙여넣은 매물이 최근 실거래보다 1억 9,000만원 싸다고 나온다" loading="lazy"><figcaption><b>내가 본 매물도 바로 확인</b>부동산 앱에서 공유하면 싼지 비싼지 나와요</figcaption></figure></div></div></section>
+  <div class="ph" tabindex="0" aria-label="앱 화면 모음"><figure><img src="img/s2.webp" width="780" height="1688" alt="경매 물건 화면. 위에는 실제 동네 모습, 아래에는 최근 실거래보다 얼마나 싼지 나온다" loading="lazy"><figcaption><b>무엇보다 얼마나 싼지</b>최근 실거래 값을 먼저 적고 차이를 보여 줘요. 예상 낙찰가와 시세도 나란히 견줘요</figcaption></figure><figure><img src="img/s3.webp" width="780" height="1688" alt="가까이 본 낮 지도. 단지마다 시세 이름표가 붙어 있다" loading="lazy"><figcaption><b>진짜 동네를 보며 고르기</b>건물, 길, 공원, 한강까지 실제 모양 그대로 세웠어요</figcaption></figure><figure><img src="img/s4.webp" width="780" height="1688" alt="35층 창밖 보기. 한강과 건너편 동네가 보인다" loading="lazy"><figcaption><b>사기 전에 보는 창밖</b>동과 층을 고르면 그 높이에서 본 바깥을 그려 줘요</figcaption></figure><figure><img src="img/s5.webp" width="780" height="1688" alt="해 드는 시간 화면. 동마다 겨울 햇빛 시간이 적혀 있다" loading="lazy"><figcaption><b>동마다 다른 햇빛</b>동지에도 해가 몇 시간 드는지 층마다 셈해요</figcaption></figure><figure><img src="img/s6.webp" width="780" height="1688" alt="내 예산 지도. 6억으로 살 수 있는 동네가 색으로 열린다" loading="lazy"><figcaption><b>이 돈이면 어디까지</b>금액을 밀면 살 수 있는 동네가 지도에서 열려요</figcaption></figure></div></div></section>
+<section class="w"><div class="box"><h2>발품을 줄여 주는 것들</h2><div class="ft"><p><b>역까지 걷는 길과 오르막</b>직선거리가 아니라 실제 길을 찾아 걷는 시간과 집에 올 때 오르막을 알려 줘요.</p><p><b>같은 돈으로 살 수 있는 다른 집</b>이 값이면 어떤 단지가 열리는지, 더 넓거나 새 집이 있는지 바로 견줘요.</p><p><b>이 값이 얼마나 드문가</b>지난 6년 실거래에서 이만큼 싼 값이 몇 번 있었는지 세어 드려요.</p><p><b>남는 게 없어지는 값</b>세금과 비용까지 넣어, 입찰가를 얼마까지 써도 되는지 셈해요.</p><p><b>나란히 비교</b>마음에 둔 집 두세 곳을 값, 층, 역, 출퇴근까지 한 표에 놓아요.</p><p><b>임장 코스</b>볼 집들을 짧게 도는 순서로 이어 카카오맵 길찾기로 넘겨요.</p></div></div></section>
 <section class="w"><div class="box"><h2>하루 세 번 새로 받아요</h2><p class="d">앱을 열 때마다 가장 새로운 자료인지 확인하고, 안 열어도 뒤에서 받아 두었다가 조건에 맞는 집이 나오면 알려 드려요.</p><div class="day"><div><b>아침</b><span><strong>실거래와 시세</strong>국토교통부에 새로 신고된 매매와 전월세를 받아 6년 치 시세를 다시 셈해요</span></div><div><b>낮</b><span><strong>지금 나온 값</strong>법원 경매와 아파트 잔여세대 공고를 다시 확인해요</span></div><div><b>저녁</b><span><strong>한 번 더 확인</strong>그날 바뀐 값과 끝난 물건을 정리해요</span></div></div></div></section>
 <section class="w two" id="install"><div class="box"><h2>안드로이드에 설치하기</h2><ol><li>위의 <b>안드로이드 앱 받기</b>를 눌러요</li><li>‘출처를 알 수 없는 앱’이라는 안내가 나오면 <b>설정</b>을 눌러 지금 쓰는 브라우저를 허용해요</li><li><b>설치</b>를 누르고 열어요. 새 판이 나오면 앱 안에서 알려 드려요</li></ol></div><div class="box"><h2>아이폰, 아이패드에서 쓰기</h2><ol><li>사파리에서 <b>설치 없이 바로 보기</b>를 열어요</li><li>공유 단추를 누르고 <b>홈 화면에 추가</b>를 골라요</li></ol></div></section>
 <section class="w"><div class="box"><h2>값을 볼 때 알아 둘 것</h2><div class="kn"><p><b>급매는 어디서 오나요</b>법원 경매로 나온 아파트, 분양이 끝나고 남은 세대, 그리고 내가 직접 담은 매물이에요. 중개 매물 목록을 통째로 옮겨 싣지는 않아요. 다른 회사가 모은 자료라 법원이 막은 방식이에요.</p><p><b>경매 시작가와 낙찰가는 달라요</b>시작가는 여기부터 값을 부르는 최저가예요. 비슷한 조건의 지난 낙찰을 모아 예상 낙찰가를 함께 보여 드려요.</p><p><b>싼 데는 이유가 있을 수 있어요</b>세입자 보증금이나 권리 문제가 적힌 물건은 처음에 숨겨 둬요. 입찰 전에는 법원의 매각물건명세서를 꼭 확인하세요.</p><p><b>시세는 어림값이에요</b>지난달까지의 자료로 이달 거래를 맞혀 보면 절반은 4% 안쪽으로 빗나가요. 사고팔라는 권유가 아니에요.</p></div></div></section>
 <section class="w end"><div class="box"><h2>오늘 나온 값부터 보세요</h2><div class="cta"><a class="go" href="geungeoji.apk" download>안드로이드 앱 받기</a><a class="web" href="app/">설치 없이 바로 보기</a></div></div></section>
-<footer><div class="w">자료: 국토교통부 실거래가 공개시스템, 대한민국 법원 법원경매정보, 한국부동산원 청약홈, K-apt 공동주택관리정보시스템, 국가공간정보포털. 역과 생활시설 위치는 © OpenStreetMap 기여자(ODbL)와 Overture Maps. 글꼴은 Wanted Sans(OFL 1.1).<br>근거지는 위 기관과 관계없는 개인이 만든 앱이에요.<br><a href="privacy.html">개인정보 처리</a>&emsp;<a href="https://github.com/omycom-dev/geungeoji/issues">잘못된 값 알리기</a></div></footer>
+<footer><div class="w">자료: 국토교통부 실거래가 공개시스템, 대한민국 법원 법원경매정보, 한국부동산원 청약홈, K-apt 공동주택관리정보시스템, 국가공간정보포털. 지도의 건물, 길, 역과 생활시설은 © OpenStreetMap 기여자와 Overture Maps(ODbL), 동아시아 건물 자료(Shi 외 2023, CC BY 4.0). 지도 사진은 Contains modified Copernicus Sentinel data 2026. 땅 높이는 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 글꼴은 Wanted Sans(OFL 1.1).<br>근거지는 위 기관과 관계없는 개인이 만든 앱이에요.<br><a href="privacy.html">개인정보 처리</a>&emsp;<a href="https://github.com/omycom-dev/geungeoji/issues">잘못된 값 알리기</a></div></footer>
 <script type="module">
 // 값 쓰는 법은 앱과 같다: 4억 8,680 · 차이는 말하듯 2억 6천
 const $=s=>document.querySelector(s),N=v=>v.toLocaleString('ko-KR'),won=v=>{const e=Math.floor(v/1000),r=v%1000*10;return e?`${N(e)}억${r?' '+N(r):''}`:N(r)+'만'},near=v=>{if(v>=950){const r=Math.round(v/100),e=Math.floor(r/10),k=r%10;return (e?N(e)+'억':'')+(k?(e?' ':'')+k+'천':'')}return N(v>=100?Math.round(v/10)*100:v*10)+'만'},py=a=>Math.round(a/.76/3.3058),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// 창문에 불이 켜진 도시. 한 번만 그린다
-function city(){const c=$('#city'),W=c.clientWidth,H=c.clientHeight,k=Math.min(2,devicePixelRatio||1);if(!W)return;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);let s=41;const r=()=>(s=s*16807%2147483647)/2147483647;[['#8C3650',.34,.55],['#54245A',.24,.75],['#2A1238',.12,1]].forEach(([f,b,m],L)=>{let x=-20;while(x<W+30){const w=26+r()*44*m,h=H*(b+r()*.36*m),y=H-h;g.fillStyle=f;g.fillRect(x,y,w,h);if(L)for(let a=x+5;a<x+w-6;a+=9)for(let q=y+8;q<H;q+=12)if(r()<.30){g.fillStyle=['#FFE2A6','#FFB566','#FF9A5C'][Math.floor(r()*3)];g.globalAlpha=.3+r()*.6;g.fillRect(a,q,4,6);g.globalAlpha=1}x+=w+2+r()*8}})}
-city();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(city,150)});
 try{const v=await(await fetch('app/data/ver.json?t='+Date.now(),{cache:'no-store'})).json(),j=await(await fetch('app/data/now.json?v='+v.f['now.json'][0])).json(),now=Date.now()/1000,L=j.top.filter(o=>o.e>now),day=new Date(Date.now()+324e5).toISOString().slice(0,10),[d,h]=j.at.split(' ');
 $('#nt').textContent=`실거래보다 싼 집 ${N(L.length)}곳`;$('#na').textContent=`${d===day?'오늘':`${+d.slice(5,7)}월 ${+d.slice(8)}일`} ${h} 확인`;const per={},T=L.filter(o=>o.a>=40&&!per[o.g]&&(per[o.g]=1)).slice(0,5),left=o=>{const s=String(o.d||'').replace(/-/g,'');if(s.length<8)return'';const n=Math.round((Date.UTC(+s.slice(0,4),s.slice(4,6)-1,+s.slice(6,8))-Date.parse(day+'T00:00:00Z'))/864e5);return `${n>1?n+'일 뒤':n===1?'내일':'오늘'} ${o.k==='a'?'입찰':'청약'}`};
 $('#nl').innerHTML=T.map(o=>`<a class="it" href="app/#n-${encodeURIComponent(o.i)}"><span class="n">${esc(o.n)}</span><span class="t">${left(o)}</span><span class="m">${o.k==='a'?'경매':'줍줍'}, ${esc(o.g)}, ${py(o.a)}평</span><b class="p"><small>${o.k==='a'?'시작가':'분양가'}</small>${won(o.p)}</b><b class="v">${near(o.b-o.p)} 싸요</b><span class="b">실거래 ${won(o.b)}</span><span class="o">${Math.round((1-o.p/o.b)*100)}% 낮아요</span></a>`).join('');$('#al').textContent=`${N(L.length)}곳 모두 보기`;$('#al').hidden=false;$('#cp').style.border=0}

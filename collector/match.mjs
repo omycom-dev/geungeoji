@@ -13,7 +13,7 @@ export function parse(r){ // 층·호·전용면적·단지 이름
   let name=(r.buldNm||'').trim(); if(!name||/^\d+동$/.test(name)||/^제?\d+동/.test(name)){const p=par.split(',').map(x=>x.trim()).filter(x=>x&&!/동$|리$|가$/.test(x)||/아파트|단지/.test(x)); name=p.pop()||name}
   const fl=(s.match(/(?:제)?(\d+)\s*층/)||[])[1], ho=(s.match(/([가-힣A-Za-z]?\d+)\s*호/)||[])[1];
   const ar=[...String(r.pjbBuldList||'').matchAll(/([\d.]+)\s*㎡/g)].map(m=>+m[1]).filter(x=>x>8&&x<400);
-  return {name,f:fl?+fl:(ho&&/^\d+$/.test(ho)&&+ho>=100?Math.floor(+ho/100):0),ho,a:ar.length?Math.max(...ar):+r.maxArea||0,na:ar.length,dongho:(s.match(/([\dA-Za-z가-힣]+동)\s+(?:제)?\d+\s*층/)||[])[1]||''};
+  return {name,f:fl?+fl:(ho&&/^\d+$/.test(ho)&&+ho>=100?Math.floor(+ho/100):0),ho,a:ar.length?Math.max(...ar):+r.maxArea||0,na:ar.length,dongho:(s.match(/([\dA-Za-z가-힣]+동)\s+(?:제)?\d+\s*층/)||[])[1]||'',get dn(){return +(this.dongho.match(/(\d{1,4})동$/)||[])[1]||0}};
 }
 const lot=r=>String(r.daepyoLotno||'').trim().replace(/^[^\d산가]+/,''); // '시화지구1868' → '1868'
 const cont=(a,b)=>{ const S=x=>{const r=new Set();for(let i=0;i<x.length-1;i++)r.add(x.slice(i,i+2));return r}; const A=S(a),B=S(b); let n=0; for(const x of A) if(B.has(x)) n++; return n/Math.max(1,Math.min(A.size,B.size)) };

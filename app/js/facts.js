@@ -18,6 +18,8 @@ export const NEWS = [
 ].map(([d, t, k, id]) => ({ d, t, k, u: M(id) }));
 export const SRC = [
   ['실거래가', '국토교통부 실거래가 공개시스템', '매일 새로 받음'], ['지금 나온 값', '대한민국 법원 법원경매정보, 한국부동산원 청약홈', '하루 세 번 확인'], ['단지 정보', 'K-apt 공동주택관리정보시스템', '2026.12.18 기준'], ['동 경계', '국가공간정보포털, 공공데이터포털', ''], ['역·학교·공원 위치', 'OpenStreetMap 기여자, Overture Maps (ODbL)', ''],
+  ['지도 사진', '코페르니쿠스 센티넬-2 위성사진을 다듬음. Contains modified Copernicus Sentinel data 2026', '2026년 5월과 10월 촬영'], ['건물·길·물 모양', 'OpenStreetMap 기여자, Overture Maps 2026.12.16판 (ODbL), 동아시아 건물 자료 Shi 외 2023 (zenodo.8174931, CC BY 4.0). 다듬은 지도 조각도 ODbL로 쓸 수 있음', ''],
+  ['땅 높이', 'Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30', ''],
   ['중개보수', '서울특별시 부동산 중개보수 요율표', ''], ['세금', '지방세법, 소득세법(법률 제22151호, 2026.12.22 공포)', ''], ['대출', '금융위원회 2026.8.13 종합대책', ''], ['금리', '한국은행 (기준 3.25%, 주담대 평균 4.98%)', ''],
 ];
 // 점수의 과거 성적(국토부 실거래로 직접 검증). 한 분기 앞 자료로 줄 세우고 다음 분기에 사서 1년 뒤 판 경우, 300세대 이상 평형 20,038건

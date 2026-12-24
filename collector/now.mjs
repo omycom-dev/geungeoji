@@ -30,6 +30,8 @@ export function expect(m,s,b,y,skip){ // 가까운 조건의 낙찰을 더 크�
 }
 { const e=[]; for(const x of H) if(x.w){const v=expect(x.m,x.s,x.b,x.y,x); if(v) e.push([Math.abs(v[1]/x.w-1),x.w>=v[0]&&x.w<=v[2]])} e.sort((a,b)=>a[0]-b[0]); if(e.length) console.log('예상 낙찰가 자체 검증',e.length,'건 중앙 오차',(e[Math.floor(e.length/2)][0]*100).toFixed(1)+'%','범위 안',(e.filter(x=>x[1]).length/e.length*100).toFixed(0)+'%'); }
 // ---- 경매 물건
+// 6년 거래가 그때 시세에서 벗어난 정도. 그림에 찍을 점은 고르게 솎아 서른여섯까지만 싣는다
+const DV=rd('store/dv.json',{}), thin=L=>L.length<=36?L:Array.from({length:36},(_,i)=>L[Math.round(i*(L.length-1)/35)]), rare=(k,a)=>{ const v=DV[k+'|'+a]; return v?{y:v[0],m:v.length-1,L:v.slice(1)}:null; };
 const CL=rj(TMP+'/court_list.json',{L:[]}), SEEN=rd('seen.json',{}), items=[], cnt={all:0,nocx:0,notype:0,norec:0,share:0}, dup=new Set();
 for(const r of CL.L){ const id=idOf(r); if(dup.has(id)||r.maeGiil<ymd) continue; dup.add(id); cnt.all++; const m=find(r); if(!m.c){cnt.nocx++;continue} if(!m.t){cnt.notype++;continue} if(share(r)){cnt.share++;continue}
   const c=m.c,t=m.t,D=(await detail(c,ft))[c.t.indexOf(t.i)], rec=D.rec.filter(x=>!x.direct).sort((a,b)=>a.d-b.d); if(!rec.length||!t.est){cnt.norec++;continue}
@@ -37,7 +39,7 @@ for(const r of CL.L){ const id=idOf(r); if(dup.has(id)||r.maeGiil<ymd) continue;
   const m0=pr/est, ap=P(r.gamevalAmt), prev=yu?m0*Math.pow(100/(+r.notifyMinmaePriceRate1||100),1/yu):9; if(!b&&!F.includes('ok')&&(prev<.62||m0<.35)) F.push('deep'); else if(yu<=1&&ap/est<.8) F.push('low'); // deep: 시세의 62% 아래로도 팔리지 않았던 물건, low: 감정가가 지금 시세보다 한참 낮게 매겨진 물건
   const e=expect(F.includes('low')?Math.max(.7,m0):m0,r.daepyoSidoCd,b,yu); if(e) e[0]=Math.max(e[0],m0);
   const s=SEEN[id]||(SEEN[id]={f:day,h:[]}); s.l=day; const lh=s.h.at(-1); if(!lh||lh[1]!==pr) s.h.push([r.maeGiil,pr]); else if(lh[0]!==r.maeGiil) lh[0]=r.maeGiil;
-  items.push({id,cs:r.srnSaNo,ct:r.jiwonNm,dp:r.jpDeptNm,tel:String(r.tel||'').split('(')[0],pl:r.maePlace,dt:r.maeGiil,hm:r.maeHh1,k:[g.n,d.n,c.n,c.jb].join('|'),g:g.n,d:d.n,n:c.n,a:t.a,f:m.p.f,x:c.x,y:c.y,by:c.by,hh:c.hh,cf:conf(t),n12:t.n12,pr,ap:P(r.gamevalAmt),yu,est,lt:rec.slice(0,3).map(x=>[ds(x.d),x.p,x.f]),e:e?[...e.slice(0,3).map(v=>Math.round(v*est)),Math.round(e[3]*100)]:null,je:t.je||0,fl:F,dep,fs:s.f,h:s.h.length>1?s.h:undefined});
+  items.push({id,cs:r.srnSaNo,ct:r.jiwonNm,dp:r.jpDeptNm,tel:String(r.tel||'').split('(')[0],pl:r.maePlace,dt:r.maeGiil,hm:r.maeHh1,k:[g.n,d.n,c.n,c.jb].join('|'),g:g.n,d:d.n,n:c.n,a:t.a,f:m.p.f,x:c.x,y:c.y,by:c.by,hh:c.hh,cf:conf(t),n12:t.n12,pr,ap:P(r.gamevalAmt),yu,est,lt:rec.slice(0,3).map(x=>[ds(x.d),x.p,x.f]),e:e?[...e.slice(0,3).map(v=>Math.round(v*est)),Math.round(e[3]*100)]:null,je:t.je||0,fl:F,dep,dg:m.p.dn||0,rr:(()=>{const v=rare([g.n,d.n,c.n,c.jb].join('|'),t.a); if(!v) return undefined; const q=x=>v.L.filter(z=>z<=x*1000).length; return [v.m,v.y,q(pr/est-1),e?q(e[1]-1):q(pr/est-1),thin(v.L)];})(),fs:s.f,h:s.h.length>1?s.h:undefined});
 }
 for(const k in SEEN) if(Date.parse(SEEN[k].l||SEEN[k].f)<Date.now()-120*864e5) delete SEEN[k];
 // ---- 줍줍: 주변 새 아파트의 같은 크기 시세와 견준다

@@ -72,6 +72,7 @@ def main(store,out,today,quick=False):
     # ---- 묶어서 내보내기
     S=regions(G,B,g,m,ti,live,dr,E,lp,dead,rent['ix'],nt,age)
     C=complexes(A,cu,ci,tu,ti,tc,ta,g,lp,f,F,m,age,dr,dead,live,est,disp,src,rent,ym1,G,gi)
+    spread(store,cu,tu,ti,tc,ta,E,dr,live,age)
     meta=dict(date=str(today),rows=rows,F=[round(x*100,2) for x in F],bt=bt,ym0=f"{1970+(ym1-71)//12}-{(ym1-71)%12+1:02d}",sales30=int((live&(age<=30)).sum()),last=str(A['day'].max())[:10])
     os.makedirs(out,exist_ok=True); pickle.dump((S,C,meta),open(out+'/agg.pkl','wb')); json.dump(meta,open(out+'/meta.json','w'),ensure_ascii=False); print('끝',meta,round(time.time()-T0),'초'); return S,C,meta
 def estimate(now,age,dr,ti,tc,ta,nt,live,tau=TAU,sib=SIB,maxage=1100):
@@ -126,6 +127,14 @@ def rents(R,cu,tu,today,ym1,gi):
         if len(w)>=1: d=np.median(p[w]); z=w[np.abs(p[w]-d)<=max(50,d*.4)]; z=z if len(z) else w; r['w']=(len(w),int(round(np.median(p[z]))),int(round(np.median(mo[z]))))
         out['t'][int(t)]=r
     return out
+def spread(store,cu,tu,ti,tc,ta,E,dr,live,age):
+    """평형마다 6년 거래가 그때 그 층 시세에서 얼마나 벗어났는지(천분율, 작은 것부터). '이 값이 얼마나 드문가'를 셀 때 쓴다"""
+    q=np.nonzero(live&~dr&np.isfinite(E)&(age<=2200))[0]; o=q[np.lexsort((E[q],ti[q]))]; cut=np.searchsorted(ti[o],np.arange(len(tu)+1)); D={}
+    for t in range(len(tu)):
+        i=o[cut[t]:cut[t+1]]
+        if len(i)<6: continue
+        gg,dong,jb,nm=cu[tc[t]].split('|',3); D['|'.join([gg.replace('서울특별시','서울').replace('인천광역시','인천').replace('경기도 ',''),dong,nm,jb,str(int(ta[t]))])]=[int(round(age[i].max()/36.5)),*np.round((np.exp(E[i])-1)*1000).astype(int).tolist()]
+    json.dump(D,open(store+'/dv.json','w'),ensure_ascii=False,separators=(',',':')); print('드문 정도',len(D),'평형')
 def regions(G,B,g,m,ti,live,dr,E,lp,dead,Bj,nt,age):
     S=[]; o=np.lexsort((age[::1]*-1,ti)); hi=np.full(nt,-np.inf); cnt=np.zeros(nt,int); new=np.zeros(len(g),bool); high_dead=np.zeros(len(g),bool)
     for i in o:                       # 오래된 것부터: 앞선 거래 중 최고가보다 높은가

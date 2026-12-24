@@ -34,7 +34,8 @@ export function judge(t, price, floor = 0) { // price: 10만원 단위
 }
 // 값을 크게, 얼마나 싼지 한 상자로, 견주는 값은 막대로. 급매 화면과 매물 판독기가 같이 쓴다
 export const big = v => { v = Math.round(v); const e = Math.floor(v / 1000), r = v % 1000 * 10; return (e ? `${n(e)}<small>억</small>` : '') + (r ? `${e ? ' ' : ''}${n(r)}<small>만원</small>` : '<small>원</small>'); };
-export const saveBox = (gap, r, than) => `<div class="save${gap > 0 ? '' : ' no'}"><b>${gap ? `${wonM(Math.abs(gap)).replace(/원$/, '')} ${gap > 0 ? '싸요' : '비싸요'}` : '값이 같아요'}</b><span>${than}${gap ? `보다<br>${off(r)} ${gap > 0 ? '낮은 값' : '높은 값'}` : `${josa(than, '과', '와').slice(than.length)}<br>같은 값`}</span></div>`;
+// 얼마나 싼지: 무엇과 견줬는지 그 값까지 먼저 적는다
+export const saveBox = (gap, r, than, bv) => `<div class="save${gap > 0 ? '' : ' no'}"><p>${than}${bv ? ' ' + won(bv) : ''}${gap ? '보다' : josa(than, '과', '와').slice(than.length)}</p><div><b>${gap ? `${wonM(Math.abs(gap)).replace(/원$/, '')} ${gap > 0 ? '싸요' : '비싸요'}` : '값이 같아요'}</b>${gap ? `<span>${off(r)} ${gap > 0 ? '낮은 값' : '높은 값'}</span>` : ''}</div></div>`;
 export const cmpBars = L => { const R = L.filter(Boolean), m = Math.max(...R.map(r => r[2])); return `<div class="cmp">${R.map(([c, t, v]) => `<div class="${c}"><span>${t}</span><b>${won(v)}</b><u style="--w:${(v / m * 100).toFixed(1)}%"></u></div>`).join('')}</div>`; };
 export const stamp = (j, hit) => `<span class="stamp ${j.k}${hit ? ' hit' : ''}">${j.w}</span>`;
 export function worth(t) { // 같은 조건 집들과 견준 값

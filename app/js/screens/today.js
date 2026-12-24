@@ -4,9 +4,9 @@ import { $, $$, esc, ic, mark, lineChart, treemap, heat, pct, cls, won, wonS, of
 import { on, nav } from '../nav.js';
 import { S, byKey, typeOf } from '../store.js';
 import { sigScore, josa, short, ago } from '../parts.js';
-import { CAL, NEWS, SRC } from '../facts.js';
+import { CAL, NEWS } from '../facts.js';
 import { art, thumb, i3 } from '../art.js';
-import { heroScroll } from './mapview.js';
+import { heroScroll, heroNow, isDead } from './mapview.js';
 import { heroHTML, hero, flowHTML, flow2HTML, flow } from './now.js';
 import { FR } from '../fresh.js';
 import { read, stop, talking } from '../voice.js';
@@ -27,9 +27,9 @@ const line = r => { const m = movers(r), u = m.up[0], d = m.dn[0]; if (d.m3 < 0 
 const pc = x => (Math.abs(x) * 100).toFixed(1).replace('.0', '') + '퍼센트', ud = x => `${pc(x)} ${x < 0 ? '내렸어요' : '올랐어요'}`;
 export function brief(r) { const m = movers(r), a = movers(null).up[0], v = idx(r), s = topSig('low', 1, x => DB.G[DB.C[DB.T[x[0]].c].g].sd === r)[0], t = s && DB.T[s[0]], c = t && DB.C[t.c], u = m.up[0], d = m.dn[0]; return [`${headline(r).replace('\n', ' ')}.`, `한 해 전보다는 ${ud(v[71] / v[59] - 1)}.`, `${RN[r]}에서 석 달 동안 가장 많이 오른 곳은 ${josa(short(u), '이에요', '예요')}. ${ud(u.m3)}.`, d.m3 < 0 ? `${josa(short(d), '은', '는')} ${pc(d.m3)} 내려 가장 약했어요.` : `가장 덜 오른 곳은 ${josa(short(d), '으로', '로')}, ${pc(d.m3)}예요.`, a !== u ? `수도권 전체로 넓히면 ${josa(short(a), '이', '가')} ${pc(a.m3)}로 가장 뜨거웠어요.` : '', c ? `눈에 띄는 거래도 있었어요. ${gOf(c).s} ${c.n} ${Math.round(t.a)}제곱미터가 ${wonS(s[2])}에 팔렸는데, 그때 시세보다 ${Math.round(-s[4] / 10)}퍼센트 낮은 값이에요.` : '', '국토교통부에 신고된 실거래로 정리했어요.'].filter(Boolean); }
 
-const FEAT = [['recap', 'f1', 'Y 집값\n결산', '한 해를 1분짜리 이야기로 넘겨 보세요', 'trophy'], ['tm', 'f2', '집값\n타임머신', '6년 동안 도시가 솟고 꺼지는 모습', 'time'], ['deck', 'f3', '넘기면서\n집 고르기', '좋으면 오른쪽, 아니면 왼쪽', 'deck'], ['cmap', 'f5', '내 직장에서\n몇 분?', '출퇴근 시간으로 물든 지도', 'map']];
+const FEAT = [['recap', 'Y 집값\n결산', '한 해를 1분짜리 이야기로'], ['look', '사기 전에\n창밖부터', '층을 고르면 그 높이의 전망을 보여 줘요'], ['budget', '이 돈이면\n어디까지?', '돈을 밀면 살 수 있는 동네가 열려요'], ['sun', '해는 하루\n몇 시간?', '계절마다 해 드는 시간을 셈해요'], ['tm', '집값\n타임머신', '6년 동안 오르내린 값을 지도로'], ['cmap', '내 직장에서\n몇 분?', '출퇴근 시간으로 물든 지도'], ['deck', '넘기면서\n집 고르기', '좋으면 오른쪽, 아니면 왼쪽']];
 const QUICK = [['t-read', 'read', '매물 판독'], ['t-loan', 'loan', '대출 한도'], ['t-auction', 'auction', '입찰가 계산'], ['t-fee', 'fee', '복비 깎기'], ['t-sell', 'sell', '팔 때 세금'], ['t-swap', 'swap', '갈아타기'], ['t-safe', 'safe', '전세 안전'], ['t-note', 'note', '임장 노트']];
-const src = () => `<p class="note" style="margin:0">${SRC.map(s => `${s[0]}: ${s[1]}${s[2] ? ` (${s[2]})` : ''}`).join('<br>')}</p><p class="note">시세는 신고된 실거래로 계산한 값이라 실제 계약값과 다를 수 있어요. 사고팔라는 권유가 아니에요. 건물 그림은 세대수와 층수로 그린 상상도예요.</p>`;
+const src = () => `<p class="note" style="margin:0">실거래가 국토교통부, 경매 대한민국 법원, 청약 한국부동산원, 지도 OpenStreetMap과 코페르니쿠스 위성사진</p><p class="note">시세는 신고된 실거래로 계산한 값이라 실제 계약값과 다를 수 있어요. 사고팔라는 권유가 아니에요.</p>`;
 
 export function render(el) {
   el.innerHTML = `<header class="top"><span class="brand">${mark(28, 'currentColor')}<span>근거지</span></span><button class="ib" data-act="go" data-to="find-complex" aria-label="단지 찾기">${ic('search')}</button><button class="ib" data-act="go" data-to="alerts" aria-label="알림">${ic('bell')}<i class="dot" id="bell" hidden></i></button></header>
@@ -39,7 +39,7 @@ export function render(el) {
   ${flow2HTML()}
   <section class="sec" id="wsec"></section>
   <section class="sec" id="mk"></section>
-  <section class="sec" style="padding-left:0;padding-right:0"><h2 style="padding:0 var(--px)">구경하기</h2><div class="cards">${FEAT.map(f => `<button class="feat ${f[1]}" data-act="feat" data-k="${f[0]}"><b>${f[2].replace('Y', recapYear())}</b><p>${f[3]}</p><img src="img/${f[4]}.webp" alt="" width="136" height="136" loading="lazy" decoding="async"></button>`).join('')}</div></section>
+  <section class="sec" style="padding-left:0;padding-right:0"><h2 style="padding:0 var(--px)">구경하기</h2><div class="cards">${FEAT.filter(f => !isDead() || (f[0] !== 'look' && f[0] !== 'sun')).map(f => `<button class="feat" data-act="feat" data-k="${f[0]}" style="background-image:url(img/f-${f[0]}.webp)"><b>${f[1].replace('Y', recapYear())}</b><p>${f[2]}</p></button>`).join('')}</div></section>
   <section class="sec open" style="padding-top:22px">${src()}<button class="more" style="margin:8px 0 0 -6px" data-act="go" data-to="prefs">화면과 자료 설정${ic('go', 17)}</button></section></div>`;
   const H = $('#hero', el); el.addEventListener('scroll', () => { const y = el.scrollTop, h = H.offsetHeight; if (y < h * 1.3) { heroScroll(y, h); H.style.opacity = 1 - Math.min(1, y / (h * .7)); } }, { passive: true });
   hero(el, true); flow(el); summary(el); watch(el); FR.pull(el);
@@ -87,6 +87,6 @@ function acc(el) {
 }
 on({
   calgo: d => d.k === 'map' ? nav.tab('map') : nav.push('t-' + (d.k === 'loan' ? 'loan' : 'sell')), hrg: d => { rg = +d.i; const el = $('#trd')?.closest('.page'); if (!el) return; if (talking.on) { stop(); playBtn(); } trend(el); chart(el); },
-  feat: d => { if (d.k === 'tm' || d.k === 'cmap') { nav.tab('map'); nav.mapMode(d.k === 'tm' ? 'tm' : 'time'); } else nav.push(d.k); },
+  feat: d => { if (d.k === 'look' || d.k === 'sun') { const h = S.homes.map(x => [byKey(x.k), x.f]).find(x => x[0]), o = heroNow(), c = h ? h[0] : o?.key && byKey(o.key) || DB.C.reduce((a, b) => (b.n12 || 0) > (a.n12 || 0) ? b : a); nav.push(`${d.k}-${c.i}${d.k === 'look' ? '-' + (h?.[1] || o?.key && o.f || 12) : ''}`); } else if (d.k === 'tm' || d.k === 'cmap' || d.k === 'budget') { nav.tab('map'); nav.mapMode(d.k === 'cmap' ? 'time' : d.k); } else nav.push(d.k); },
   brief: () => { const p = $('#hs'); if (!p) return; if (talking.on) { stop(); p.textContent = line(rg); playBtn(); return; } read(brief(rg), t => { p.textContent = t; p.animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' }); playBtn(); }, () => { p.textContent = line(rg); playBtn(); }); playBtn(); },
 });
