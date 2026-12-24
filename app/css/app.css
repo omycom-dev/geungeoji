@@ -142,8 +142,8 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 
 /* 굴러가는 숫자 */
 .odo{display:inline-flex;align-items:baseline;white-space:pre;overflow:hidden;vertical-align:bottom}
-.odo .c{display:inline-block;height:1.18em;line-height:1.18em;overflow:hidden}
-.odo .c>i{display:block;font-style:normal;transform:translateY(calc(var(--d,0)*-10%));transition:transform .7s var(--ease)}.odo .c>i>u{display:block;height:1.18em;text-decoration:none}
+.odo .c{position:relative;display:inline-block;line-height:1.18;overflow:hidden}.odo .c>var{visibility:hidden;font-style:normal;font:inherit;line-height:inherit;letter-spacing:inherit}
+.odo .c>i{position:absolute;left:0;top:0;font-style:normal;transform:translateY(calc(var(--d,0)*-10%));transition:transform .7s var(--ease)}.odo .c>i>u{display:block;text-decoration:none}
 .odo small{align-self:baseline}
 
 /* 차트 */
@@ -182,7 +182,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 #t-today>.top{background:none;margin-bottom:calc(-56px - var(--st))}#t-today>.top:not(.scrolled){color:#fff}#t-today>.top:not(.scrolled) .ib{color:#fff}#t-today>.top:not(.scrolled) .ib .dot{box-shadow:0 0 0 2px #2A1436}#t-today>.top.scrolled{background:var(--card)}
 .flow{position:relative;z-index:1;margin:-26px 0 calc((var(--dock) + var(--sb) + 20px)*-1);background:var(--bg);border-radius:var(--r) var(--r) 0 0;padding-bottom:calc(var(--dock) + var(--sb) + 32px)}
 .flow>.sec:first-of-type,.flow>#upd:empty+.sec{margin-top:0}
-.lab.flag{position:fixed;z-index:2;opacity:0;transition:opacity .3s}.lab.c.flag span{display:block}.lab.c.flag b{display:inline;margin-right:6px}
+.lab.flag{position:fixed;z-index:2;opacity:0;transition:opacity .3s}.lab.c.flag span{display:block}.lab.c.flag b{display:inline;margin-right:6px}.lab.c.flag::after{left:var(--ax,50%)}.lab.c.flag.mini b{display:block;margin:0}
 
 /* 지역 고르기 줄 */
 .rp{display:flex;gap:7px;align-items:center}.rp button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;font-weight:620;font-size:15px;color:var(--ink);background:var(--sf)}.rp button:active{opacity:.7}

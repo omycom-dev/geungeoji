@@ -32,7 +32,7 @@ export const mark = (s = 28, a = 'currentColor') => `<svg width="${s}" height="$
 const DG = '<u>0</u><u>1</u><u>2</u><u>3</u><u>4</u><u>5</u><u>6</u><u>7</u><u>8</u><u>9</u>';
 export function odo(el, txt) {
   if (!el) return; txt = String(txt); if (el._t === txt) return; const sg = txt.replace(/\d/g, '0'), dg = [...txt].filter(c => c >= '0' && c <= '9'); el._t = txt; el.setAttribute('aria-label', txt);
-  if (el._sg !== sg) { const old = el._d || []; el._sg = sg; el.classList.add('odo'); el.setAttribute('role', 'text'); const nd = dg.length; let k = 0; el.innerHTML = '<span aria-hidden="true" style="display:inherit;align-items:inherit">' + [...txt].map(c => c >= '0' && c <= '9' ? `<span class="c"><i style="--d:${old[old.length - (nd - k++)] ?? 0}">${DG}</i></span>` : /[가-힣%]/.test(c) ? `<small>${c}</small>` : `<span>${c}</span>`).join('') + '</span>'; el._i = $$('.c>i', el); el.offsetWidth; }
+  if (el._sg !== sg) { const old = el._d || []; el._sg = sg; el.classList.add('odo'); el.setAttribute('role', 'text'); const nd = dg.length; let k = 0; el.innerHTML = '<span aria-hidden="true" style="display:inherit;align-items:inherit">' + [...txt].map(c => c >= '0' && c <= '9' ? `<span class="c"><var>0</var><i style="--d:${old[old.length - (nd - k++)] ?? 0}">${DG}</i></span>` : /[가-힣%]/.test(c) ? `<small>${c}</small>` : `<span>${c}</span>`).join('') + '</span>'; el._i = $$('.c>i', el); el.offsetWidth; }
   el._d = dg; el._i.forEach((e, i) => { e.style.transitionDelay = Math.min(260, (dg.length - 1 - i) * 45) + 'ms'; e.style.setProperty('--d', dg[i]); });
 }
 // 화면에 들어올 때 한 번만 부른다
