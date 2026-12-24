@@ -1,6 +1,6 @@
 // 보내기 좋은 그림 한 장. 캔버스에 직접 그린다
 import { DB, gOf, conf, CONF } from './data.js';
-import { won, wonS, pct, n, sheet, size, near, off } from './ui.js';
+import { won, wonS, pct, n, sheet, size, near, off, wonR } from './ui.js';
 import './art.js';
 const FN = '"Wanted Sans","Apple SD Gothic Neo",sans-serif', W = 1080, H = 1440;
 const G = (g, x0, y0, x1, y1, L) => { const q = g.createLinearGradient(x0, y0, x1, y1); L.forEach(([a, c]) => q.addColorStop(a, c)); return q; };
@@ -19,7 +19,7 @@ export function card(kind, F) {
   } else if (kind === 'now') { // 지금 급매 한 장
     const o = F.o; tx(g, `${o.g} ${o.d}`, 72, 180, 40, 640, '#F0D9DE'); tx(g, o.n, 72, 268, 84, 920, '#FFF6EE', 'left', W - 144); tx(g, `${size(o.a, o.k === 'z' ? o.ty : '')}${o.f ? `, ${o.f}층` : ''}${o.k !== 'z' && o.by ? `, ${o.by}년` : ''}`, 72, 330, 38, 580, '#F0D9DE', 'left', W - 144);
     tx(g, o.k === 'a' ? '경매 시작가' : o.k === 'z' ? '줍줍 분양가' : '매물 값', 72, 440, 40, 640, '#F0D9DE'); tx(g, won(o.pr), 72, 570, 140, 950, '#FFF6EE', 'left', W - 144); rr(g, 72, 612, W - 144, 118, 44); g.fillStyle = G(g, 72, 0, W - 72, 0, [[0, '#FF5C4B'], [.55, '#FF8F4C'], [1, '#FFC566']]); g.fill(); tx(g, o.gap > 0 ? `${o.bt}보다 ${near(o.gap)} 싸요 (${off(o.r)})` : `${o.bt}보다 ${near(o.gap)} 비싸요`, W / 2, 688, 50, 900, '#2B0C10', 'center', W - 220);
-    const R = [[o.bt === '최근 실거래' ? '최근 실거래' : '주변 시세', won(o.base)], [o.k === 'z' ? '청약' : o.k === 'a' ? '입찰' : '담은 날', o.dt ? `${+o.dt.replace(/-/g, '').slice(4, 6)}/${+o.dt.replace(/-/g, '').slice(6, 8)}` : '–'], [o.e ? '예상 낙찰가' : '이 층 시세', o.e ? won(o.e[1]) : o.est ? won(o.est) : '–']]; R.forEach(([p, q], i) => { const x = 72 + i * 318; rr(g, x, 760, 300, 150, 40); g.fillStyle = 'rgba(28,8,36,.46)'; g.fill(); tx(g, p, x + 32, 814, 32, 620, '#F0D9DE'); tx(g, q, x + 32, 884, 54, 900, '#FFF6EE', 'left', 240); });
+    const R = [[o.bt === '최근 실거래' ? '최근 실거래' : '주변 시세', won(o.base)], [o.k === 'z' ? '청약' : o.k === 'a' ? '입찰' : '담은 날', o.dt ? `${+o.dt.replace(/-/g, '').slice(4, 6)}/${+o.dt.replace(/-/g, '').slice(6, 8)}` : '–'], [o.e ? '예상 낙찰가' : '이 층 시세', o.e ? wonR(o.e[1]) : o.est ? won(o.est) : '–']]; R.forEach(([p, q], i) => { const x = 72 + i * 318; rr(g, x, 760, 300, 150, 40); g.fillStyle = 'rgba(28,8,36,.46)'; g.fill(); tx(g, p, x + 32, 814, 32, 620, '#F0D9DE'); tx(g, q, x + 32, 884, 54, 900, '#FFF6EE', 'left', 240); });
     tx(g, `${o.k === 'a' ? '법원경매정보' : o.k === 'z' ? '청약홈' : '내가 담은 글'}, 국토교통부 실거래 ${DB.v.replace(/-/g, '.')} 자료`, 72, H - 58, 28, 560, '#E9CFD4', 'left', W - 290);
   } else {
     const { c, t, f, v } = F, a = gOf(c); tx(g, `${a.n}`, 72, 190, 40, 640, '#F0D9DE'); tx(g, c.n, 72, 282, 92, 920, '#FFF6EE', 'left', W - 144); tx(g, `${size(t.a)}${f ? `, ${f}층` : ''}${c.by ? `, ${c.by}년` : ''}${c.hh ? `, ${n(c.hh)}세대` : ''}`, 72, 346, 38, 580, '#F0D9DE', 'left', W - 144);

@@ -14,7 +14,7 @@ export const pct = (x, d = 1, sign = true) => { const v = x * 100, z = Math.abs(
 export const cls = x => Math.abs(x) < .0005 ? '' : x > 0 ? 'up' : 'dn';
 export const pyeong = a => Math.round(a / .76 / 3.3058);
 export const size = (a, ty) => `${pyeong(a)}평(전용 ${ty || a + '㎡'})`; // 33평(전용 84㎡)
-export const wonR = v => { const a = Math.abs(v), p = a >= 100000 ? 1000 : a >= 10000 ? 100 : 10; return won(Math.round(v / p) * p); }; // 어림값도 같은 꼴로: 5억 2,300
+export const rough = v => { const a = Math.abs(v), p = a >= 100000 ? 1000 : a >= 10000 ? 100 : 10; return Math.round(v / p) * p; }, wonR = v => won(rough(v)); // 어림값도 같은 꼴로: 5억 2,300
 export const n = x => Math.round(x).toLocaleString();
 
 const P = {

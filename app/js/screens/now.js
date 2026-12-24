@@ -1,6 +1,6 @@
 // 지금 급매: 첫 화면의 도시와 카드, 모두 보기, 물건 하나. 값은 '지금 살 수 있는 값'과 '최근 실거래'를 나란히 둔다
 import { gOf } from '../data.js';
-import { $, $$, esc, ic, won, near, off, man, pct, n, pyeong, seg, toggle, kvs, nhead, toast, sheet, closeSheet, odo, inp, size, wonR, wonS } from '../ui.js';
+import { $, $$, esc, ic, won, near, off, man, pct, n, pyeong, seg, toggle, kvs, nhead, toast, sheet, closeSheet, odo, inp, size, wonR, rough, wonS } from '../ui.js';
 import { nav, on } from '../nav.js';
 import { S, save, byKey, typeOf } from '../store.js';
 import { NOW, RISK, FL0, ORD, hits, best, find, md, wd, chance, kday, picks, build } from '../now.js';
@@ -21,7 +21,7 @@ const badge = o => o.bad ? '<span class="tag r">위험 신호</span>' : o.fl.som
 
 // 값 견주는 막대: 지금 값, 예상 낙찰가, 시세, 최근 실거래를 위에서 아래로 놓는다. 짧을수록 싸다
 export function bars(o) {
-  return cmpBars([[o.gap > 0 ? 'now' : 'now no', lab(o), o.pr], o.e && ['exp', '예상 낙찰가', o.e[1]], o.est && o.lt?.length && ['', `${o.f ? o.f + '층 ' : ''}시세`, o.est], ['', o.lt?.length ? `최근 실거래 <i>${when(o.lt[0][0])}${o.lt[0][2] ? `, ${o.lt[0][2]}층` : ''}</i>` : o.bt, o.base]]);
+  return cmpBars([[o.gap > 0 ? 'now' : 'now no', lab(o), o.pr], o.e && ['exp', '예상 낙찰가', rough(o.e[1])], o.est && o.lt?.length && ['', `${o.f ? o.f + '층 ' : ''}시세`, o.est], ['', o.lt?.length ? `최근 실거래 <i>${when(o.lt[0][0])}${o.lt[0][2] ? `, ${o.lt[0][2]}층` : ''}</i>` : o.bt, o.base]]);
 }
 // 급매 한 줄: 이름 · 언제 / 어디 · 크기 / 지금 값 · 얼마나 싼지 / 실거래 · 몇 퍼센트
 const pyf = o => `${pyeong(o.a)}평${o.f ? ` ${o.f}층` : ''}`;
