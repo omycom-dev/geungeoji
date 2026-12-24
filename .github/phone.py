@@ -58,7 +58,16 @@ def base():
         sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/ com.android.chrome'); time.sleep(20); shot('site'); say([s for s,_ in tree()][:40]);
         [tap(x) for x in ('No thanks','No, thanks') if any(x==s for s,_ in tree())]; time.sleep(2); shot('site-1')
         if tap('내려받기') or tap('다운로드') or tap('받기'): time.sleep(6); shot('site-down'); say([s for s,_ in tree()][:30]); [tap(x) for x in ('Download anyway','Continue','Allow') if any(x in s for s,_ in tree())]; time.sleep(15); shot('site-down2'); say(sh('ls -la /sdcard/Download; sha256sum /sdcard/Download/*.apk'))
-        sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/app/ com.android.chrome'); time.sleep(22); shot('webapp'); sh('am force-stop com.android.chrome')
+        sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/app/ com.android.chrome'); time.sleep(22); shot('webapp'); time.sleep(20); shot('webapp2')
+        try:
+            import websocket; adb('forward tcp:9223 localabstract:chrome_devtools_remote'); L=json.load(urllib.request.urlopen('http://127.0.0.1:9223/json',timeout=10)); u=[x for x in L if x['type']=='page' and '/app/' in x['url']][0]['webSocketDebuggerUrl']; w=websocket.create_connection(u,timeout=30,suppress_origin=True)
+            w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'returnByValue':True,'expression':"(()=>{const c=document.querySelector('#stage'),R=window.__relief;if(!R)return {no:1,hidden:c.hidden};const g=R.gl,x=g.getExtension('WEBGL_debug_renderer_info'),t=document.createElement('canvas');t.width=t.height=8;const k=t.getContext('2d');R.draw();k.drawImage(c,0,0,8,8);const d=k.getImageData(0,0,8,8).data;let s=[0,0,0];for(let i=0;i<256;i+=4)for(let j=0;j<3;j++)s[j]+=d[i+j]/64;return {on:c.className,tick:R.tick,lost:!!R.lost,still:!!R.still,q:R.ql,size:[c.width,c.height],err:g.getError(),gpu:x&&g.getParameter(x.UNMASKED_RENDERER_WEBGL),avg:s.map(Math.round),now:Math.round(performance.now())}})()"}}))
+            while True:
+                m=json.loads(w.recv())
+                if m.get('id')==1: say('브라우저의 도시',json.dumps(m['result'],ensure_ascii=False)[:600]); break
+            w.close()
+        except Exception as e: say('브라우저에 못 물어봄',repr(e)[:200])
+        sh('am force-stop com.android.chrome')
     # 2) 설치하고 첫 화면
     say('설치 파일',sp.run('sha256sum site/geungeoji.apk; ls -l site/geungeoji.apk',shell=True,capture_output=True,text=True).stdout.strip()); say('설치',adb('install -r site/geungeoji.apk',200)); sh('logcat -c'); start(); time.sleep(3); shot('3s')
     ready(); shot('first'); ask(S,'첫 화면')

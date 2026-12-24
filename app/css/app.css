@@ -36,7 +36,9 @@ b,strong{font-weight:700}small{font-size:13.5px}
 .gt{color:var(--gam-t)}
 
 /* 뒤에 깔리는 도시와 앱 */
-#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;background:#1a0e24}
+/* 도시가 그려지기 전이나 그릴 수 없는 기기에서는 노을 하늘이 그 자리를 채운다 */
+#dusk{position:fixed;inset:0;background:radial-gradient(120% 46% at 78% 34%,rgba(255,122,75,.55),transparent 70%),linear-gradient(180deg,#2B1440,#5B2350 18%,#8E2F5E 34%,#43194B 62%,#2B1440)}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;opacity:0;transition:opacity .6s}#stage.on{opacity:1}#stage:not(.on)~#labs,#stage:not(.on)~.lab.flag{opacity:0!important}
 #labs{position:fixed;inset:0;overflow:hidden;pointer-events:none;transition:opacity .3s}
 #app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;pointer-events:none;z-index:2}
 #app>*{pointer-events:auto}#app>main,#pages{pointer-events:none}main>*,#pages>*{pointer-events:auto}
@@ -199,7 +201,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .nr .w1{justify-self:end;font-size:14px;line-height:1.4;color:var(--ink2);white-space:nowrap}.nr .w1.hot{color:var(--bad);font-weight:680}
 .nr .m1{grid-column:1/-1;font-size:14.5px;line-height:1.45;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nr .m1 .tag{margin-right:5px}
 .nr .p1{margin-top:5px;font-size:23px;font-weight:780;letter-spacing:-.032em;line-height:1.3;white-space:nowrap}.nr .p1 small{font-size:14.5px;font-weight:500;letter-spacing:-.011em;color:var(--ink2);margin-right:5px;vertical-align:1.5px}
-.nr .v1{justify-self:end;margin-top:5px;font-size:17.5px;font-weight:760;letter-spacing:-.026em;line-height:32px;height:32px;padding:0 11px;border-radius:10px;background:var(--gam-w);color:var(--gam-t);white-space:nowrap}.nr .v1.no{background:var(--sf);color:var(--ink2);font-size:15.5px;font-weight:660}
+.nr .v1{justify-self:end;margin-top:5px;font-size:17.5px;font-weight:760;letter-spacing:-.026em;line-height:1.36;padding:4px 11px;border-radius:10px;background:var(--gam-w);color:var(--gam-t);white-space:nowrap}.nr .v1.no{background:var(--sf);color:var(--ink2);font-size:15.5px;font-weight:660}
 .nr .b1{font-size:14.5px;line-height:1.5;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nr .d1{justify-self:end;font-size:14.5px;line-height:1.5;color:var(--gam-t);font-weight:620;white-space:nowrap}.nr .d1.no{color:var(--ink2);font-weight:450}
 
