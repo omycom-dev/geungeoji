@@ -135,4 +135,27 @@ def more():
     sh('cmd uimode night no'); time.sleep(3); shot('home-day'); sh('am force-stop '+PK); start(); ready(); ask("(async()=>{const s=await import('./js/store.js'),n=await import('./js/nav.js');s.S.look='dark';s.save();n.nav.theme();return document.documentElement.dataset.look})()",'어둡게'); time.sleep(2); shot('dark'); ask("location.hash='prefs'"); time.sleep(3); shot('dark-prefs')
     say('오류','\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'FATAL|AndroidRuntime.*(Exception|Error)|ANR in|Render process|chromium.*(ERROR:CONSOLE|Uncaught)',l)][-30:]))
 
-(more if {'more','note'}&set(sys.argv) else base)(); log.close()
+def glt():
+    # 이 휴대폰 브라우저가 3D 그림을 화면에 보여 줄 수 있는지: 한 가지 초록으로만 칠한 작은 그림들을 띄워 본다
+    import websocket; sp.run('pip install -q pillow',shell=True)
+    sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line; am set-debug-app --persistent com.android.chrome"); sh('am start -a android.intent.action.VIEW -d https://omycom-dev.github.io/geungeoji/app/ com.android.chrome'); time.sleep(25); [tap(x) for x in ('No thanks','No, thanks') if any(x==s for s,_ in tree())]
+    try:
+        adb('forward tcp:9223 localabstract:chrome_devtools_remote'); L=json.load(urllib.request.urlopen('http://127.0.0.1:9223/json',timeout=10)); w=websocket.create_connection([x for x in L if x['type']=='page' and '/app/' in x['url']][0]['webSocketDebuggerUrl'],timeout=40,suppress_origin=True)
+        def ev(i,js):
+            w.send(json.dumps({'id':i,'method':'Runtime.evaluate','params':{'returnByValue':True,'awaitPromise':True,'expression':js}}))
+            while True:
+                m=json.loads(w.recv())
+                if m.get('id')==i: return m['result'].get('result',{}).get('value',m['result'])
+        r=ev(1,"""(()=>{const b=document.createElement('div');b.id='glt';b.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff';document.body.append(b);const T=[['2d'],['webgl2',{antialias:true,alpha:false}],['webgl2',{antialias:false,alpha:false}],['webgl2',{antialias:true,alpha:true}],['webgl2',{antialias:false,alpha:true,preserveDrawingBuffer:true}],['webgl',{}],['webgl2',{antialias:false,alpha:false,desynchronized:true}]];return T.map(([k,o],i)=>{const c=document.createElement('canvas');c.width=240;c.height=140;c.style.cssText=`position:absolute;left:${20+(i%3)*125}px;top:${60+Math.floor(i/3)*100}px;width:110px;height:70px`;b.append(c);const g=c.getContext(k,o);if(!g)return k+' 없음';const f=()=>{if(k=='2d'){g.fillStyle='#00c040';g.fillRect(0,0,240,140);}else{g.clearColor(0,.75,.25,1);g.clear(16384);}if(document.querySelector('#glt'))requestAnimationFrame(f);};f();const q=c.getBoundingClientRect(),t=document.createElement('canvas');t.width=t.height=1;const x=t.getContext('2d');x.drawImage(c,0,0,1,1);return {k,o:JSON.stringify(o||{}),x:(q.x+q.width/2)*devicePixelRatio,y:(q.y+q.height/2)*devicePixelRatio,read:[...x.getImageData(0,0,1,1).data].slice(0,3)};});})()"""); time.sleep(6); shot('gltest')
+        from PIL import Image; im=Image.open(sorted(__import__('glob').glob(O+'/*-gltest.png'))[-1]).convert('RGB'); H=im.size[1]; top=ev(2,"(outerHeight-innerHeight)*devicePixelRatio")
+        say('브라우저 줄 높이',top,im.size)
+        for c in r if isinstance(r,list) else [r]:
+            if isinstance(c,dict) and 'x' in c: say('3D 시험',c['k'],c['o'],'읽은 색',c['read'],'화면 색',[im.getpixel((int(c['x']),min(H-1,int(c['y']+d)))) for d in (60,140,220,300)])
+            else: say('3D 시험',c)
+        w.close()
+    except Exception as e: say('3D 시험 못 함',repr(e)[:300])
+    sh('am force-stop com.android.chrome')
+
+if 'gl' in sys.argv: glt()
+if set(sys.argv)&{'more','note','site','base'}: (more if {'more','note'}&set(sys.argv) else base)()
+log.close()
