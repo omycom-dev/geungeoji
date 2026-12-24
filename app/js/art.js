@@ -1,5 +1,5 @@
 // 단지마다 다른 그림. 세대수, 층수, 지은 해가 모양을 정한다. 사진이 아니라 직접 그린 그림이다
-import { DB } from './data.js';
+import './data.js';
 const SKY = [['#24123F', '#8E3560', '#FF8F5C'], ['#121A44', '#4B418E', '#EE8BA0'], ['#1C0F33', '#6A2560', '#FF7650'], ['#0F2349', '#3568A0', '#FFC49A'], ['#2E1034', '#B03C52', '#FFC878'], ['#0B1030', '#34255F', '#A8528A']];
 const seed = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
 // 창문 무늬는 문서에 한 번만 두고 모두 같이 쓴다
@@ -26,5 +26,5 @@ export function art(c, w = 320, h = 190, o = {}) {
   s += hit; if (!small) { let d = `M0 ${h}`; for (let x = 0; x <= w; x += 9) d += `Q${x + 4.5} ${(h * .93 - r() * h * .06).toFixed(1)} ${x + 9} ${(h * .955).toFixed(1)}`; s += `<path d="${d}V${h}Z" fill="#170B1F" opacity=".92"/>`; }
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" ${small ? `width="${w}" height="${h}"` : ''} aria-hidden="true">${s}</svg>`;
 }
-export const thumb = c => `<span class="th">${art(c, 52, 52)}</span>`;
+export const thumb = () => ''; // 목록에는 그림을 넣지 않는다. 글이 먼저 보이게
 export const i3 = (k, cl = 'i3') => `<img class="${cl}" src="img/${k}.webp" alt="" width="46" height="46" decoding="async">`;

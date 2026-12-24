@@ -1,6 +1,6 @@
 // 말로 찾기: 문장을 조건으로 바꾸고, 실거래 데이터에서 골라 이유를 붙인다. 네트워크 없이 기기 안에서 동작.
-import { DB, norm, station, commute, conf, AMEN, addr, walkMin, isWalk, gOf, dOf } from './data.js';
-import { loanLimit, buyCost, feeMax } from './calc.js';
+import { DB, norm, station, commute, conf, AMEN, walkMin, isWalk, gOf, dOf } from './data.js';
+import { loanLimit, buyCost } from './calc.js';
 
 const GAL = {
   강남3구: ['강남구', '서초구', '송파구'], 강남삼구: ['강남구', '서초구', '송파구'], 마용성: ['마포구', '용산구', '성동구'], 노도강: ['노원구', '도봉구', '강북구'], 금관구: ['금천구', '관악구', '구로구'],
@@ -103,7 +103,8 @@ export function mentions(text, max = 3) {
   return out;
 }
 
-const eok = v => v >= 10000 ? (v / 10000).toFixed(v % 10000 && v < 200000 ? 1 : 0).replace(/\.0$/, '') + '억' : Math.round(v).toLocaleString() + '만';
+const eok = v => { v = Math.round(v); if (v < 10000) return v.toLocaleString() + '만'; const e = Math.floor(v / 10000), r = v % 10000; return e.toLocaleString() + '억' + (r ? ' ' + (r % 1000 ? r.toLocaleString() : r / 1000 + '천') : ''); }; // 만원 → 3억 8천
+const eokR = v => eok(v >= 10000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100);
 export function chips(Q) {
   const r = [];
   if (Q.deal !== 'sale') r.push(['deal', Q.deal === 'jeonse' ? '전세' : '월세']);
@@ -169,12 +170,12 @@ export function search(Q, limit = 30) {
 export const walkText = d => isWalk(d) ? `걸어서 ${Math.max(1, Math.round(walkMin(d)))}분` : `${(d / 100).toFixed(1)}km`;
 export function reasons(r, Q) {
   const { c, t, cm, nc } = r, o = [];
-  if (nc) o.push(['내 돈', `필요한 현금 ${eok(nc.cash)} (대출 ${eok(nc.loan)})`]);
+  if (nc) o.push(['내 돈', `필요한 현금 ${eokR(nc.cash)} (대출 ${eokR(nc.loan)})`]);
   if (cm) cm.forEach((x, i) => o.push(['출퇴근', `${Q.work[i].n}역까지 약 ${x.min}분, ${DB.ST[x.via].n}역 이용`]));
   Q.near.forEach(n => { const i = AMEN.findIndex(a => a[0] === n); o.push([AMEN[i][1], walkText(c.am[i])]); });
   if (Q.sub || (!cm && c.st[0][1] < 70)) o.push(['역', `${DB.ST[c.st[0][0]].n}역 ${walkText(c.st[0][1])}`]);
   if (Q.deal === 'sale' && t.uv < -.08) o.push(['값', t.uv < -.2 ? '비슷한 조건보다 20% 넘게 낮음. 이유 확인 필요' : `비슷한 조건보다 ${Math.round(-t.uv * 100)}% 낮은 편`]);
-  if (Q.gapMax) o.push(['갭', `매매와 전세 차이 ${eok(t.gap * 10)}`]);
+  if (Q.gapMax) o.push(['갭', `매매와 전세 차이 ${eokR(t.gap * 10)}`]);
   if (Q.sort === 'safe' && t.jr) o.push(['전세가율', `${Math.round(t.jr * 100)}%`]); if (Q.sort === 'grow') o.push(['지역 흐름', `${gOf(c).s} 최근 3개월 ${(gOf(c).m3 * 100).toFixed(1)}%`]);
   if (Q.park && c.park) o.push(['주차', `세대당 ${c.park.toFixed(1)}대`]);
   if (o.length < 3 && c.hh) o.push(['단지', `${c.hh.toLocaleString()}세대, ${c.by}년`]); if (o.length < 4 && Q.deal === 'sale') o.push(['거래', `최근 1년 ${t.n12}건`]);

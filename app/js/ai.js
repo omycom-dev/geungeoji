@@ -1,7 +1,7 @@
 // 웹판에서는 Claude에게 바로 묻고, 앱판에서는 자료를 정리해 복사해 준다
-import { DB, addr, gOf, conf, CONF, err, peers, commute, scenario, searchComplex, atFloor } from './data.js';
+import { DB, addr, gOf, conf, CONF, err, peers, commute, scenario, searchComplex } from './data.js';
 import { parse, search, reasons } from './nlp.js';
-import { loanLimit, buyCost, feeMax, gainTax, acqTax } from './calc.js';
+import { loanLimit, buyCost, feeMax } from './calc.js';
 import { won, pct, wonS } from './ui.js';
 let sample = null; const wait = []; export const hasAI = () => !!sample; export const onAI = f => sample ? f() : wait.push(f);
 export function initAI() { window.claude?.use?.('sample').then(s => { if (s) { sample = s; wait.splice(0).forEach(f => f()); } }).catch(() => {}); }

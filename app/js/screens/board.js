@@ -1,8 +1,8 @@
 // 이야기 게시판과 급지 투표. 웹판에서 이 페이지를 함께 여는 사람끼리 쓴다(앱판에는 서버가 없어 숨긴다)
-import { DB, addr } from '../data.js';
-import { $, $$, esc, ic, seg, segv, field, nhead, toast, sheet, closeSheet, n } from '../ui.js';
+import { DB } from '../data.js';
+import { $, $$, esc, ic, seg, segv, field, nhead, toast, sheet, closeSheet } from '../ui.js';
 import { nav, on } from '../nav.js';
-import { S, save, byKey, keyOf } from '../store.js';
+import { S, byKey, keyOf } from '../store.js';
 let db = null, uid = null, grades = null; const wait = [];
 export const hasBoard = () => !!db; export const onBoard = f => db ? f() : wait.push(f);
 export async function initBoard() { try { const [d, u] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]); if (!d || !u) return; uid = await u.id(); if (!uid) return; db = d; wait.splice(0).forEach(f => f()); } catch { /* 게시판 없이 쓴다 */ } }

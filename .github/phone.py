@@ -40,14 +40,14 @@ def ask(js,name=''):
     except Exception as e: r='못 물어봄 '+repr(e)[:160]
     say(name or js[:60],'→',json.dumps(r,ensure_ascii=False)[:1200]); return r
 def start(): r=sh(f'am start -W -n {PK}/.MainActivity',120); say('켜기',' '.join(re.findall(r'(?:Status|TotalTime|WaitTime): \S+',r)) or r[:200])
-S="""(()=>{const t=[...document.querySelectorAll('.page')].pop()||[...document.querySelectorAll('.tab')].find(x=>!x.hidden);const c=document.querySelector('#stage');return {w:innerWidth,h:innerHeight,dpr:devicePixelRatio,hash:location.hash,boot:!!document.querySelector('#boot'),wide:t&&t.scrollWidth>t.clientWidth+1,ua:navigator.userAgent.replace(/.*Chrome/,'Chrome'),stamp:document.querySelector('#frs')?.textContent,h1:document.querySelector('#hl')?.innerText.replace(/\\n/g,' '),card:document.querySelector('.bg.on')?.innerText.replace(/\\n/g,' | '),gl:!!c&&c.width,ver:window.GG&&GG.ver&&String(GG.ver())}})()"""
+S="""(()=>{const t=[...document.querySelectorAll('.page')].pop()||[...document.querySelectorAll('.tab')].find(x=>!x.hidden);const c=document.querySelector('#stage');return {w:innerWidth,h:innerHeight,dpr:devicePixelRatio,hash:location.hash,boot:!!document.querySelector('#boot'),wide:t&&t.scrollWidth>t.clientWidth+1,ua:navigator.userAgent.replace(/.*Chrome/,'Chrome'),stamp:document.querySelector('#frs')?.textContent,h1:document.querySelector('#hl')?.innerText.replace(/\\n/g,' '),card:(document.querySelector('.flag')?.innerText||'').replace(/\\n/g,' ')+' // '+(document.querySelector('#nl .nr')?.innerText||'').replace(/\\n/g,' | '),gl:!!c&&c.width,ver:window.GG&&GG.ver&&String(GG.ver())}})()"""
 say('안드로이드',sh('getprop ro.build.version.release'),sh('wm size'),sh('wm density'),'WebView',re.findall(r'Current WebView package[^\n]*',sh('dumpsys webviewupdate'))[:1])
 adb('root'); time.sleep(4); adb('wait-for-device')
 def ready(t=60):
     a=time.time()
     while time.time()-a<t:
         try:
-            if web("!document.querySelector('#boot')&&document.querySelectorAll('.bg').length>0",8): break
+            if web("!document.querySelector('#boot')&&document.querySelectorAll('#nl .nr').length>0",8): break
         except Exception: pass
         time.sleep(1)
     say('첫 화면까지',round(time.time()-a,1),'초'); time.sleep(6)
@@ -63,9 +63,9 @@ def base():
     say('설치 파일',sp.run('sha256sum site/geungeoji.apk; ls -l site/geungeoji.apk',shell=True,capture_output=True,text=True).stdout.strip()); say('설치',adb('install -r site/geungeoji.apk',200)); sh('logcat -c'); start(); time.sleep(3); shot('3s')
     ready(); shot('first'); ask(S,'첫 화면')
     alive(); W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
-    sh(f'input swipe {W*4//5} {H*68//100} {W//6} {H*68//100} 500'); time.sleep(6); shot('next-card'); ask(S,'넘긴 카드')
+    sh(f'input swipe {W*4//5} {H*17//100} {W//6} {H*17//100} 400'); time.sleep(6); shot('next-home'); ask(S,'다음 집')
     sh(f'input swipe {W//2} {H*72//100} {W//2} {H*22//100} 420'); time.sleep(2); shot('scroll'); sh(f'input swipe {W//2} {H*30//100} {W//2} {H*92//100} 300'); time.sleep(2)
-    ask("document.querySelector('.bg.on').click()",'카드 열기'); time.sleep(3); shot('item'); sh(f'input swipe {W//2} {H*78//100} {W//2} {H*20//100} 420'); time.sleep(2); shot('item2'); sh('input keyevent 4'); time.sleep(2); ask('location.hash','뒤로')
+    ask("document.querySelectorAll('#nl .nr')[1].click()",'급매 한 줄 열기'); time.sleep(3); shot('item'); sh(f'input swipe {W//2} {H*78//100} {W//2} {H*20//100} 420'); time.sleep(2); shot('item2'); sh('input keyevent 4'); time.sleep(2); ask('location.hash','뒤로')
     for k,nm in (('지도','map'),('찾기','find'),('내 집','mine'),('도구함','tools')):
         if not tap(k,True,True): ask(f"[...document.querySelectorAll('#dock button')].find(b=>b.innerText.includes('{k}')).click()",'눌러 줌 '+k)
         time.sleep(7 if nm=='map' else 3); shot(nm)
@@ -118,12 +118,12 @@ def more():
     # 문자로 받은 매물 글을 앱으로 보내기
     sh("am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '과천 래미안슈르 전용 84 중층 21억 5천 급매 남향' -n "+PK+"/.MainActivity"); time.sleep(7); shot('share-text'); ask("document.querySelector('.page:last-child')?.innerText.slice(0,300)",'보낸 글'); 
     # 위젯
-    say('위젯 허락',sh('appwidget grantbind --package kr.test.host --user 0')); sh('am start -W -n kr.test.host/.A'); time.sleep(9); shot('widget'); say('위젯',sh('logcat -d -s HOST | tail -5'))
+    say('위젯 허락',sh('appwidget grantbind --package kr.test.host --user 0')); sh('am start -W -n kr.test.host/.A'); time.sleep(9); shot('widget'); sh('cmd uimode night no'); time.sleep(5); shot('widget-day'); sh('cmd uimode night yes'); say('위젯',sh('logcat -d -s HOST | tail -5'))
     drawer(W,H)
     # 가로로 눕히기
     sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(8); shot('landscape'); ask(S,'가로'); sh('settings put system user_rotation 0'); time.sleep(3)
     # 밝은 화면
-    sh('cmd uimode night no'); sh('am force-stop '+PK); start(); ready(); shot('light'); sh('cmd uimode night yes')
+    sh('cmd uimode night no'); time.sleep(3); shot('home-day'); sh('am force-stop '+PK); start(); ready(); ask("location.hash='prefs'",'설정'); time.sleep(3); tap('어둡게',True); time.sleep(2); shot('prefs-dark'); sh('input keyevent 4'); time.sleep(2); shot('dark'); ask("location.hash='prefs'"); time.sleep(2); tap('밝게',True); time.sleep(1); sh('input keyevent 4')
     say('오류','\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'FATAL|AndroidRuntime.*(Exception|Error)|ANR in|Render process|chromium.*(ERROR:CONSOLE|Uncaught)',l)][-30:]))
 
 (more if {'more','note'}&set(sys.argv) else base)(); log.close()

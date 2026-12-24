@@ -4,6 +4,7 @@
 폴더: state(이어 쓰는 보관함, 공개) · tmp(원문, 저장하지 않음) · build(중간 계산) · out(앱이 읽는 자료)"""
 import sys,os,json,time,subprocess,shutil,hashlib,datetime as D,traceback
 H=os.path.dirname(os.path.abspath(__file__)); R=os.path.dirname(H); sys.path.insert(0,H)
+from due import mark
 ST,TMP,BD,OUT=[os.path.join(R,x) for x in ('state','tmp','build','out')]; DATA=OUT+'/data'
 if (sys.argv[1:] or ['now'])[0]!='site':   # 화면만 올릴 때는 계산 도구가 필요 없다
     import numpy as np, pandas as pd
@@ -62,11 +63,15 @@ def check(prev,cur):
         k=n(prev); assert abs(L/k-1)<.06,('단지 수가 갑자기 바뀌었다',k,L); A={g[0]:g for g in a['g']}
         if a['m0']==b['m0']: d=[abs(np.log(g[2][-3]/g[2][-15])-np.log(A[g[0]][2][-3]/A[g[0]][2][-15])) for g in b['g'] if g[0] in A]; assert np.median(d)<.02,('지수가 어긋난다',float(np.median(d)))
     lag=(D.date.fromisoformat(b['v'])-D.date.fromisoformat(b['last'])).days; assert lag<12,('거래가 끊겼다',b['last']); say('점검 통과: 단지',L,'마지막 계약일',b['last'],'정확도',b['bt']['med'])
-def live(today,prev):
-    """법원 목록·결과와 청약홈. 하나가 안 되면 지난번 것을 쓴다"""
+def slot(was):
+    """[이번 때, 이번 때에 해 본 횟수, 법원 사이트가 거절했는지, 실패로 표시한 횟수]. due.py 가 읽는다"""
+    k=f'{mark(now().replace(tzinfo=None)):%Y-%m-%d %H:%M}'; w=was.get('slot') or ['']; return w if w[0]==k and len(w)==4 else [k,0,0,0]
+def live(today,prev,no=False):
+    """법원 목록·결과와 청약홈. 하나가 안 되면 지난번 것을 쓴다. no: 법원 사이트가 이번 때에 이미 거절했으면 묻지 않는다"""
     os.makedirs(TMP,exist_ok=True)
     try:
-        if court.start():
+        if no: say('법원 사이트가 이번 때에 거절했다. 다음 때까지 묻지 않는다')
+        elif court.start():
             L,ok=court.listing()
             if ok or len(L)>200: court.save(TMP+'/court_list.json',dict(at=now().strftime('%Y-%m-%d %H:%M'),ok=ok,L=L))
             say('경매 목록',len(L),ok); W=ST+'/won_day.txt'; last=open(W).read().strip() if os.path.exists(W) else ''
@@ -77,23 +82,25 @@ def live(today,prev):
     try: say('줍줍',applyhome.run(ST+'/apply.json'))
     except Exception: traceback.print_exc()
     node('now.mjs',DATA,ST,TMP,*([prev] if prev else []))
-def ver(kind,full=''):
-    """앱이 새 자료가 있는지 알아보는 표. full 은 실거래까지 마지막으로 다 받은 때로, 예약 차례가 밀린 일을 알아보는 데 쓴다(due.py)"""
+def ver(kind,was,full='',bad=0):
+    """앱이 새 자료가 있는지 알아보는 표. full(실거래까지 마지막으로 다 받은 때) · ct(법원 목록을 마지막으로 다 받은 때) · slot 은 예약 차례가 밀린 일을 알아보는 데 쓴다(due.py)"""
     h=lambda f:hashlib.sha256(open(DATA+'/'+f,'rb').read()).hexdigest()[:16]; F={f:[h(f),os.path.getsize(DATA+'/'+f)] for f in ('core.json','cx.txt','geo.json','sig.json','nw.json','now.json')}; core=rj(DATA+'/core.json'); j=rj(DATA+'/now.json')
-    was=rj(DATA+'/ver.json',{}); v=dict(v=1,day=core['v'],last=core['last'],at=was.get('at') if kind=='site' and was.get('at') else now().strftime('%Y-%m-%d %H:%M'),now=j['at'],f=F,apk=rj(R+'/site/apk.json'),full=full or was.get('full','')); json.dump(v,open(DATA+'/ver.json','w'),ensure_ascii=False,separators=(',',':')); say('ver',v['day'],v['now'],{k:x[1] for k,x in F.items()})
+    site=kind=='site'; k=was.get('slot') if site else slot(was); k=k if site else [k[0],k[1]+1,int(bool(k[2] or court.STOP)),k[3]+int(bool(bad and k[1]))]; c=j.get('court') or {}
+    v=dict(v=1,day=core['v'],last=core['last'],at=was.get('at') if site and was.get('at') else now().strftime('%Y-%m-%d %H:%M'),now=j['at'],f=F,apk=rj(R+'/site/apk.json'),full=full or was.get('full',''),ct=c['at'] if c.get('ok') else was.get('ct',''),slot=k); json.dump(v,open(DATA+'/ver.json','w'),ensure_ascii=False,separators=(',',':')); say('ver',v['day'],v['now'],'법원',v['ct'],'이번 때',k,{k:x[1] for k,x in F.items()}); return k
 def stamp():   # 구별 거래 파일 첫 줄에 날짜를 적어, 앱이 다른 날 자료와 섞어 읽지 않게 한다
     d=rj(DATA+'/core.json')['v']
     for f in os.listdir(DATA+'/t'):
         p=DATA+'/t/'+f; t=open(p,encoding='utf8').read(); t=t.split('\n',1)[1] if t.startswith('#') else t; open(p,'w',encoding='utf8').write('#'+d+'\n'+t)
 def main(kind):
-    if kind=='site': ver(kind); return 0      # 화면이나 설치 파일만 바뀌었다
-    today=now().date(); prev=BD+'/prev'; begin=now().strftime('%Y-%m-%d %H:%M')
+    was=rj(DATA+'/ver.json',{})
+    if kind=='site': ver(kind,was); return 0      # 화면이나 설치 파일만 바뀌었다
+    today=now().date(); prev=BD+'/prev'; begin=now().strftime('%Y-%m-%d %H:%M'); part=[]
     for d in (ST,TMP,BD,OUT): os.makedirs(d,exist_ok=True)
     if kind=='full':
         shutil.rmtree(prev,ignore_errors=True)
         if os.path.exists(DATA+'/core.json'): shutil.copytree(DATA,prev)
         try:
-            trades(today); new=BD+'/new'; shutil.rmtree(new,ignore_errors=True); py=sys.executable
+            part=trades(today); new=BD+'/new'; shutil.rmtree(new,ignore_errors=True); py=sys.executable
             for a in (['agg.py',ST+'/store',BD,str(today)],['link.py',BD+'/agg.pkl',BD+'/link.pkl'],['model.py',BD+'/link.pkl',BD+'/model.pkl'],['pack.py',BD+'/model.pkl',new]): run(py,'-W','ignore',os.path.join('collector',a[0]),*a[1:]); say(a[0],'끝')
             node('sig.mjs',new+'/data',ST); check(prev,new+'/data')
             if os.path.exists(prev+'/now.json'): shutil.copy(prev+'/now.json',new+'/data/now.json')
@@ -102,7 +109,9 @@ def main(kind):
             traceback.print_exc(); bad=1; say('실거래 새로고침 실패. 어제 자료를 그대로 둔다')
             if not os.path.exists(DATA+'/core.json'): raise
     else: bad=0
-    p=TMP+'/now_prev.json'; os.path.exists(DATA+'/now.json') and shutil.copy(DATA+'/now.json',p); live(today,p if os.path.exists(p) else ''); ver(kind,begin if kind=='full' and not bad else ''); say('끝',kind); return bad
+    p=TMP+'/now_prev.json'; os.path.exists(DATA+'/now.json') and shutil.copy(DATA+'/now.json',p); live(today,p if os.path.exists(p) else '',bool(slot(was)[2]))
+    again=part and not slot(was)[1]   # 일부 지역만 못 받았으면 이번 때에 한 번은 더 받게 둔다
+    k=ver(kind,was,begin if kind=='full' and not bad and not again else '',bad); say('끝',kind); return k[1] if bad else 0
 if __name__=='__main__':
     b=main(sys.argv[1] if len(sys.argv)>1 else 'now')
-    if b: open(TMP+'/failed','w').write('1')   # 사이트는 올리되, 작업은 실패로 표시해 알림이 가게 한다
+    if b: open(TMP+'/failed','w').write(str(b))   # 사이트는 올리되 실거래를 못 받았다. 이번 때에 몇 번째인지 적어, 두 번째부터 작업을 실패로 표시한다

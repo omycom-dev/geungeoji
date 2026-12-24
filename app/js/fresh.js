@@ -1,8 +1,8 @@
 // 자료 새로고침. 웹은 ver.json(파일마다 지문)을 보고 바뀐 것만 다시 읽고, 앱판은 안드로이드가 받아 둔 파일을 읽는다
 import { DB } from './data.js';
-import { $, esc, ic, n, toast } from './ui.js';
+import { $, esc, n, toast } from './ui.js';
 import { nav, on } from './nav.js';
-import { S, save } from './store.js';
+import { save } from './store.js';
 import { NOW, setNow, hits, refreshPicks, md } from './now.js';
 
 export const SITE = 'https://omycom-dev.github.io/geungeoji/';
@@ -42,7 +42,7 @@ export function watchFresh() {
 }
 // 맨 위에서 아래로 당기면 새로고침
 function pull(el) {
-  let y0 = null, d = 0; const p = $('#ptr', el); el.addEventListener('touchstart', e => { y0 = el.scrollTop <= 0 && e.touches.length === 1 && !e.target.closest('.bgs') ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+  let y0 = null, d = 0; const p = $('#ptr', el); el.addEventListener('touchstart', e => { y0 = el.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; d = 0; }, { passive: true });
   el.addEventListener('touchmove', e => { if (y0 == null) return; d = e.touches[0].clientY - y0; if (d < 0) { y0 = null; p.style.cssText = ''; return; } const k = Math.min(1, d / 120); p.style.cssText = `opacity:${k};transform:translate(-50%,${(k * 54).toFixed(0)}px) rotate(${(k * 300).toFixed(0)}deg);transition:none`; }, { passive: true });
   const end = () => { if (y0 != null && d > 110) { window.GG?.haptic?.(); check(true); } y0 = null; p.style.cssText = ''; }; el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
 }

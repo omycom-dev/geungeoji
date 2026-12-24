@@ -1,5 +1,5 @@
 // 매물 문자, 중개사 답장, 등기부 글을 읽는다. 모두 기기 안에서 처리하고 밖으로 보내지 않는다
-import { DB, searchComplex, norm } from './data.js';
+import { DB } from './data.js';
 import { mentions, money, clean } from './nlp.js';
 
 export function readListing(text) {
