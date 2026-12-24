@@ -91,10 +91,18 @@ jobs:
           gh release view state >/dev/null 2>&1 || gh release create state --title '이어 쓰는 자료' --notes '날마다 새로고침이 이어 쓰는 공개 실거래 보관함입니다. 사람이 받을 필요는 없습니다. 앱은 https://omycom-dev.github.io/geungeoji/ 에서 받으세요.' --latest=false
           gh release upload state "/tmp/$f"
           gh release view state --json assets --jq '[.assets[]|select(.name|startswith("state-"))]|sort_by(.createdAt)|.[:-2]|.[].name' | while read -r o; do gh release delete-asset state "$o" --yes; done
+      - name: 지도 조각 묶음 받기
+        continue-on-error: true   # 못 받아도 값은 올린다. 그때는 멀리서 본 지도만 보인다
+        uses: actions/checkout@v7
+        with:
+          ref: land
+          path: land_pack
+          persist-credentials: false
       - name: 누리집 묶기
         run: |
           rm -rf _site; cp -r site _site; cp -r app _site/app; rm -rf _site/app/data; cp -r out/data _site/app/data
-          du -sh _site; ls -la _site _site/app/data
+          mkdir -p _site/land; python3 collector/land.py land_pack _site/land; cp -f land_pack/LAND.md _site/land/README.md 2>/dev/null || true; rm -rf land_pack
+          du -sh _site _site/land; ls -la _site _site/app/data
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
