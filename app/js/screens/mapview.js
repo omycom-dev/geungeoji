@@ -78,8 +78,9 @@ export function start(fetchJson) { document.body.dataset.sky = sky(); ready = fe
 const noStage = () => { document.body.classList.add('noland'); cv().hidden = true; };
 function mount(geo) {
   if (!window.WebGL2RenderingContext || !window.DecompressionStream) { dead = true; noStage(); return; }
-  try { R = new Land(cv(), geo, DB.D, DB.C, { st: DB.ST, e: DB.E, ln: DB.lines }, { base: 'land/', url: tiles(''), keys: DB.C.map(c => fnv(keyOf(c))) }); } catch (e) { console.error(e); noStage(); dead = true; R = null; return; }
-  offers(); R.hold = true; R.cb.frame = place; R.cb.tile = () => { if (view === 'map' || wide()) { clearTimeout(lastSet); lastSet = setTimeout(relabel, 120); } }; R.cb.net = v => { net = v; if (view === 'map' && el) netBar(); };
+  try { R = new Land(cv(), geo, DB.D, DB.C, { st: DB.ST, e: DB.E, ln: DB.lines }, { base: 'land/', url: tiles(''), pack: !window.GG && !FR.live && !window.__land, keys: DB.C.map(c => fnv(keyOf(c))) }); } catch (e) { console.error(e); noStage(); dead = true; R = null; return; }
+  if (Date.now() - (S.slow || 0) < 2592e5) R.heavy(); R.cb.still = v => { S.slow = v ? Date.now() : 0; save(); }; // 많이 버거운 기기는 사흘 동안 가벼운 그림으로 시작한다
+  offers(); R.hold = true; R.cb.frame = place; R.cb.tile = () => { if (view === 'map' || wide()) { clearTimeout(lastSet); lastSet = setTimeout(relabel, 120); } }; R.cb.net = v => { net = v; if (!v || R.off) cut = true; else if (cut) { cut = false; setTimeout(revive, 0); } if (view === 'map' && el) netBar(); };
   R.cb.idle = () => { compass(); relabel(); if (view === 'map' && !sel && mode !== 'tm' && mode !== 'budget' && el) panel(); }; R.cb.pick = h => { if (view === 'full') { pageEl?._pick?.(h); return; } if (view === 'map') pick(h); else if (wide() && h && view !== 'win') { nav.tab('map'); pick(h); } };
   R.cb.lost = () => { if (dead || !R) return; const c = cv(), nw = c.cloneNode(); nw.classList.remove('on'); c.replaceWith(nw); R.destroy(); labs.clear(); $('#labs').replaceChildren(); mount(geo); go(view, 1, pageEl); };
   const die = () => { if (!R) return; dead = true; R.destroy(); R = window.__relief = null; noStage(); labs.clear(); $('#labs').replaceChildren(); flagEl?.remove(); flagEl = null; if (el && view === 'map') noMap(); pageEl?._dead?.(); }; R.cb.blind = die; R.cb.fail = e => { console.error(e); die(); };
@@ -87,6 +88,8 @@ function mount(geo) {
 }
 // 그림을 까는 크기: 첫 화면과 매물 화면은 위쪽 창만큼만 그려 배터리를 아낀다
 function room(h) { const c = cv(), s = h ? Math.round(h) + 'px' : ''; if (c.style.height !== s) { c.style.height = s; R?.resize(); } }
+// 끊겼던 인터넷이 돌아오면 멀리서 보던 화면을 그 동네로 다시 데려간다
+let cut = false; const revive = () => { if (!R || R.lost) return; if (view === 'win' && pageEl && !pageEl._real) pageEl._scene?.(1); else if (view === 'today' && heroO && !wide()) heroAt(heroO, 1); else if (view === 'full') $('#rty', pageEl)?.click(); };
 addEventListener('online', () => R?.again());
 addEventListener('resize', () => { if (!R) return; R.cam.ox = view === 'map' || wide() ? OX() : R.cam.ox; if (view === 'today') go('today', 1); else if (view === 'win') pageEl?._scene?.(1); else room(0); R.resize(); if (el && view === 'map') size(snap); });
 
@@ -99,7 +102,7 @@ export function go(v, now, pg) {
   if (was === 'full' && v !== 'full') { R.unlook(); R.floor(0); } if (v !== 'win' && v !== 'full') R.floor(0);
   if (v === 'cover' && !wide()) { R.stop(); if (snq.length) setTimeout(shoot, 500); return; } R.mute = !(v === 'map' || v === 'full' || (wide() && v !== 'film')); if (v !== 'map') stopTm();
   if (v === 'win' && !wide()) { R.sky(env(), 1); pageEl?._scene?.(now); R.start(); return; }
-  if (v === 'full') { R.set(() => NO, () => NO, 1); room(0); R.sky(env(), now ? 1 : 500); R.start(); pageEl?._scene?.(now); return; }
+  if (v === 'full') { R.fly = null; R.vel = null; R.set(() => NO, () => NO, 1); room(0); R.sky(env(), now ? 1 : 500); R.start(); pageEl?._scene?.(now); return; }
   if (v === 'win') { room(0); R.start(); pageEl?._scene?.(now); from = from || 'today'; return; }
   if (v === 'today') {
     const w = wide(); R.mark(-1); if (sel) { sel = null; if (el && mode !== 'tm') panel(); } room(w ? 0 : ($('#hero')?.offsetHeight || 340) + 30); R.sky(env(), now ? 1 : 900); R.set(() => NO, i => nowC.has(i) ? a1(GAM, .5) : NO, 1); R.start();
@@ -119,7 +122,7 @@ const span = i => { const B = R.of(i); if (!B.length) return 9; let r = 5; for (
 export const placeOf = (o, c) => { const i = c ? c.i : -1; return { i, x: i >= 0 && R ? R.pos[i * 2] : o.x, y: i >= 0 && R ? R.pos[i * 2 + 1] : o.y }; };
 export function aim(o, c, { oy = -.12, ox = 0, ms = 0, k = 1, still = false, end, pre } = {}) {
   if (!R) return; const p = placeOf(o, c), go1 = (okk, k1 = 0) => { // 조각이 다 온 다음: 정확한 자리와 각도로
-    if (R.dead) return; const q2 = placeOf(o, c), real = p.i >= 0 && R.of(p.i).length > 0; if (!okk && !real && hasNet() && k1 < 6) { if (!k1) pre?.({ real: false, wait: true, cam: R.cam }); R.arrive(f => go1(f, k1 + 1), 4000); return; } // 느린 인터넷: 받는 중이라고 알리고 더 기다린다
+    if (R.dead) return; const q2 = placeOf(o, c), real = p.i >= 0 && R.of(p.i).length > 0; if (!okk && !real && (hasNet() || !R.done) && k1 < 6) { if (!k1) pre?.({ real: false, wait: true, cam: R.cam }); R.arrive(f => go1(f, k1 + 1), 4000); return; } // 느린 인터넷: 받는 중이라고 알리고 더 기다린다
     const r = real ? span(p.i) : 12, d = Math.max(62, Math.min(190, r * 3.4 + 34)) * k, bv = real ? R.bestView(p.i, d) : { yaw: -.3, pitch: 1.33 }, cam = { x: q2.x, y: q2.y, d, yaw: bv.yaw, pitch: Math.min(bv.pitch, 1.36), ox, oy };
     if (!real && R.off) { cam.d = 2600; cam.pitch = 1.12; } pre?.({ real, ok: okk && !R.off, cam }); if (!ms || calm) { Object.assign(R.cam, cam); R.tzs = 0; R.dirty = true; if (!calm && !still) { R.cam.d = d * 1.16; R.to(cam, 1500, { end }); } else end?.(); } else R.to(cam, 700, { end });
   };

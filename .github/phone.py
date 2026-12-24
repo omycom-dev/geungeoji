@@ -157,7 +157,7 @@ def glt():
     sh('am force-stop com.android.chrome')
 
 # 5.0: 실제 동네 지도가 설치한 앱에서 제대로 오는지, 새 화면들이 뜨는지
-M="""(async()=>{const R=window.__relief;if(!R)return 'R 없음';const n=m=>[...m.values()].filter(t=>t.ok).length;let c='';try{c=(await (await caches.open('gg-land-1')).keys()).length}catch(e){c='보관함 '+e}return {shown:R.shown,off:!!R.off,hB:!!R.hB,A:n(R.TA),B:n(R.TB),S:n(R.TS),bad:[...R.TA.values(),...R.TB.values(),...R.TS.values()].filter(t=>t.bad).length,busy:R.busy,jobs:R.jobs.length,q:R.q.length,worker:!!R.wk,cache:c,w:R.w,h:R.h,d:Math.round(R.cam.d),view:document.body.dataset.view,hash:location.hash}})()"""
+M="""(async()=>{const R=window.__relief;if(!R)return 'R 없음';const n=m=>[...m.values()].filter(t=>t.ok).length;let c='';try{c=(await (await caches.open('gg-land-1')).keys()).length}catch(e){c='보관함 '+e}return {shown:R.shown,off:!!R.off,hB:!!R.hB,A:n(R.TA),B:n(R.TB),S:n(R.TS),bad:[...R.TA.values(),...R.TB.values(),...R.TS.values()].filter(t=>t.bad).length,busy:R.busy,jobs:R.jobs.length,q:R.q.length,worker:!!R.wk,cache:c,w:R.w,h:R.h,d:Math.round(R.cam.d),ql:R.ql||1,lod:+R.lod.toFixed(2),low:!!R.low,still:!!R.still,view:document.body.dataset.view,hash:location.hash}})()"""
 def settle(t=60):
     a=time.time(); ok=False
     while time.time()-a<t:
@@ -178,22 +178,22 @@ def v5():
     ask("document.querySelectorAll('#nl .nr')[1].click()",'급매 한 줄'); time.sleep(3); settle(60); shot('item'); ids=ask("[...document.querySelectorAll('.page:last-child [data-to]')].map(e=>e.dataset.to).filter(x=>/^(sun|look|walk)-/.test(x))",'새 단추')
     I={x.split('-')[0]:x for x in ids} if isinstance(ids,list) else {}
     for k in ('sun','look','walk'):
-        if k in I: pg(I[k],k,70); sh('input keyevent 4'); time.sleep(1.5)
-    sh('input keyevent 4'); time.sleep(2)
+        if k in I: pg(I[k],k,70); ask('window.onBack()','뒤로'); time.sleep(1.5)
+    ask('window.onBack()','뒤로'); time.sleep(2)
     if not tap('지도',True,True): ask("document.querySelector('#dock [data-to=map]').click()",'지도로')
     time.sleep(3); settle(60); shot('map'); ask(M,'지도')
     sh(f'input swipe {W//2} {H//3} {W//4} {H//2} 300'); time.sleep(2); settle(40)
     ask("document.querySelector('#mm [data-k=price]').click()",'집값'); time.sleep(2); ask("(async()=>{const m=await import('./js/screens/mapview.js'),{DB}=await import('./js/data.js');const R=m.eng(),c=DB.C.find(c=>c.n.includes('래미안슈르'));R.to({x:R.pos[c.i*2]-10,y:R.pos[c.i*2+1]+6,d:300,pitch:1.1,yaw:-.5,oy:.12},900);return c.n})()",'가까이'); time.sleep(2.5); settle(70); shot('map-near'); ask(M,'지도')
-    pg('recap','recap',70); sh('input keyevent 4'); time.sleep(1.5)
-    pg('deck','deck',10,"[...document.querySelectorAll('.page button')].find(b=>b.textContent.trim()==='카드 넘기기')?.click()"); time.sleep(14); shot('deck-photo'); ask("[...document.querySelectorAll('.dc .ph')].length",'카드 사진'); sh('input keyevent 4'); time.sleep(1.5)
+    pg('recap','recap',70); ask('window.onBack()','뒤로'); time.sleep(1.5)
+    pg('deck','deck',10,"[...document.querySelectorAll('.page button')].find(b=>b.textContent.trim()==='카드 넘기기')?.click()"); time.sleep(14); shot('deck-photo'); ask("[...document.querySelectorAll('.dc .ph')].length",'카드 사진'); ask('window.onBack()','뒤로'); time.sleep(1.5)
     ask("(async()=>{const s=await import('./js/store.js'),n=await import('./js/nav.js'),d=await import('./js/data.js');const c=d.DB.C.find(c=>c.n.includes('래미안슈르'));s.S.homes=[{k:s.keyOf(c),a:84,f:12,buy:120000,cost:0,year:2019,live:3,loan:20000,who:'나'}];s.save();n.nav.refresh('all');return c.n})()",'내 집 넣기'); time.sleep(2); ask("document.querySelector('#dock [data-to=mine]').click()",'내 집'); time.sleep(16); shot('mine'); ask("document.querySelectorAll('#t-mine .ph').length",'내 집 사진')
     ask("document.querySelector('#dock [data-to=tools]').click()",'도구함'); time.sleep(2); shot('tools')
     # 비행기 모드: 가 본 동네는 그대로, 처음 가는 곳은 안내
     ask("document.querySelector('#dock [data-to=today]').click()",'급매'); time.sleep(3); settle(40)
-    sh('cmd connectivity airplane-mode enable'); sh(f'am force-stop {PK}'); time.sleep(3); start(); ready(); settle(40); shot('offline-home'); ask(M,'지도'); ask("document.querySelectorAll('#nl .nr')[1].click()",'가 본 집'); time.sleep(3); settle(30); shot('offline-seen'); ask(M,'지도'); sh('input keyevent 4'); time.sleep(1.5)
+    sh('cmd connectivity airplane-mode enable'); sh(f'am force-stop {PK}'); time.sleep(3); start(); ready(); settle(40); shot('offline-home'); ask(M,'지도'); ask("document.querySelectorAll('#nl .nr')[1].click()",'가 본 집'); time.sleep(3); settle(30); shot('offline-seen'); ask(M,'지도'); ask('window.onBack()','뒤로'); time.sleep(1.5)
     ask("document.querySelectorAll('#nl .nr')[7].click()",'안 가 본 집'); time.sleep(8); shot('offline-new'); ask(M,'지도'); sh('cmd connectivity airplane-mode disable'); time.sleep(14); settle(60); shot('online-again'); ask(M,'지도')
     # 밤 하늘, 어두운 화면
-    ask("(async()=>{const s=await import('./js/store.js'),n=await import('./js/nav.js');s.S.look='dark';s.save();n.nav.theme();return 1})()",'어두운 화면'); sh('input keyevent 4'); time.sleep(2); ask("document.querySelector('#dock [data-to=today]').click()"); time.sleep(4); settle(40); shot('dark')
+    ask("(async()=>{const s=await import('./js/store.js'),n=await import('./js/nav.js');s.S.look='dark';s.save();n.nav.theme();return 1})()",'어두운 화면'); ask('window.onBack()','뒤로'); time.sleep(2); ask("document.querySelector('#dock [data-to=today]').click()"); time.sleep(4); settle(40); shot('dark')
     say('오류','\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'FATAL|AndroidRuntime.*(Exception|Error)|ANR in|Render process|chromium.*(CONSOLE|Uncaught)',l)][-40:]))
     sh(f'dumpsys meminfo {PK} > /sdcard/m.txt'); say('메모리',sh('grep -E "TOTAL PSS|TOTAL RSS|Graphics|GL mtrack" /sdcard/m.txt')); say('화면 쪽 메모리',sh('for p in $(pidof '+PK+') $(ps -A | grep -i "webview.*sandboxed\\|sandboxed_process" | awk \'{print $2}\'); do dumpsys meminfo $p | grep -E "TOTAL PSS|pid" ; done')[:600]); say('보관함 크기',sh(f'du -sk /data/data/{PK} /data/data/{PK}/app_webview 2>/dev/null'))
     drawer(W,H)
