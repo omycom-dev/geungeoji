@@ -52,6 +52,7 @@ export const SKY = {
 export const skyNow = (h = new Date().getHours() + new Date().getMinutes() / 60) => h < 5 || h >= 19.6 ? 'night' : h < 8 ? 'dawn' : h < 16 ? 'day' : 'dusk';
 const LC = { '1호선': '#2F7FE0', '2호선': '#19C767', '3호선': '#FF8A2B', '4호선': '#22B8F0', '5호선': '#B07CD0', '6호선': '#D98A3C', '7호선': '#A8B52A', '8호선': '#FF3D8B', '9호선': '#D9C98F', 'GTX-A': '#C084C8', '신분당선': '#FF3B5C', '수인분당선': '#FFC23A', '경의중앙선': '#7FE0B8', '공항철도': '#2BA8F0', '경춘선': '#24C99A', '경강선': '#4F86FF', '서해선': '#A5D63A', '우이신설선': '#C6E038', '신림선': '#8AA9F0', '의정부경전철': '#FFB52E', '에버라인': '#7CCB52', '김포골드라인': '#D0A02A', '인천1호선': '#8FB8E8', '인천2호선': '#FFA24E' };
 
+export const BLIND = { on: false };
 export class Relief {
   constructor(cv, geo, D, C, rail) {
     this.cv = cv; const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('webgl');
@@ -130,7 +131,9 @@ export class Relief {
   to(b, ms = 900, o = {}) { if (this.still) ms = 1; this.vel = null; this.sway = null; this.drift = 0; this.fly = { a: { ...this.cam }, b, k: 0, ms, ...o }; }
   start() { if (!this.raf && !this.dead && !this.lost) { this.last = 0; this.pv = 0; this.dirty = true; this.raf = requestAnimationFrame(this.loop); } }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
-  first() { const gl = this.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), on = () => { this.wait = 0; this.dirty = true; requestAnimationFrame(() => this.cv.classList.add('on')); }; gl.flush(); if (!s) { on(); return; } this.wait = 1; const w = () => { if (this.dead || this.lost) return; if (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) { setTimeout(w, 50); return; } gl.deleteSync(s); on(); }; w(); } // 첫 장이 정말 그려진 뒤에 도시를 보인다. 그동안은 더 그리라고 시키지 않는다
+  first() { const gl = this.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), on = () => { this.wait = 0; if (this.black()) { BLIND.on = true; this.cb.blind?.(); return; } this.dirty = true; requestAnimationFrame(() => this.cv.classList.add('on')); }; gl.flush(); if (!s) { on(); return; } this.wait = 1; const w = () => { if (this.dead || this.lost) return; if (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) { setTimeout(w, 50); return; } gl.deleteSync(s); on(); }; w(); } // 첫 장이 정말 그려진 뒤에 도시를 보인다. 그동안은 더 그리라고 시키지 않는다
+  // 3D 를 켤 수는 있는데 온통 검게만 나오는 기기가 있다. 다섯 곳을 읽어 모두 검으면 그림 없이 쓴다
+  black() { const gl = this.gl, c = this.cv, b = new Uint8Array(4); this.draw(); let k = 0; for (const [x, y] of [[.5, .5], [.5, .92], [.15, .3], [.85, .3], [.5, .08]]) { gl.readPixels(c.width * x | 0, c.height * y | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); k += b[0] + b[1] + b[2]; } return !k && !gl.isContextLost(); }
   resize() { const r = Math.min(2, devicePixelRatio || 1) * (this.ql || 1), w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || w === this.w && h === this.h) { this.dirty = true; return; } this.w = w; this.h = h; this.cv.width = w * r; this.cv.height = h * r; this.dirty = true; }
   mat() {
     const c = this.cam, T = this.tn = Math.tan(.36), f = 1 / T, a = this.w / this.h, N = c.d * .05, F = c.d * 7, P = new Float32Array([f / a, 0, 0, 0, 0, f, 0, 0, -c.ox, -c.oy, (F + N) / (N - F), -1, 0, 0, 2 * F * N / (N - F), 0]);

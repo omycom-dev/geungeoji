@@ -1,4 +1,5 @@
 // 단지를 닮은 3D 모형: 세대수로 동 수를, 최고층으로 높이를, 지은 해로 생김새를 정한다. 고른 층에 불이 켜진다
+import { BLIND } from './map.js';
 const H0 = `#version 300 es
 precision highp float;`;
 const VS = `${H0}layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aU;layout(location=3)in vec2 aK;uniform mat4 uM;uniform float uMir,uGrow;out vec3 vP,vN;out vec4 vU;flat out vec2 vK;
@@ -24,7 +25,7 @@ const rnd = s => () => { s = Math.imul(s ^ s >>> 15, 2246822507) + 0x6d2b79f5 | 
 
 export class Towers {
   constructor(cv, c) {
-    const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: false }); if (!gl) throw new Error('webgl'); this.cv = cv; this.yaw = -.5; this.ql = 1; this.an = -40; this.f = 1; this.T = 0; this.grow = 0; this.vy = 0;
+    if (BLIND.on) throw new Error('webgl'); const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: false }); if (!gl) throw new Error('webgl'); this.cv = cv; this.yaw = -.5; this.ql = 1; this.an = -40; this.f = 1; this.T = 0; this.grow = 0; this.vy = 0;
     const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
     this.P = prog(VS, FS); this.B = prog(VB, FB); this.S = prog(VP, FP); this.vb = gl.createVertexArray(); this.build(c); this.sign(c);
     this.ro = new ResizeObserver(() => { this.w = 0; }); this.ro.observe(cv); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.dead = true; });

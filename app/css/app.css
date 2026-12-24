@@ -39,6 +39,7 @@ b,strong{font-weight:700}small{font-size:13.5px}
 /* 도시가 그려지기 전이나 그릴 수 없는 기기에서는 노을 하늘이 그 자리를 채운다 */
 #dusk{position:fixed;inset:0;background:radial-gradient(120% 46% at 78% 34%,rgba(255,122,75,.55),transparent 70%),linear-gradient(180deg,#2B1440,#5B2350 18%,#8E2F5E 34%,#43194B 62%,#2B1440)}
 #stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;opacity:0;transition:opacity .6s}#stage.on{opacity:1}#stage:not(.on)~#labs,#stage:not(.on)~.lab.flag{opacity:0!important}
+#stage[hidden]~#app :is(#hnv,#hgo){display:none}
 #labs{position:fixed;inset:0;overflow:hidden;pointer-events:none;transition:opacity .3s}
 #app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;pointer-events:none;z-index:2}
 #app>*{pointer-events:auto}#app>main,#pages{pointer-events:none}main>*,#pages>*{pointer-events:auto}
@@ -94,7 +95,7 @@ button.row:active,a.row:active{opacity:.6}
 .i3{flex:none;width:44px;height:44px;object-fit:contain}
 .row>.ic{flex:none;color:var(--ink3)}
 .kv{display:flex;justify-content:space-between;gap:16px;padding:8px 0;align-items:baseline}
-.kv>span{color:var(--ink2);font-size:15.5px}.kv .dim{font-weight:450}.kv b{font-weight:680;text-align:right}
+.kv>span{color:var(--ink2);font-size:15.5px}.kv .dim{font-weight:450}.kv>span{min-width:0}.kv b{flex:0 0 auto;max-width:66%;font-weight:680;text-align:right}
 .kv.sum{margin:10px 0 0;padding:14px 16px;border-radius:16px;background:var(--sf)}.kv.sum>span{color:var(--ink);font-weight:680}.kv.sum b{font-size:21px;font-weight:780;letter-spacing:-.03em}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .tri>*{padding:12px 14px 11px;border-radius:16px;background:var(--sf);min-width:0}
@@ -202,7 +203,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .nr .m1{grid-column:1/-1;font-size:14.5px;line-height:1.45;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nr .m1 .tag{margin-right:5px}
 .nr .p1{margin-top:5px;font-size:23px;font-weight:780;letter-spacing:-.032em;line-height:1.3;white-space:nowrap}.nr .p1 small{font-size:14.5px;font-weight:500;letter-spacing:-.011em;color:var(--ink2);margin-right:5px;vertical-align:1.5px}
 .nr .v1{justify-self:end;margin-top:5px;font-size:17.5px;font-weight:760;letter-spacing:-.026em;line-height:1.36;padding:4px 11px;border-radius:10px;background:var(--gam-w);color:var(--gam-t);white-space:nowrap}.nr .v1.no{background:var(--sf);color:var(--ink2);font-size:15.5px;font-weight:660}
-.nr .b1{font-size:14.5px;line-height:1.5;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr .b1{font-size:14.5px;line-height:1.5;color:var(--ink2)}.nr .b1 i{font-style:normal;white-space:nowrap}
 .nr .d1{justify-self:end;font-size:14.5px;line-height:1.5;color:var(--gam-t);font-weight:620;white-space:nowrap}.nr .d1.no{color:var(--ink2);font-weight:450}
 
 .cards{display:flex;gap:10px;overflow-x:auto;padding:14px var(--px) 4px;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:var(--px)}
@@ -274,6 +275,7 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 
 /* 표 */
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl th{font-weight:560;color:var(--ink3);text-align:right;padding:8px 0;font-size:14px}.tbl td{padding:11px 0;border-top:1px solid var(--hair);text-align:right;vertical-align:top}.tbl th:first-child,.tbl td:first-child{text-align:left}
+.yt{display:grid;grid-template-columns:max-content minmax(20px,1fr) auto auto;font-size:14.5px}.yt>*{display:flex;align-items:center;min-height:46px;border-top:1px solid var(--line);padding-left:10px}.yt>b{font-size:17px;letter-spacing:-.03em}.yt>b:not(.r){padding-left:0;font-size:16px}.yt>.r{justify-content:flex-end;padding-left:14px}.yt>.h{min-height:0;border:0;padding-bottom:6px;color:var(--ink2)}.yt>span.h:not(.r){grid-column:2/4}
 .bar{height:8px;border-radius:4px;background:var(--flat);min-width:10px}
 .meet{display:grid;gap:16px}.meet>div{display:grid;grid-template-columns:42px 1fr;gap:12px}.meet .av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:17px;font-weight:760;color:#fff}.meet .bb{line-height:1.62;font-size:15.5px;color:var(--ink2)}.meet .bb b{display:flex;align-items:center;gap:7px;margin-bottom:2px;color:var(--ink);font-size:16px}
 
@@ -350,6 +352,6 @@ body.re #app{opacity:.4;transition:opacity .15s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 /* 낮거나 좁은 화면 */
 @media(max-height:700px) and (max-width:979px){.hero{min-height:calc(var(--st) + 214px);padding-top:calc(var(--st) + 54px)}.hero h1{font-size:18px}.hero .cnt{font-size:38px}.frs{margin-top:7px}.hnext{bottom:34px}}
-@media(max-width:379px){:root{--px:16px}.nr .p1{font-size:21px}.nr .v1{font-size:16px;padding:0 9px}.rp button{padding:0 12px;font-size:14.5px}.rp .flt{padding:0 10px 0 9px}.big{font-size:33px}.save b{font-size:18px}}
+@media(max-width:379px){:root{--px:16px}.tri>*{padding-left:11px;padding-right:6px}.nr .p1{font-size:21px}.nr .v1{font-size:16px;padding:0 9px}.rp button{padding:0 12px;font-size:14.5px}.rp .flt{padding:0 10px 0 9px}.big{font-size:33px}.save b{font-size:18px}}
 /* 작은 단추도 손가락으로 누르기 쉽게 둘레를 넓힌다 */
 .grab,.ib,.note a,.cpy{position:relative}.grab::after{content:"";position:absolute;inset:-6px 0 -12px}.row .ib::after{content:"";position:absolute;inset:-7px}.note a{padding-block:9px}

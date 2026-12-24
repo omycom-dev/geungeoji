@@ -68,6 +68,7 @@ const noMap = () => { size(2); panel(); $('.msheet .in', el).insertAdjacentHTML(
 function mount(geo) {
   try { R = new Relief(cv(), geo, DB.D, DB.C, { st: DB.ST, e: DB.E, ln: DB.lines }); } catch (e) { console.error(e); cv().hidden = true; dead = true; R = null; return; }
   offers(); R.cb.frame = place; R.cb.idle = () => { relabel(); if (view === 'map' && !sel && mode !== 'tm' && el) panel(); }; R.cb.pick = h => { if (view === 'map') pick(h); else if (wide() && h) { nav.tab('map'); pick(h); } }; R.cb.lost = () => { const c = cv(), nw = c.cloneNode(); nw.classList.remove('on'); c.replaceWith(nw); R.destroy(); labs.clear(); $('#labs').replaceChildren(); mount(geo); go(view, 1); };
+  R.cb.blind = () => { cv().hidden = true; dead = true; R.destroy(); R = window.__relief = null; labs.clear(); $('#labs').replaceChildren(); flagEl?.remove(); flagEl = null; if (el && view === 'map') noMap(); };
   window.__relief = R; const h = HERO(); Object.assign(R.cam, { x: h.o.x + h.dx, y: h.o.y + h.dy, d: h.d * 1.9, yaw: h.yaw - .9, pitch: 1.05, z: .02, ox: OX(), oy: 0 }); go(view);
 }
 addEventListener('resize', () => { if (R) { R.cam.ox = OX(); R.resize(); if (view === 'today') go('today', 1); if (el && view === 'map') size(snap); } });
