@@ -99,7 +99,7 @@ def more():
     sh('input keyevent 3'); time.sleep(3); D=f'/data/data/{PK}/shared_prefs/fresh.xml'; x=sh('cat '+D); say('기억 파일',len(x),x[:200].replace('\n',' '))
     import html,xml.etree.ElementTree as E
     try:
-        t=E.fromstring(x); m={e.get('name'):e for e in t}; J=json.loads(m['memo'].text); cfg=json.loads(m['cfg'].text) if 'cfg' in m else {}; say('조건',json.dumps(cfg,ensure_ascii=False)[:300]); now=json.loads(sh(f'cat /data/data/{PK}/files/gg/$(cat /data/data/{PK}/files/gg/cur)/now.json')); big=[o for o in now['top'] if o['a']>=40 and 1-o['p']/o['b']>=.2]
+        t=E.fromstring(x); m={e.get('name'):e for e in t}; J=json.loads(m['memo'].text); cfg=json.loads(m['cfg'].text) if 'cfg' in m else {}; say('조건',json.dumps(cfg,ensure_ascii=False)[:300]); import zipfile; F=sh(f'cat /data/data/{PK}/files/gg/$(cat /data/data/{PK}/files/gg/cur)/now.json 2>/dev/null'); now=json.loads(F if F.startswith('{') else zipfile.ZipFile('site/geungeoji.apk').read('assets/www/data/now.json')); big=[o for o in now['top'] if o['a']>=40 and 1-o['p']/o['b']>=.2]
         for o in big[:5]: J['ids'].pop(o['i'],None)
         for o in big[5:7]: J['ids'][o['i']]=int(o['p']*1.25)
         m['memo'].text=json.dumps(J); open('/tmp/f.xml','wb').write(E.tostring(t,encoding='utf-8',xml_declaration=True)); sh(f'kill -9 $(pidof {PK})'); time.sleep(2); own=sh('stat -c %u:%g '+D); adb('push /tmp/f.xml /data/local/tmp/f.xml'); say('고침',sh(f'cat /data/local/tmp/f.xml > {D}; chown {own} {D}; pidof {PK}'))
@@ -118,12 +118,12 @@ def more():
     # 문자로 받은 매물 글을 앱으로 보내기
     sh("am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '과천 래미안슈르 전용 84 중층 21억 5천 급매 남향' -n "+PK+"/.MainActivity"); time.sleep(7); shot('share-text'); ask("document.querySelector('.page:last-child')?.innerText.slice(0,300)",'보낸 글'); 
     # 위젯
-    say('위젯 허락',sh('appwidget grantbind --package kr.test.host --user 0')); sh('am start -W -n kr.test.host/.A'); time.sleep(9); shot('widget'); sh('cmd uimode night no'); time.sleep(5); shot('widget-day'); sh('cmd uimode night yes'); say('위젯',sh('logcat -d -s HOST | tail -5'))
+    sh('cmd uimode night yes'); say('위젯 허락',sh('appwidget grantbind --package kr.test.host --user 0')); sh('am start -W -n kr.test.host/.A'); time.sleep(9); shot('widget'); sh('cmd uimode night no'); time.sleep(5); shot('widget-day'); sh('cmd uimode night yes'); say('위젯',sh('logcat -d -s HOST | tail -5'))
     drawer(W,H)
     # 가로로 눕히기
     sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); start(); time.sleep(8); shot('landscape'); ask(S,'가로'); sh('settings put system user_rotation 0'); time.sleep(3)
     # 밝은 화면
-    sh('cmd uimode night no'); time.sleep(3); shot('home-day'); sh('am force-stop '+PK); start(); ready(); ask("location.hash='prefs'",'설정'); time.sleep(3); tap('어둡게',True); time.sleep(2); shot('prefs-dark'); sh('input keyevent 4'); time.sleep(2); shot('dark'); ask("location.hash='prefs'"); time.sleep(2); tap('밝게',True); time.sleep(1); sh('input keyevent 4')
+    sh('cmd uimode night no'); time.sleep(3); shot('home-day'); sh('am force-stop '+PK); start(); ready(); ask("(async()=>{const s=await import('./js/store.js'),n=await import('./js/nav.js');s.S.look='dark';s.save();n.nav.theme();return document.documentElement.dataset.look})()",'어둡게'); time.sleep(2); shot('dark'); ask("location.hash='prefs'"); time.sleep(3); shot('dark-prefs')
     say('오류','\n'.join([l for l in adb('logcat -d -v brief',60).splitlines() if re.search(r'FATAL|AndroidRuntime.*(Exception|Error)|ANR in|Render process|chromium.*(ERROR:CONSOLE|Uncaught)',l)][-30:]))
 
 (more if {'more','note'}&set(sys.argv) else base)(); log.close()
