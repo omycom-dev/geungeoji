@@ -4,7 +4,7 @@ on:
     - cron: '17 21 * * *'   # 한국 시각 06:17, 실거래까지 모두
     - cron: '11 4 * * *'    # 13:11, 지금 나온 값만(아침이 빠진 날은 실거래까지)
     - cron: '37 9 * * *'    # 18:37, 지금 나온 값만(아침이 빠진 날은 실거래까지)
-    - cron: '47 * * * *'    # 매시 47분, 위의 차례가 늦거나 빠졌을 때만 대신 한다. 밀린 일이 없으면 바로 끝난다
+    - cron: '47 * * * *'    # 매시 47분, 위의 차례가 늦거나 빠졌거나 못 받은 것이 있을 때만 대신 한다. 밀린 일이 없으면 바로 끝난다
   workflow_dispatch:
     inputs:
       mode:
@@ -118,4 +118,27 @@ jobs:
           git commit -m "자료 새로고침 $(TZ=Asia/Seoul date +%F)" && git pull --rebase -q && git push -q || echo '적을 것이 없다'
       - name: 못 받은 것이 있으면 알리기
         run: |
-          if [ -f tmp/failed ]; then echo '::error::실거래를 새로 받지 못해 지난 자료를 그대로 두었습니다'; exit 1; fi
+          [ -f tmp/failed ] || exit 0
+          n=$(cat tmp/failed)
+          if [ "$n" -ge 2 ]; then echo "::error::실거래를 ${n}번 받지 못해 지난 자료를 그대로 두었습니다"; exit 1; fi
+          echo '::warning::실거래를 받지 못해 지난 자료를 그대로 두었습니다. 곧 다시 받습니다'
+  again:   # 사이트가 열리지 않아 못 받은 것이 있으면, 예약을 기다리지 않고 조금 뒤 새 컴퓨터에서 한 번 더 받는다
+    needs: [due, fresh]
+    if: ${{ !cancelled() && (needs.due.outputs.mode == 'full' || needs.due.outputs.mode == 'now') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: 못 받은 것이 있는지 보기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 60
+          mode=$(python3 collector/due.py again)
+          if [ "$mode" = skip ]; then echo '더 할 일이 없다'; exit 0; fi
+          echo '::warning::못 받은 것이 있어 7분 뒤 다시 받습니다'
+          sleep 420
+          gh workflow run daily.yml -R "$GITHUB_REPOSITORY" -f mode=auto
