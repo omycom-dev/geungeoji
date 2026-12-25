@@ -22,6 +22,8 @@
  --up:#FF8491;--dn:#86BCFF;--up-w:#3C1D24;--dn-w:#1A2A40;
  --flat:#465067;--ref:#8592A8;--scrim:rgba(0,0,0,.62);--sh:0 0 0 1px #293143}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+/* 단추와 이름표를 길게 눌러도 글자가 골라지지 않게 한다. 단지 이름이나 편지처럼 복사할 만한 글은 그대로 둔다 */
+button,[data-act],#dock,#labs,.lab,.seg,label,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img{-webkit-touch-callout:none;-webkit-user-drag:none}
 html,body{height:100%;overflow:hidden;background:var(--bg)}
 body{font:450 16px/1.6 "Wanted Sans",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);letter-spacing:-.011em;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}

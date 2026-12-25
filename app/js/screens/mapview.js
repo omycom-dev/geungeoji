@@ -77,20 +77,22 @@ function env(k = sky()) { const E = SKY[k], m = view === 'map' || (view === 'cov
 export function start(fetchJson) { document.body.dataset.sky = sky(); ready = fetchJson('data/geo.json').then(geo => { prep(); mount(geo); }).catch(e => { console.error(e); dead = true; noStage(); }); return ready; }
 const noStage = () => { document.body.classList.add('noland'); cv().hidden = true; };
 function mount(geo) {
+  GEO = geo;
   if (!window.WebGL2RenderingContext || !window.DecompressionStream) { dead = true; noStage(); return; }
   try { R = new Land(cv(), geo, DB.D, DB.C, { st: DB.ST, e: DB.E, ln: DB.lines }, { sh1: window.__sh1, base: 'land/', url: tiles(''), pack: !window.GG && !FR.live && !window.__land, keys: DB.C.map(c => fnv(keyOf(c))) }); } catch (e) { console.error(e); noStage(); dead = true; R = null; return; }
   // 처음 보는 기기는 가볍게 그려 보고, 빠르면 곧바로 또렷한 그림으로 올린다. 세 번 버거웠던 기기는 사흘 동안 가벼운 채로 시작한다
   if (Date.now() - (S.slow || 0) < 2592e5) { R.fit = 36; R.heavy(); } else if (!S.fast) R.heavy(1); R.cb.still = v => { S.fast = v ? 0 : 1; S.slow = v && R?.keep ? Date.now() : v ? S.slow : 0; save(); };
   offers(); R.hold = true; R.cb.frame = place; R.cb.tile = () => { if (view === 'map' || wide()) { clearTimeout(lastSet); lastSet = setTimeout(relabel, 120); } }; R.cb.net = v => { net = v; if (!v || R.off) cut = true; else if (cut) { cut = false; setTimeout(revive, 0); } if (view === 'map' && el) netBar(); };
   R.cb.idle = () => { compass(); relabel(); if (view === 'map' && !sel && mode !== 'tm' && mode !== 'budget' && el) panel(); }; R.cb.pick = h => { if (view === 'full') { pageEl?._pick?.(h); return; } if (view === 'map') pick(h); else if (wide() && h && view !== 'win') { nav.tab('map'); pick(h); } };
-  R.cb.lost = () => { if (dead || !R) return; const c = cv(), nw = c.cloneNode(); nw.classList.remove('on'); c.replaceWith(nw); R.destroy(); labs.clear(); $('#labs').replaceChildren(); mount(geo); if (R) { S.fast = 0; save(); R.heavy(); R.keep = ++lostN > 1; } go(view, 1, pageEl); }; // 그림 장치가 한 번 멈췄으면 가벼운 그림으로 다시 세운다
-  const die = () => { if (!R) return; dead = true; R.destroy(); R = window.__relief = null; noStage(); labs.clear(); $('#labs').replaceChildren(); flagEl?.remove(); flagEl = null; if (el && view === 'map') noMap(); pageEl?._dead?.(); }; R.cb.blind = die; R.cb.fail = e => { console.error(e); die(); };
+  const me = R; R.cb.lost = () => { if (dead || R !== me) return; /* 치운 판에서 뒤늦게 온 소식은 흘린다 */ const c = cv(), nw = c.cloneNode(); nw.classList.remove('on'); c.replaceWith(nw); R.destroy(); labs.clear(); $('#labs').replaceChildren(); mount(geo); if (R) { S.fast = 0; save(); R.heavy(); R.keep = ++lostN > 1; } go(view, 1, pageEl); }; // 그림 장치가 한 번 멈췄으면 가벼운 그림으로 다시 세운다
+  const die = () => { if (!R) return; dead = true; R.destroy(); R = window.__relief = null; noStage(); labs.clear(); $('#labs').replaceChildren(); flagEl?.remove(); flagEl = null; if (el && view === 'map') noMap(); pageEl?._dead?.(); }; R.cb.fail = e => { console.error(e); die(); };
+  R.cb.blind = () => { if (blinds++) die(); else setTimeout(me.cb.lost, 700); }; // 온통 검게 나오면 그림 장치가 잠깐 탈이 났을 수 있으니 한 번은 다시 세워 본다
   window.__relief = R; const h = HERO(); Object.assign(R.cam, { ...h, d: 900, pitch: 1.2, ox: OX(), oy: 0 }); Object.assign(R.env, env()); go(view, 1, pageEl);
 }
 // 그림을 까는 크기: 첫 화면과 매물 화면은 위쪽 창만큼만 그려 배터리를 아낀다
 function room(h) { const c = cv(), s = h ? Math.round(h) + 'px' : ''; if (c.style.height !== s) { c.style.height = s; R?.resize(); } }
 // 끊겼던 인터넷이 돌아오면 멀리서 보던 화면을 그 동네로 다시 데려간다
-let cut = false, lostN = 0; const revive = () => { if (!R || R.lost) return; if (view === 'win' && pageEl && !pageEl._real) pageEl._scene?.(1); else if (view === 'today' && heroO && !wide()) heroAt(heroO, 1); else if (view === 'full') $('#rty', pageEl)?.click(); };
+let cut = false, lostN = 0, blinds = 0, GEO = null; const revive = () => { if (!R || R.lost) return; if (view === 'win' && pageEl && !pageEl._real) pageEl._scene?.(1); else if (view === 'today' && heroO && !wide()) heroAt(heroO, 1); else if (view === 'full') $('#rty', pageEl)?.click(); };
 addEventListener('online', () => R?.again());
 addEventListener('resize', () => { if (!R) return; R.cam.ox = view === 'map' || wide() ? OX() : R.cam.ox; if (view === 'today') go('today', 1); else if (view === 'win') pageEl?._scene?.(1); else room(0); R.resize(); if (el && view === 'map') size(snap); });
 
@@ -201,7 +203,10 @@ export function render(root) {
   g.addEventListener('pointerup', e => { const d = y0 - e.clientY; y0 = null; ms.style.transition = ''; size(Math.abs(d) < 6 ? (snap + 1) % 2 : d > 30 ? Math.min(2, snap + 1) : d < -30 ? Math.max(0, snap - 1) : snap); });
   const go1 = () => { if (!R) { noMap(); return; } size(wide() ? 2 : snap); mode === 'tm' ? player() : sel ? 0 : panel(); netBar(); }; if (R || dead) go1(); else ready?.then(go1);
 }
-const noMap = () => { size(2); panel(); $('.msheet .in', el).insertAdjacentHTML('afterbegin', '<p class="empty"><b>이 기기에서는 3D 지도를 그릴 수 없어요</b>대신 아래 목록에서 동네를 고르세요.</p>'); };
+const noMap = () => {
+  size(2); panel(); const can = GEO && window.WebGL2RenderingContext && window.DecompressionStream; $('.msheet .in', el).insertAdjacentHTML('afterbegin', `<div class="empty"><b>${can ? '지금은 3D 지도를 그리지 못했어요' : '이 기기에서는 3D 지도를 그릴 수 없어요'}</b>대신 아래 목록에서 동네를 고르세요.${can ? '<button class="btn line" id="rdraw" style="margin-top:14px">다시 그려 보기</button>' : ''}</div>`);
+  const b = $('#rdraw', el); if (b) b.onclick = () => { if (R) return; dead = false; blinds = 0; document.body.classList.remove('noland'); const c = cv(), nw = c.cloneNode(); nw.hidden = false; nw.classList.remove('on'); c.replaceWith(nw); mount(GEO); if (R) { size(snap === 2 ? 0 : snap); panel(); } else { noMap(); toast('아직 그릴 수 없어요. 앱을 껐다 켜면 될 때가 있어요'); } };
+};
 function netBar() { const b = $('.mtop', el); if (!b) return; let x = $('.mnet', b); const off = !hasNet() && FR.live; if (!off) { x?.remove(); return; } if (!x) b.insertAdjacentHTML('beforeend', '<p class="mnet">인터넷이 끊겨 멀리서 본 모습만 보여요</p>'); }
 const chipsUI = () => { $('#mm', el).innerHTML = (found ? ['fit', ...ORDER] : ORDER).map(k => `<button class="chip" data-act="mmode" data-k="${k}" aria-pressed="${mode === k}">${V[k].n}</button>`).join(''); };
 function paint(ms = 700, fast) { const v = V[mode]; if (!R) return; R.set(i => v.d(DB.D[i]), fast && R.cam.d > 3400 ? null : i => { const c = DB.C[i]; return (ok(c) && (c.n12 || c.hh >= 100)) || (mode === 'fit' && found?.c.has(i)) || (mode === 'now' && nowC.has(i)) ? v.c(c) : NO; }, ms); clearTimeout(lastSet); lastSet = setTimeout(relabel, 60); }
