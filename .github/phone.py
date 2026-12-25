@@ -39,6 +39,10 @@ def ask(js,name=''):
     try: r=web(js)
     except Exception as e: r='못 물어봄 '+repr(e)[:160]
     say(name or js[:60],'→',json.dumps(r,ensure_ascii=False)[:1200]); return r
+# 앱이 꺼졌으면 왜 꺼졌는지 안드로이드가 적어 둔 까닭을 본다
+def why(t=''):
+    say('살아 있나',t,sh(f'pidof {PK}') or '꺼짐'); say('꺼진 까닭','\n'.join(l.strip()[:300] for l in sh(f'dumpsys activity exit-info {PK}',60).splitlines() if re.search(r'timestamp|reason|description|importance|pss|rss|status',l))[:3000])
+    say('멈춘 기록',adb('logcat -b crash -d -v brief',60)[-3500:]); say('메모리 정리','\n'.join([l for l in adb('logcat -d -v time',60).splitlines() if re.search(r'lowmemorykiller|am_kill|am_proc_died|has died|Killing|Fatal signal|ANR in|Input dispatching|Force finishing|Force removing',l)][-14:])[:3000]); say('남은 메모리',sh('grep -E "MemTotal|MemFree|MemAvailable|SwapFree" /proc/meminfo').replace('\n',' '))
 def start(): r=sh(f'am start -W -n {PK}/.MainActivity',120); say('켜기',' '.join(re.findall(r'(?:Status|TotalTime|WaitTime): \S+',r)) or r[:200])
 S="""(()=>{const t=[...document.querySelectorAll('.page')].pop()||[...document.querySelectorAll('.tab')].find(x=>!x.hidden);const c=document.querySelector('#stage');return {w:innerWidth,h:innerHeight,dpr:devicePixelRatio,hash:location.hash,boot:!!document.querySelector('#boot'),wide:t&&t.scrollWidth>t.clientWidth+1,ua:navigator.userAgent.replace(/.*Chrome/,'Chrome'),stamp:document.querySelector('#frs')?.textContent,h1:document.querySelector('#hl')?.innerText.replace(/\\n/g,' '),card:(document.querySelector('.flag')?.innerText||'').replace(/\\n/g,' ')+' // '+(document.querySelector('#nl .nr')?.innerText||'').replace(/\\n/g,' | '),gl:!!c&&c.width,ver:window.GG&&GG.ver&&String(GG.ver())}})()"""
 say('안드로이드',sh('getprop ro.build.version.release'),sh('wm size'),sh('wm density'),'WebView',re.findall(r'Current WebView package[^\n]*',sh('dumpsys webviewupdate'))[:1])
@@ -73,7 +77,7 @@ def base():
     ready(); shot('first'); ask(S,'첫 화면')
     alive(); W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
     sh(f'input swipe {W*4//5} {H*17//100} {W//6} {H*17//100} 400'); time.sleep(6); shot('next-home'); ask(S,'다음 집')
-    sh(f'input swipe {W//2} {H*72//100} {W//2} {H*22//100} 420'); time.sleep(2); shot('scroll'); sh(f'input swipe {W//2} {H*30//100} {W//2} {H*92//100} 300'); time.sleep(2)
+    sh(f'input swipe {W//2} {H*72//100} {W//2} {H*22//100} 420'); time.sleep(2); shot('scroll'); sh(f'pidof {PK}') or why('밀고 나서'); sh(f'input swipe {W//2} {H*30//100} {W//2} {H*92//100} 300'); time.sleep(2)
     ask("document.querySelectorAll('#nl .nr')[1].click()",'급매 한 줄 열기'); time.sleep(3); shot('item'); sh(f'input swipe {W//2} {H*78//100} {W//2} {H*20//100} 420'); time.sleep(2); shot('item2'); sh('input keyevent 4'); time.sleep(2); ask('location.hash','뒤로')
     for k,nm in (('지도','map'),('찾기','find'),('내 집','mine'),('도구함','tools')):
         if not tap(k,True,True): ask(f"[...document.querySelectorAll('#dock button')].find(b=>b.innerText.includes('{k}')).click()",'눌러 줌 '+k)
@@ -157,7 +161,7 @@ def glt():
     sh('am force-stop com.android.chrome')
 
 # 5.0: 실제 동네 지도가 설치한 앱에서 제대로 오는지, 새 화면들이 뜨는지
-M="""(async()=>{const R=window.__relief;if(!R)return 'R 없음';const n=m=>[...m.values()].filter(t=>t.ok).length;let c='';try{c=(await (await caches.open('gg-land-1')).keys()).length}catch(e){c='보관함 '+e}return {shown:R.shown,off:!!R.off,hB:!!R.hB,A:n(R.TA),B:n(R.TB),S:n(R.TS),bad:[...R.TA.values(),...R.TB.values(),...R.TS.values()].filter(t=>t.bad).length,busy:R.busy,jobs:R.jobs.length,q:R.q.length,worker:!!R.wk,cache:c,w:R.w,h:R.h,d:Math.round(R.cam.d),ql:R.ql||1,lod:+R.lod.toFixed(2),low:!!R.low,still:!!R.still,view:document.body.dataset.view,hash:location.hash}})()"""
+M="""(async()=>{const R=window.__relief;if(!R)return 'R 없음';const n=m=>[...m.values()].filter(t=>t.ok).length;let c='';try{c=(await (await caches.open('gg-land-1')).keys()).length}catch(e){c='보관함 '+e}return {shown:R.shown,off:!!R.off,hB:!!R.hB,A:n(R.TA),B:n(R.TB),S:n(R.TS),bad:[...R.TA.values(),...R.TB.values(),...R.TS.values()].filter(t=>t.bad).length,busy:R.busy,jobs:R.jobs.length,q:R.q.length,worker:!!R.wk,cache:c,w:R.w,h:R.h,d:Math.round(R.cam.d),ql:R.ql||1,lod:+R.lod.toFixed(2),low:!!R.low,still:!!R.still,gt:Math.round(R.gt||0),gn:R.gn||0,view:document.body.dataset.view,hash:location.hash}})()"""
 def settle(t=60):
     a=time.time(); ok=False
     while time.time()-a<t:
