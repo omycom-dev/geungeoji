@@ -27,7 +27,7 @@ export class Land {
     this.TA = new Map(); this.TB = new Map(); this.TS = new Map(); this.q = []; this.busy = 0; this.jobs = []; this.gv = 1; this.pos = new Float32Array(C.length * 2); this.topZ = new Float32Array(C.length); this.cb0 = new Map(); C.forEach((c, i) => { this.pos[i * 2] = c.x; this.pos[i * 2 + 1] = c.y; });
     this.vq = gl.createVertexArray(); this.grid(); this.dong(geo); this.tex(); this.rails(rail); this.fbos(); this.bind(); this.crew();
     this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(cv);
-    this.loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(this.loop); this.pace(now); this.step(now); this.work(); this.drew = !this.wait && !this.hold && this.dirty && this.w > 0 && !!this.hB && !!this.sat0; if (this.drew) { this.dirty = false; this.draw(); this.cb.frame?.(); if (!this.shown) { this.shown = 1; this.first(); } } };
+    this.loop = now => { if (this.dead) return; this.raf = requestAnimationFrame(this.loop); this.pace(now); this.step(now); this.work(); const jam = this.jam(); this.drew = !jam && !this.wait && !this.hold && this.dirty && this.w > 0 && !!this.hB && !!this.sat0; if (this.drew) { this.dirty = false; this.draw(); this.mark1(); this.cb.frame?.(); if (!this.shown) { this.shown = 1; this.first(); } } };
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.stop(); this.cb.lost?.(); });
     this.boot();
   }
@@ -158,11 +158,14 @@ export class Land {
   fixPins() { const L = this.PL; if (!L || !this.hB) return; const gl = this.gl, a = new Float32Array(L.length * 6); L.forEach((b, i) => { const c = b[4] ?? -1, x = c >= 0 ? this.pos[c * 2] : b[0], y = c >= 0 ? this.pos[c * 2 + 1] : b[1]; a.set([x, y, this.ground(x, y), .3, b[2], b[3]], i * 6); }); this.nB = L.length; if (!this.bb) { this.bb = this.buf(a); this.vb = this.vao(this.bb, [[0, 4, gl.FLOAT, false, 24, 0], [1, 2, gl.FLOAT, false, 24, 16]]).v; } gl.bindBuffer(gl.ARRAY_BUFFER, this.bb); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); this.dirty = true; }
   // ---------------------------------------------------------------- 움직임
   pace(now) { // 버거운 기기에서는 멀리 있는 작은 건물을 덜 그리고, 그래도 느리면 또렷함을 낮춘다
-    const g = now - (this.pv || now), q = this.ql || 1, set = v => { this.ql = v; this.an = -30; this.ag = 0; this.sl = 0; this.w = 0; this.resize(); }; this.pv = now; if (g <= 0) return; 
-    if (this.low) { if (this.drew) { this.fs = g < 34 ? (this.fs || 0) + 1 : g > 250 ? 0 : this.fs; if (this.fs > 10) { this.low = this.still = false; this.lod = 1; this.fs = 0; this.cb.still?.(false); set(1); } } return; } // 가볍게 그리다가 여유가 보이면 되돌린다
-    if (g > 700 && this.drew && this.time > 6 && !this.jobs.length) { if ((this.vs = (this.vs || 0) + 1) > 3) { this.heavy(); this.cb.still?.(true); return; } } else if (g < 500) this.vs = 0; // 한 장에 0.7초가 넘게 잇따라 걸리면 바로 가볍게
+    const nw = this.gn !== this.gs, g = Math.max(now - (this.pv || now), nw ? this.gt : 0), q = this.ql || 1, set = v => { this.ql = v; this.an = -30; this.ag = 0; this.sl = 0; this.w = 0; this.resize(); }; this.pv = now; if (g <= 0) return; 
+    if (this.low) { if (nw) { this.gs = this.gn; this.fs = this.gt < 34 ? (this.fs || 0) + 1 : this.gt > 120 ? 0 : this.fs; if (this.fs > 10) { this.low = this.still = false; this.lod = 1; this.fs = 0; this.cb.still?.(false); set(1); } } return; } // 가볍게 그리다가 여유가 보이면 되돌린다
+    if (nw) { this.gs = this.gn; const vs = this.gt > 900 && this.gn > 2 ? 2 : this.gt > 300 && this.gn > 6 ? 1 : 0; if (vs) { if ((this.vs = (this.vs || 0) + vs) > 2) { this.heavy(); this.cb.still?.(true); return; } } else this.vs = 0; } // 한 장에 0.3초 넘게 세 번, 0.9초 넘게 두 번 잇따라 걸리면 바로 가볍게(처음 몇 장은 준비하느라 느리니 빼고)
     if (g > 170 && this.drew) { if ((this.sl = (this.sl || 0) + 1) > 5) { this.sl = 0; if (this.lod < 2) { this.lod = 2.4; this.an = -20; this.ag = 0; } else if (q > .5) set(Math.max(.5, q * .7)); else if (!this.still) { this.still = true; this.dirty = true; } } } else if (g < 90) this.sl = 0; if (g > 400) { this.an = -30; this.ag = 0; return; } if (!this.drew || (this.an = (this.an ?? -40) + 1) < 0) return; this.ag = this.ag ? this.ag * .94 + g * .06 : g; if (this.an > 45 && this.ag > 34) { if (this.lod < 2.2) { this.lod *= 1.35; this.an = -20; this.ag = 0; } else if (q > .55) set(Math.max(.55, q * .82)); }
   }
+  // 앞서 시킨 그림이 끝났는지 보고, 한 장에 걸린 시간(gt)을 잰다
+  jam() { const gl = this.gl, Q = this.fq ||= []; while (Q.length) { const [s, t] = Q[0]; if (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) break; gl.deleteSync(s); Q.shift(); const e = performance.now(); this.gt = e - Math.max(t, this.fe || 0); this.fe = e; this.gn = (this.gn || 0) + 1; } return Q.length > 1; }
+  mark1() { const gl = this.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (s) { gl.flush(); this.fq.push([s, performance.now()]); } }
   heavy() { this.low = this.still = true; this.lod = 2.4; this.ql = .5; this.vs = 0; this.w = 0; this.resize(); }
   ease(t) { return this.lin ? t : 1 - (1 - t) ** 3; }
   sky(e, ms = 900) { if (this.still) ms = 1; this.sk = { a: { ...this.env }, b: { ...this.env, ...e }, k: 0, ms: Math.max(1, ms) }; this.dirty = true; }
@@ -177,7 +180,7 @@ export class Land {
   }
   to(b, ms = 900, o = {}) { if (this.still) ms = 1; this.vel = null; this.sway = null; this.drift = 0; const a = { ...this.cam }; if (b.yaw != null) while (Math.abs(b.yaw - a.yaw) > Math.PI) a.yaw += Math.sign(b.yaw - a.yaw) * Math.PI * 2; this.fly = { a, b, k: 0, ms: Math.max(1, ms), ...o }; this.nt = 0; }
   arrive(cb, ms = 3500) { this.arr = { cb, t: performance.now() + ms, n: 0 }; this.nt = 0; this.dirty = true; }
-  start() { if (!this.raf && !this.dead && !this.lost) { this.last = 0; this.pv = 0; this.dirty = true; this.raf = requestAnimationFrame(this.loop); } }
+  start() { if (!this.raf && !this.dead && !this.lost) { this.last = 0; this.pv = 0; this.dirty = true; (this.fq || []).splice(0).forEach(q => this.gl.deleteSync(q[0])); this.fe = 0; this.vs = 0; this.raf = requestAnimationFrame(this.loop); } }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
   // 첫 그림이 정말로 다 그려진 다음에 보여 준다. 새까맣게만 그리는 기기면 알린다
   first() { const gl = this.gl, s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), on = () => { this.wait = 0; if (this.black()) { BLIND.on = true; this.cb.blind?.(); return; } this.dirty = true; requestAnimationFrame(() => { this.cv.classList.add('on'); this.cb.show?.(); }); }; gl.flush(); if (!s) { on(); return; } this.wait = 1; const w = () => { if (this.dead || this.lost) return; if (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) { setTimeout(w, 50); return; } gl.deleteSync(s); on(); }; w(); }
@@ -227,7 +230,7 @@ export class Land {
   }
   lay() {
     const c = this.cam, fx = -Math.sin(c.yaw), fy = Math.cos(c.yaw), sp = Math.sin(c.pitch), d = c.d, h1 = Math.max(d * (.62 + .5 * sp), Math.min(300, d * 3)), h2 = Math.max(d * 3.4, 1500), W = [[d * -.02, d * (.30 + .14 * sp)], [h1 * .38 * sp, h1], [h2 * .34 * sp, h2]];
-    this.G.forEach((g, k) => { let [f, h] = W[k]; if (k === 2 && d > 2600) { g.ok = 0; return; } const x = c.x + fx * f, y = c.y + fy * f, mv = Math.hypot(x - g.x, y - g.y) > h * .12 || Math.abs(Math.log2(h / (g.h || 1e-6))) > .14, now = performance.now(); if (g.ok && !mv && g.v === this.gv) return; if (g.ok && now - (g.at || 0) < (k === 2 ? 700 : mv ? 60 : 220) && (this.fly || this.jobs.length || this.busy || this.t < 1 || k === 2)) { this.dirty = true; return; } this.paint(g, x, y, h); g.at = performance.now(); });
+    let n1 = 0; this.G.forEach((g, k) => { let [f, h] = W[k]; if (k === 2 && d > 2600) { g.ok = 0; return; } const x = c.x + fx * f, y = c.y + fy * f, mv = Math.hypot(x - g.x, y - g.y) > h * .12 || Math.abs(Math.log2(h / (g.h || 1e-6))) > .14, now = performance.now(); if (g.ok && !mv && g.v === this.gv) return; if (g.ok && now - (g.at || 0) < (k === 2 ? 700 : mv ? 60 : 220) && (this.fly || this.jobs.length || this.busy || this.t < 1 || k === 2)) { this.dirty = true; return; } if (g.ok && this.low && n1) { this.dirty = true; return; } n1++; this.paint(g, x, y, h); g.at = performance.now(); });
   }
   // ---------------------------------------------------------------- 건물
   seen(t, M) { const z0 = this.cam.tz - 60, z1 = this.cam.tz + 110; let m = 63; for (let i = 0; i < 8; i++) { const x = t.ox + (i & 1 ? t.s + 4 : -4), y = t.oy + (i & 2 ? t.s + 4 : -4), z = i & 4 ? z1 : z0, a = M[0] * x + M[4] * y + M[8] * z + M[12], b = M[1] * x + M[5] * y + M[9] * z + M[13], e = M[2] * x + M[6] * y + M[10] * z + M[14], w = M[3] * x + M[7] * y + M[11] * z + M[15]; m &= (a < -w ? 1 : 0) | (a > w ? 2 : 0) | (b < -w ? 4 : 0) | (b > w ? 8 : 0) | (e < -w ? 16 : 0) | (e > w ? 32 : 0); if (!m) return true; } return false; }
