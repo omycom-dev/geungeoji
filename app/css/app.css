@@ -363,6 +363,8 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(
 .boot{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#4F9BE0,#A6D0F3 56%,#EAF3FA);color:#0E1C38;display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .45s .08s,transform .7s cubic-bezier(.6,0,.9,.4)}.boot.done{opacity:0;transform:scale(2.4);pointer-events:none}.boot p{color:#22355C;font-size:16px;min-height:26px;text-align:center}
 .boot .bl{display:grid;grid-template-columns:repeat(6,11px);gap:7px 7px;padding:16px 15px 0;background:linear-gradient(180deg,#FFFFFF,#EEF3F8);border-radius:14px 14px 0 0;box-shadow:0 22px 50px rgba(20,60,110,.28);height:182px;overflow:hidden}
 .boot .bl i{height:12px;border-radius:3px;background:#DCE6F0;transition:background .3s}.boot .bl i.on{background:linear-gradient(180deg,#7FA9D6,#4B79AE)}
+/* 코드를 받는 동안에도 창에 불이 켜지고 꺼진다 */
+.boot .bl.w i{animation:lit 1.1s ease-in-out infinite alternate;animation-delay:.1s}.boot .bl.w i:nth-child(3n){animation-delay:.5s}.boot .bl.w i:nth-child(5n+2){animation-delay:.9s}.boot .bl.w i:nth-child(7n+1){animation-delay:1.3s}@keyframes lit{to{background:#7FA9D6}}
 .boot b{font-size:31px;font-weight:840;letter-spacing:-.04em;display:block;text-align:center}
 .boot .btn{--cta:#14203C;--on:#fff}
 

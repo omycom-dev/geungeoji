@@ -2,7 +2,7 @@
 import { DB, setCore, setComplexes, stale } from './data.js';
 import { $, $$, ic, closeSheet, toast } from './ui.js';
 import { nav, acts, on } from './nav.js';
-import { S, load, initSync, onSync, watchHook } from './store.js';
+import { S, load, save, initSync, onSync, watchHook } from './store.js';
 import { initAI } from './ai.js';
 import * as today from './screens/today.js';
 import * as mapv from './screens/mapview.js';
@@ -74,19 +74,20 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[target=_blank]'); if (a && window.GG?.openUrl) { e.preventDefault(); window.GG.openUrl(a.href); }
 });
 document.addEventListener('focusin', e => { if (e.target.matches('input:not([type=range]):not([type=file]),textarea') && matchMedia('(pointer:coarse)').matches) $('#app').classList.add('kb'); }); document.addEventListener('focusout', e => { $('#app').classList.remove('kb'); const t = e.target; if (t.matches?.('.field input[inputmode=decimal]')) { const v = t.value.replace(/,/g, ''); if (/^\d{4,}$/.test(v)) t.value = (+v).toLocaleString(); } });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'today'; if (!DB.ready || h === topHash()) return; const i = stack.findIndex(p => p.hash === h); if (i >= 0) { while (stack.length > i + 1) pop(stack.length > i + 2); return; } if (TABS[h]) { if (h === cur && stack.length) { while (stack.length) pop(stack.length > 1); } else tab(h, true); return; } push(h, {}, true); });
-window.onBack = () => { if (closeSheet()) return true; if (stack.length) { back(); return true; } if (cur !== 'today') { tab('today'); return true; } return false; };
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'today'; if (!DB.ready || h === topHash()) return; greeted(); const i = stack.findIndex(p => p.hash === h); if (i >= 0) { while (stack.length > i + 1) pop(stack.length > i + 2); return; } if (TABS[h]) { if (h === cur && stack.length) { while (stack.length) pop(stack.length > 1); } else tab(h, true); return; } push(h, {}, true); });
+window.onBack = () => { if (closeSheet()) return true; const hl = $('.hello.on:not(.off) #h2'); if (hl) { hl.click(); return true; } if (stack.length) { back(); return true; } if (cur !== 'today') { tab('today'); return true; } return false; };
 
 window.onInsets = (t, b) => { root.style.setProperty('--st', t + 'px'); root.style.setProperty('--sb', b + 'px'); }; // 앱판: 상태 막대와 아래 막대 높이
-window.onShare = t => { S.hi = 1; $('.hello')?.remove(); mapv.cover(false); while (stack.length) pop(true); tab('trip'); push('vadd', { text: String(t || '') }); }; // 다른 앱에서 ‘공유’로 보낸 매물 글
-window.onOpen = h => { if (TABS[h]) tab(h); else if (h) { while (stack.length) pop(true); push(h); } };
+const greeted = () => { const w = $('.hello'); if (!w) return; S.hi = 1; save(); w.remove(); mapv.cover(false); }; // 소개 화면이 떠 있을 때 알림이나 공유로 들어오면 소개를 걷는다
+window.onShare = t => { S.hi = 1; greeted(); while (stack.length) pop(true); tab('trip'); push('vadd', { text: String(t || '') }); }; // 다른 앱에서 ‘공유’로 보낸 매물 글
+window.onOpen = h => { if (h) greeted(); if (TABS[h]) tab(h); else if (h) { while (stack.length) pop(true); push(h); } };
 async function boot() {
   load(); nav.theme(); defs(); $('#dock').innerHTML = '<span class="gl"></span>' + [['today', 'today'], ['map', 'map'], ['trip', 'door'], ['mine', 'mine'], ['tools', 'tools']].map(([k, i]) => `<button data-act="tab" data-to="${k}">${ic(i, 24)}${TABS[k][0]}</button>`).join('');
-  const box = $('#bl'); box.innerHTML = '<i></i>'.repeat(60); const wn = [...box.children].map((e, i) => [(i * 37 + 11) % 60, e]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const box = $('#bl'); box.classList.remove('w'); const wn = [...box.children].map((e, i) => [(i * 37 + 11) % 60, e]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const got = {}, tot = parts.reduce((a, p) => a + SIZE[p], 0), tick = p => k => { got[p] = Math.min(k, SIZE[p]); const r = Object.values(got).reduce((a, b) => a + b, 0) / tot; wn.forEach((e, i) => e.classList.toggle('on', i < r * 42)); };
   try {
     if (window.GG?.refresh) { const v = await readVer(1500), h = v?.now ? (Date.now() - Date.parse(v.now.replace(' ', 'T') + ':00+09:00')) / 36e5 : 99; if (h > 5) { $('#bt').textContent = '오늘 자료를 받고 있어요'; await firstPull(); } else setTimeout(() => check(), 4000); } // 가진 자료가 몇 시간 안의 것이면 바로 열고 뒤에서 확인한다
-    await readVer(FR.live ? 5000 : 1500); const nw = loadNow().then(() => { $('#bt').innerHTML = `지금 실거래보다 싼 집 <b style="font-size:inherit;display:inline">${hits().length}곳</b>`; }).catch(e => console.error('now', e));
+    await readVer(FR.live ? 3500 : 1500); const nw = loadNow().then(() => { $('#bt').innerHTML = `지금 실거래보다 싼 집 <b style="font-size:inherit;display:inline">${hits().length}곳</b>`; }).catch(e => console.error('now', e));
     const [core, tx, sig] = await Promise.all(parts.map(p => getText('data/' + p, tick(p)))); setCore(JSON.parse(core)); setComplexes(tx); Object.assign(today.SIG, JSON.parse(sig)); await nw; build();
   } catch (e) { console.error(e); $('#bt').innerHTML = '자료를 읽지 못했어요. 연결을 확인하고<br>다시 열어 주세요.'; const b = document.createElement('button'); b.className = 'btn'; b.style.width = '180px'; b.textContent = '다시 읽기'; b.onclick = () => location.reload(); $('#boot').append(b); return; }
   const h0 = location.hash.slice(1), hi = !S.hi && (!h0 || h0 === 'today'); mapv.cover(hi); const st = mapv.start(p => fetchJson(p)); await Promise.race([st, new Promise(r => setTimeout(r, 6000))]);

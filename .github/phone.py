@@ -54,7 +54,10 @@ def ready(t=60):
             if web("!document.querySelector('#boot')&&document.querySelectorAll('#nl .nr').length>0",8): break
         except Exception: pass
         time.sleep(1)
-    say('첫 화면까지',round(time.time()-a,1),'초'); time.sleep(6)
+    say('첫 화면까지',round(time.time()-a,1),'초')
+    try: web("document.querySelector('.hello #h2')?.click()")   # 처음 켜면 소개가 덮고 있다
+    except Exception as e: say('소개를 못 닫음',repr(e)[:100])
+    time.sleep(6)
 def base():
     # 1) 휴대폰 브라우저로 공개 주소를 열어 내려받기
     if 'site' in sys.argv:
