@@ -1,0 +1,326 @@
+10:30:02 안드로이드 15 Physical size: 1080x2400 Physical density: 420 WebView ['Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)']
+10:30:07 지움 Failure [DELETE_FAILED_INTERNAL_ERROR]
+10:30:07 설치 파일 bd2ccd4b44f312646c658eea340d5a04a6965dd4eaff7a54b0d4d190fdb62548  site/geungeoji.apk
+-rw-r--r-- 1 runner runner 5353250 Dec 25 10:28 site/geungeoji.apk
+10:30:08 됨 설치 
+10:30:08 판 versionCode=18 minSdk=26 targetSdk=35     versionName=5.1.3
+10:30:08 가짜 마이크 1
+10:30:09 휴대폰을 돌림 180 도 OK OK
+10:30:11 켜기 Status: ok TotalTime: 1905 WaitTime: 1907
+10:30:17 화면까지 6.7 초
+10:30:21 —— 첫 화면과 예시
+10:30:22 화면 shots/01-trip-hello.png 690919
+10:30:22 됨 처음 켜면 소개가 뜬다 → AI는 그 집에 가 본 적이 없어요 그래서 근거지는 같이 가요 가기 전 들은 값을 실거래로 따져, 비싸면 반
+10:30:22 누름: 지금 급매부터 볼게요 
+10:30:33 누름: 집 보러 
+10:30:36 화면 shots/02-trip-tab.png 665010
+10:30:36 됨 집 보러 자리 
+10:30:37 누름: 예시로 먼저 보기 
+10:30:39 화면 shots/03-trip-demo.png 200978
+10:30:39 됨 예시가 열린다 → 예시 아파트 / 서울 성동구, 33평 104동 12층 예시 들은 값 27억 5,000만원 이 값에는 반대해요 시세보다 2억 비싸요 넘기지 말 값 25억 5,000 처음 부를 값 23억 6,000 최근 신고된 8건을 12층에 맞춘 어
+10:30:40 누름: 가기 전 
+10:30:41 화면 shots/04-trip-demo-pre.png 200814
+10:30:42 누름: 가서 
+10:30:44 화면 shots/05-trip-demo-at.png 182412
+10:30:44 —— 공유로 받은 매물 글
+10:30:45 화면 shots/06-trip-form.png 138537
+10:30:45 됨 공유한 글이 폼에 들어왔다 → {'n': '', 'a': '84', 'p': '24.5', 'f': '12', 'd': '180', 'w': '7'}
+10:30:46 누름: 이 집 따져 보기 
+10:30:49 화면 shots/07-trip-ask-note.png 130886
+10:30:49 권한 창 ['Allow 근거지 to send you notifications?', 'Allow', 'Don’t allow']
+10:30:49 고름: Allow
+10:30:52 됨 첫 집을 넣으면 알림을 묻는다 
+10:30:53 화면 shots/08-trip-pre.png 212124
+10:30:53 됨 값을 따졌다 → 서울 성동구 옥수동, 33평 12층 들은 값 24억 5,000만원 값은 괜찮아요 시세보다 1억 싸요 넘기지 말 값 25억 5,000 처음 부를 값 23억 6,000 최근 신고된 8건을 12층에 맞춘 어림값이에요
+10:30:54 누름: 그 집에 도착했어요 
+10:30:56 화면 shots/09-trip-at.png 170140
+10:30:56 —— 해와 방향
+10:30:57 누름: 가서 
+10:30:59 누름: 해와 방향 겨울에도 거실에 해가 들까요? 
+10:30:59 다 그려짐 0.5 초
+10:31:04 화면 shots/10-trip-sun-pick.png 1891883
+10:31:04 누름: 이 창에서 해 보기 
+10:31:10 다 그려짐 0.3 초
+10:31:15 화면 shots/11-trip-sun.png 571629
+10:31:16 지도 → {"shown": 1, "off": false, "hB": true, "A": 4, "B": 16, "S": 4, "bad": 0, "busy": 0, "jobs": 0, "q": 0, "worker": true, "cache": 25, "w": 412, "h": 915, "d": 90, "ql": 0.5, "lod": 2.4, "low": true, "still": true, "gt": 1160, "gn": 12, "nh": 0, "view": "full", "hash": "#vsun-my2unwd64w"}
+10:31:16 됨 동지에 해가 얼마나 드는지 셈했다 → 동지에 1시간 45분쯤 들어요 6시 9시 12시 15시 18시 해가 모자라요 하루 대부분 이 동의 꺾인 면이 가려요
+10:31:16 —— 카메라
+10:31:17 누름: 카메라로 보기 
+10:31:19 화면 shots/12-trip-cam0.png 132806
+10:31:19 렌즈 각도 51.732714908523015
+10:31:19 누름: 카메라 켜기 
+10:31:23 화면 shots/13-trip-cam-ask.png 82641
+10:31:23 권한 창 ['Allow 근거지 to take pictures and record video?', 'While using the app', 'Only this time', 'Don’t allow']
+10:31:23 고름: Don’t allow
+10:31:25 됨 카메라 권한 창이 뜬다 
+10:31:25 됨 거절하면 까닭과 설정으로 가는 길을 알려 준다 → 창밖을 비추면 해가 지나는 길이 보여요 카메라를 쓰도록 허락해 주세요. 한 번 막았다면 휴대폰 설정의 앱 권한에서 켤 수 있어요. 다시 켜기 앱 권한 열기 영상은 화면에만 비추고 어디에도 보내지 않아요
+10:31:26 화면 shots/14-trip-cam-deny.png 144025
+10:31:26 누름: 다시 켜기 
+10:31:30 화면 shots/15-trip-cam-ask2.png 96474
+10:31:30 권한 창 ['Allow 근거지 to take pictures and record video?', 'While using the app', 'Only this time', 'Don’t allow']
+10:31:30 고름: While using the app
+10:31:32 됨 다시 누르면 다시 묻는다 
+10:31:36 화면 shots/16-trip-cam.png 124895
+10:31:36 됨 허락하면 영상이 돈다 → [{'w': 1920, 'h': 1080, 't': 2.755624}, {'w': 1920, 'h': 1080, 't': 5.359028}]
+10:31:39 됨 방향 값이 권한 없이 온다 → 2초에 10번
+10:31:39 됨 남쪽을 비추면 남쪽이라고 한다(171도 안팎) → 남쪽 171도
+10:31:39 휴대폰을 돌림 270 도 OK OK
+10:31:56 화면 shots/17-trip-cam-west.png 161563
+10:31:56 됨 돌리면 따라온다(261도 안팎) → 서쪽 259도
+10:31:57 누름: 사진 찍기 
+10:32:01 됨 창밖 사진이 파일로 남는다 → total 44 -rw------- 1 u0_a209 u0_a209_cache 40375 2026-12-25 10:31 smy2upfxg.jpg
+10:32:01 됨 카메라를 쓰는 동안 화면을 켜 둔다 
+10:32:05 됨 앱을 나가면 카메라를 끈다 
+10:32:11 됨 돌아오면 다시 켠다 → [{'w': 1920, 'h': 1080, 't': 3.091953}, {'w': 1920, 'h': 1080, 't': 5.737714}]
+10:32:12 화면 shots/18-trip-cam-back.png 175853
+10:32:18 됨 뒤로 가면 카메라와 켜 두기를 놓는다 → ['#vsun-my2unwd64w', 'ended', False, 5.8]
+10:32:18 —— 소리 20초
+10:32:20 화면 shots/19-trip-snd.png 137330
+10:32:21 누름: 창 닫고 모든 창을 닫고 거실 가운데에서 20초 
+10:32:24 화면 shots/20-trip-mic-ask.png 85774
+10:32:24 권한 창 ['Allow 근거지 to record audio?', 'While using the app', 'Only this time', 'Don’t allow']
+10:32:24 고름: Don’t allow
+10:32:27 됨 마이크 권한 창이 뜬다 
+10:32:27 됨 거절하면 까닭을 알려 준다 → 마이크를 쓰도록 허락해 주세요. 소리는 크기만 재고 녹음하지 않아요
+10:32:28 화면 shots/21-trip-mic-deny.png 144378
+10:32:28 누름: 창 닫고 모든 창을 닫고 거실 가운데에서 20초 
+10:32:32 화면 shots/22-trip-mic-ask2.png 107565
+10:32:32 권한 창 ['Allow 근거지 to record audio?', 'While using the app', 'Only this time', 'Don’t allow']
+10:32:32 고름: While using the app
+10:32:38 화면 shots/23-trip-mic.png 144929
+10:32:38 됨 허락하면 값이 1초에 여덟 번 온다 → {'n': 40, 'lo': 102.3, 'hi': 102.3, 'per': 9, 'no': []}
+10:32:38 됨 재는 동안 마이크와 화면을 켜 둔다 
+10:32:38 됨 가상 휴대폰의 300Hz 소리를 102dB로 잰다 → 102.3
+10:32:56 화면 shots/24-trip-mic-done.png 154200
+10:32:56 됨 20초를 재면 저장한다 → {'cl': {'q': 102.3, 'pk': 102, 'at': 1798194773220}}
+10:32:56 됨 다 재면 마이크와 켜 두기를 놓는다 
+10:32:56 누름: 창 열고 거실 창을 열고 같은 자리에서 20초  
+10:33:04 재는 중 14초 남았어요. 말없이 그대로 계세요 마이크 1
+10:33:07 됨 재다가 나가면 바로 마이크를 놓는다 
+10:33:11 화면 shots/25-trip-mic-back.png 148536
+10:33:11 됨 재다 만 값은 저장하지 않는다 → 앱을 나가서 멈췄어요. 다시 눌러 재 주세요
+10:33:11 —— 역에서 현관까지
+10:33:13 화면 shots/26-trip-walk0.png 113353
+10:33:14 누름: 지금 출발 
+10:33:17 화면 shots/27-trip-walk.png 91522
+10:33:23 됨 뒤에 있는 앱을 휴대폰이 껐다 
+10:33:24 켜기 Status: ok TotalTime: 1147 WaitTime: 1153
+10:33:28 화면까지 4.4 초
+10:33:32 화면 shots/28-trip-walk-back.png 87424
+10:33:32 됨 다시 열면 걷던 화면으로 돌아온다 → ['#vwalk-my2unwd64w', 17, 18]
+10:33:35 켜기 Status: ok TotalTime: 952 WaitTime: 1008
+10:33:40 화면까지 4.7 초
+10:33:45 됨 강제로 끄면 첫 화면이고 재는 중이라는 점이 있다 
+10:33:47 누름: 집 보러 
+10:33:49 화면 shots/29-trip-list.png 221602
+10:33:49 됨 강제로 꺼도 시간이 이어진다 → [35, 35]
+10:33:50 누름: 현관 앞에 도착했어요 
+10:33:52 화면 shots/30-trip-walk-done.png 94819
+10:33:52 됨 걸은 시간을 남겼다 → {'s': 36, 'at': 1798194829523}
+10:33:52 —— 사진과 한 장 공유
+10:33:52 됨 사진을 넣고 꺼내고 지운다 → [{'kb': 451, 'ms': 6, 'a': True, 'bad': [False, False]}, '1080x1920']
+10:33:52 됨 사진을 저장하는 동안 화면이 거의 멈추지 않는다 → 451KB에 6ms
+10:33:54 누름: 가서 
+10:33:54 됨 찍은 사진이 기록에 보인다 → 1
+10:33:54 화면 shots/31-trip-photo.png 179139
+10:33:55 누름: 찍기 
+10:34:01 화면 shots/32-trip-snap.png 44990
+10:34:04 됨 사진 창을 띄운 채 나가도 카메라를 끈다 
+10:34:08 누름: 찍기 
+10:34:11 누름: 찍기 
+10:34:15 됨 찍으면 한 장 늘어난다 → ['창밖', '집 안']
+10:34:16 누름: 집 안 
+10:34:17 화면 shots/33-trip-photo-big.png 109787
+10:34:17 누름: 지우기 
+10:34:20 됨 지우면 파일도 사라진다 
+10:34:21 누름: 다녀와서 
+10:34:22 화면 shots/34-trip-after.png 196994
+10:34:22 누름: 가족에게 한 장으로 보내기 
+10:34:26 화면 shots/35-trip-share.png 262675
+10:34:26 됨 한 장으로 보내면 공유 창이 뜬다 → topResumedActivity=ActivityRecord{d90c0cb u0 com.android.intentresolver/.ChooserActivityLauncher t9}
+10:34:28 누름: 중개사에게 보낼 글 
+10:34:30 화면 shots/36-trip-letter.png 188485
+10:34:30 됨 글 창에 복사하기와 바로 보내기가 있다 
+10:34:30 누름: 바로 보내기 
+10:34:36 화면 shots/37-trip-letter-share.png 272751
+10:34:36 됨 바로 보내기도 공유 창이 뜬다 → topResumedActivity=ActivityRecord{4e8c63c u0 com.android.intentresolver/.ChooserActivityLauncher t9}
+10:34:38 —— 웹 화면이 죽을 때
+10:34:40 누름: 창 열고 거실 창을 열고 같은 자리에서 20초  
+10:34:47 재는 중 마이크 1 앱 5434 일꾼 ['3699', '5457']
+10:34:53 화면까지 0.0 초
+10:34:56 됨 웹 화면이 죽어도 앱은 살아 보던 자리로 돌아온다 → #vsnd-my2unwd64w
+10:34:56 됨 그때 마이크와 켜 두기를 놓는다 
+10:34:57 화면 shots/38-trip-reborn.png 150354
+10:34:57 —— 껐다 켜기
+10:35:00 켜기 Status: ok TotalTime: 973 WaitTime: 1048
+10:35:03 화면까지 3.2 초
+10:35:09 됨 껐다 켜도 기록이 그대로다 → [2, '{"ph":[{"id":"smy2upfxg","t":"창밖","at":1798194717969}],"snd":{"cl":{"q":102.3,"pk":102,"at":1798194773220}},"wk0":0,"wk":{"s":36,"at":1798194829523}}']
+10:35:09 누름: 집 보러 
+10:35:12 화면 shots/39-trip-kept.png 219606
+10:35:12 카드 래미안 옥수 리버젠 성동구, 33평 12층 24억 5,000 시세보다 1억 싸요 1시간45분 102dB 1분 // 예시 아파트 예시 성동구, 33평 104동 12층 27억 5,000 시세보다 2억 비싸요 5시간45분 38dB 12분 걱정 1
+10:35:21 화면 shots/40-trip-cold.png 138443
+10:35:21 됨 앱이 꺼져 있어도 공유한 글이 들어온다 → ['래미안슈르', '22.5', '15']
+10:35:21 메모리 Graphics:        0                              0
+           TOTAL PSS:    82696            TOTAL RSS:   255704      TOTAL SWAP (KB):      100
+10:35:21 보관함 크기 6532	/data/data/kr.geungeoji.app 340	/data/data/kr.geungeoji.app/files 2716	/data/data/kr.geungeoji.app/app_webview
+10:35:21 화면 오류 없음
+10:35:21 꺼진 까닭 ['process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0', 'process=kr.geungeoji.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0', 'process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0', 'process=kr.geungeoji.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0', 'process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0', 'process=kr.geungeoji.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0', 'process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0', 'process=kr.geungeoji.app reason=10 (USER REQUESTED) subreason=24 (KILL BACKGROUND) status=0', 'process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9']
+10:35:21 됨 앱이 스스로 죽거나 멈춘 적이 없다 → ['E/AndroidRuntime( 5628): FATAL EXCEPTION: UiAutomation']
+10:35:21 집 보러 시험: 됨 48 안 됨 0 
+10:35:41 화면 shots/41-site.png 424404
+10:35:43 ['Chrome notifications make things easier', 'You’ll be able to easily manage media controls, Incognito sessions, downloads and more', 'No thanks', 'Continue']
+10:35:47 누름: No thanks (477, 1686, 708, 1812)
+10:35:52 화면 shots/42-site-1.png 713316
+10:35:54 없음: 내려받기
+10:35:56 없음: 다운로드
+10:35:58 누름: 받기 (49, 1154, 1031, 1309)
+10:36:04 화면 shots/43-site-down.png 532267
+10:36:06 ['Web View', 'Open the home page', 'Connection is secure', 'omycom-dev.github.io/geungeoji/', 'Switch or close tabs', 'Customize and control Google Chrome', 'File might be harmful', 'Do you want to download geungeoji.apk anyway?', 'Cancel', 'Download anyway']
+10:36:10 누름: Download anyway (657, 1337, 1011, 1463)
+10:36:30 화면 shots/44-site-down2.png 713428
+10:36:30 total 5232
+-rwxrwx--- 1 u0_a186 media_rw 5353250 2026-12-25 10:35 geungeoji.apk
+bd2ccd4b44f312646c658eea340d5a04a6965dd4eaff7a54b0d4d190fdb62548  /sdcard/Download/geungeoji.apk
+10:36:52 화면 shots/45-webapp.png 579166
+10:37:13 화면 shots/46-webapp2.png 579124
+10:37:15 브라우저의 도시 {"result": {"type": "object", "value": {"on": "", "lost": false, "still": false, "q": 0.5, "size": [412, 345], "err": 0, "gpu": "ANGLE (Google (Google Inc. (Google)), Android Emulator OpenGL ES Translator (ANGLE (Google Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)) SwiftShader driver-5.0.0)), OpenGL ES 3.1)", "avg": [0, 0, 0], "now": 44594}}}
+10:37:15 설치 파일 bd2ccd4b44f312646c658eea340d5a04a6965dd4eaff7a54b0d4d190fdb62548  site/geungeoji.apk
+-rw-r--r-- 1 runner runner 5353250 Dec 25 10:28 site/geungeoji.apk
+10:37:16 설치 Performing Streamed Install
+Success
+10:37:18 켜기 Status: ok TotalTime: 1847 WaitTime: 1870
+10:37:21 화면 shots/47-3s.png 154898
+10:37:22 첫 화면까지 0.5 초
+10:37:30 화면 shots/48-first.png 1012741
+10:37:30 첫 화면 → {"w": 412, "h": 915, "dpr": 2.625, "hash": "", "boot": false, "wide": false, "ua": "Chrome/124.0.6367.219 Mobile Safari/537.36", "stamp": "오늘 19:14 확인", "h1": "실거래보다 싼 집", "card": "양도마을(서해그랑블) 2억 6,9502억 6천 싸요 // 평택지제역자이 | 3일 뒤 청약 | 줍줍, 평택시, 33평 | 분양가4억 8,680 | 3억 싸요 | 실거래 7억 8,700 (11/8) | 38% 낮아요", "gl": 412, "ver": "18"}
+10:37:42 화면 shots/49-next-home.png 1136033
+10:37:43 다음 집 → {"w": 412, "h": 915, "dpr": 2.625, "hash": "", "boot": false, "wide": false, "ua": "Chrome/124.0.6367.219 Mobile Safari/537.36", "stamp": "오늘 19:14 확인", "h1": "실거래보다 싼 집", "card": "한강현대성우오스타 2억 5,8202억 4천 싸요 // 평택지제역자이 | 3일 뒤 청약 | 줍줍, 평택시, 33평 | 분양가4억 8,680 | 3억 싸요 | 실거래 7억 8,700 (11/8) | 38% 낮아요", "gl": 412, "ver": "18"}
+10:37:46 화면 shots/50-scroll.png 303515
+10:37:48 급매 한 줄 열기 → null
+10:37:52 화면 shots/51-item.png 168749
+10:37:58 화면 shots/52-item2.png 965271
+10:38:03 뒤로 → "#today"
+10:38:05 없음: 지도
+10:38:06 눌러 줌 지도 → null
+10:38:14 화면 shots/53-map.png 2196262
+10:38:16 없음: 찾기
+10:38:16 눌러 줌 찾기 → "Uncaught"
+10:38:20 화면 shots/54-find.png 2196262
+10:38:22 누름: 내 집 (645, 2170, 861, 2341)
+10:38:25 화면 shots/55-mine.png 200127
+10:38:27 누름: 도구함 (858, 2170, 1073, 2341)
+10:38:30 화면 shots/56-tools.png 213994
+10:38:30 급매로 → null
+10:38:38 알림 화면 → "alerts"
+10:38:41 화면 shots/57-alarm.png 332632
+10:38:42 자료 폴더 /data/data/kr.geungeoji.app/files:
+total 40
+drwxrwx--x 4 u0_a209 u0_a209 4096 2026-12-25 10:38 .
+drwx------ 8 u0_a209 u0_a209 4096 2026-12-25 10:30 ..
+drwx------ 3 u0_a209 u0_a209 4096 2026-12-25 10:30 gg
+drwx------ 2 u0_a209 u0_a209 4096 2026-12-25 10:34 photo
+-rw------- 1 u0_a209 u0_a209 4000 2026-12-25 10:38 state.json
+
+/data/data/kr.geungeoji.app/files/gg:
+total 24
+drwx------ 3 u0_a209 u0_a209 4096 2026-12-25 10:30 .
+drwxrwx--x 4 u0_a209 u0_a209 4096 2026-12-25 10:38 ..
+drwx------ 2 u0_a209 u0_a209 4096 2026-12-25 10:37 t-2026-12-25
+10:38:45 예약된 일 JOB #u0a209/72: f9482ee kr.geungeoji.app/.Fresh
+      PERIODIC: interval=+4h0m0s0ms flex=+4h0m0s0ms
+    JobStatus{d31c7d #1000/882313 android/com.android.server.net.watchlist.ReportWatchlistJobService u=0 s=1000 TIME=-9m7s184ms:+11h50m52s816ms BATNOTLOW IDLE PERIODIC satisfied:0x83600002 unsatisfied:0x4}: 21620071
+    JobStatus{c7d9cf5 #u0a144/-408 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService u=0 s=10144 TIME=-7m33s32ms:+7h52m26s968ms IDLE PERIODIC PERSISTED satisfied:0x83600000 unsatisfied:0x4}: 29814223
+    JobStatus{cde6985 #u0a137/405939170 com.google.android.as/com.google.android.apps.miphone.aiai.echo.scheduler.EchoJobService u=0 s=10137 TIME=-9m3s389ms:+11h50m56s611ms IDLE PERIODIC satisfied:0x83600000 unsatisfied:0x4}: 21803866
+    JobStatus{2315efc #u0a137/315933870 com.google.android.as/com.google.android.apps.miphone.aiai.echo.scheduler.EchoJobService u=0 s=10137 TIME=-9m3s390ms:+11h50m56s610ms IDLE PERIODIC satisfied:0x83600000 unsatisfied:0x4}: 21803865
+    JobStatus{ac79120 #1000/203142925 android/com.android.server.pm.DynamicCodeLoggingService u=0 s=1000 TIME=-9m7s519ms:+1h50m52s481ms BATNOTLOW IDLE PERIODIC satisfied:0x83600002 unsatisfied:0x4}: 21619740
+    JobStatus{8a45754 #u0a137/16442 com.google.android.as/com.google.android.apps.miphone.aiai.common.superpacks.impl.AiAiPersistentDownloadJobService u=0 s=10137 TIME=+2h51m52s555ms:+3h51m52s555ms NET CHARGING IDLE PERIODIC PERSISTED satisfied:0x13600003 unsatisfied:0x80000004}: 35479814
+    JobStatus{f8c4823 #1000/2030028 android/com.android.server.pm.DynamicCodeLoggingService u=0 s=1000 TIME=-9m7s519ms:+23h50m52s481ms CHARGING IDLE PERIODIC satisfied:0x83600003 unsatisfied:0x4}: 43219740
+    JobStatus{f581371 #u0a144/-380 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService u=0 s=10144 TIME=-7m33s35ms:+23h52m26s965ms IDLE PERIODIC PERSISTED satisfied:0x83600000 unsatisfied:0x4}: 43314224
+    JobStatus{8d2e556 #u0a144/-110 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService u=0 s=10144 TIME=-7m33s35ms:+11h52m26s965ms IDLE PERIODIC PERSISTED satisfied:0x83600000 unsatisfied:0x4}: 29814224
+    JobStatus{97425e0 VirtualizationSystemService:1000/1 @VirtualizationSystemService@android/com.android.system.virtualmachine.SecretkeeperJobService u=0 s=1000 TIME=-9m5s94ms:+23h50m54s906ms CHARGING IDLE PERIODIC satisfied:0x83600003 unsatisfied:0x4}: 43222165
+Failed to write while dumping service jobscheduler: Broken pipe
+10:38:45 일 시키기 72 Running job [FORCED]
+10:39:10 새로 받은 뒤 total 24
+drwx------ 3 u0_a209 u0_a209 4096 2026-12-25 10:30 .
+drwxrwx--x 4 u0_a209 u0_a209 4096 2026-12-25 10:38 ..
+drwx------ 2 u0_a209 u0_a209 4096 2026-12-25 10:37 t-2026-12-25
+10:39:10 알림 android.title=String (AT Translated Set 2 keyboard configured)
+                android.text=String (Keyboard layout set to English (US). Tap to change.)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+10:39:13 켜기 Status: ok TotalTime: 1063 WaitTime: 1077
+10:39:17 첫 화면까지 4.1 초
+10:39:26 화면 shots/58-offline.png 1011691
+10:39:26 비행기 모드 → {"w": 412, "h": 915, "dpr": 2.625, "hash": "", "boot": false, "wide": false, "ua": "Chrome/124.0.6367.219 Mobile Safari/537.36", "stamp": "오늘 19:14 확인", "h1": "실거래보다 싼 집", "card": "양도마을(서해그랑블) 2억 6,9502억 6천 싸요 // 평택지제역자이 | 3일 뒤 청약 | 줍줍, 평택시, 33평 | 분양가4억 8,680 | 3억 싸요 | 실거래 7억 8,700 (11/8) | 38% 낮아요", "gl": 412, "ver": "18"}
+10:39:39 켜기 Status: ok TotalTime: 1450 WaitTime: 1454
+10:39:44 첫 화면까지 4.6 초
+10:39:51 화면 shots/59-small.png 523397
+10:39:51 작은 화면 큰 글자 → {"w": 360, "h": 800, "dpr": 2, "hash": "", "boot": false, "wide": false, "ua": "Chrome/124.0.6367.219 Mobile Safari/537.36", "stamp": "오늘 19:14 확인", "h1": "실거래보다 싼 집", "card": "2억 6천 싸요 // 평택지제역자이 | 3일 뒤 청약 | 줍줍, 평택시, 33평 | 분양가4억 8,680 | 3억 싸요 | 실거래 7억 8,700 (11/8) | 38% 낮아요", "gl": 360, "ver": "18"}
+10:39:51 위젯 [33] provider ProviderId{user:0, app:10209, cmp:ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.PriceWidget}}
+    min=(64001x28161)   minResize=(64001x28161) updatePeriodMillis=0 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f040000 initialKeyguardLayout=#0   zombie=false
+ 
+Widgets:
+ 
+Hosts:
+  [0] hostId=HostId{user:0, app:10179, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+10:39:52 오류 I/ActivityManager(  579): Killing 7838:kr.geungeoji.app/u0a209 (adj 0): stop kr.geungeoji.app due to from pid 8115
+I/AndroidRuntime( 7880): VM exiting with result code 0, cleanup skipped.
+I/AppsFilter(  579): interaction: PackageSetting{f5e26cc com.android.microdroid.empty_payload/10194} -> PackageSetting{d0c16f0 kr.geungeoji.app/10209} BLOCKED
+D/CarrierSvcBindHelper( 1167): onHandleForceStop: [kr.geungeoji.app]
+I/AppWidgetServiceImpl(  579): Updating package stopped masked state for uid 10209 package kr.geungeoji.app isStopped true
+I/AppWidgetServiceImpl(  579): cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10209, cmp:ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.PriceWidget}}}
+V/ActivityManager(  579): Got obituary of 7838:kr.geungeoji.app
+I/ImeTracker(  579): kr.geungeoji.app:8f80bf4e: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+I/ImeTracker(  579): kr.geungeoji.app:8f80bf4e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+W/gle.android.gms( 1469): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~sL_uCeCzYnU1pmGwyoHEPQ==/kr.geungeoji.app-C36xcx99_n1uHKWpTyqagw==/base.apk' with 1 weak references
+I/WindowManager(  579): WIN DEATH: Window{e5fcfcf u0 kr.geungeoji.app/kr.geungeoji.app.MainActivity}
+W/InputManager-JNI(  579): Input channel object 'e5fcfcf kr.geungeoji.app/kr.geungeoji.app.MainActivity (client)' was disposed without first being removed with the input manager!
+D/ConnectivityService(  579): releasing NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: kr.geungeoji.app UnderlyingNetworks: Null] ] (release request)
+W/s.nexuslauncher( 1220): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~sL_uCeCzYnU1pmGwyoHEPQ==/kr.geungeoji.app-C36xcx99_n1uHKWpTyqagw==/base.apk' with 1 weak references
+D/ActivityThread( 2495): Package [kr.geungeoji.app] reported as REPLACED, but missing application info. Assuming REMOVED.
+V/WindowManager(  579):         {WCT{RemoteToken{5ab9e35 Task{3c1ba2f #16 type=standard A=10209:kr.geungeoji.app}}} m=CLOSE f=NONE p=WCT{RemoteToken{b2ff6c9 DefaultTaskDisplayArea@225124188}} leash=Surface(name=Task=16)/@0x81b8d1f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 720, 1600) d=0 taskParent=-1},
+I/Launcher.IconCache( 1220): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity}
+V/SplashScreenExceptionList(  579): SplashScreen checking exception for package kr.geungeoji.app (target sdk:35) -> false
+V/WindowManagerShell(  975): Transition requested (#68): android.os.BinderProxy@dd072ca TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=17 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=kr.geungeoji.app/.MainActivity } baseActivity=ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity} topActivity=ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity} origActivity=null realActivity=ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity} numActivities=1 lastActiveTime=620047 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6f69c3b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 85 - 0, 0) topActivityInfo=ActivityInfo{b3caf58 kr.geungeoji.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1600 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 68 }
+I/ActivityManager(  579): Start proc 8169:kr.geungeoji.app/u0a209 for next-top-activity {kr.geungeoji.app/kr.geungeoji.app.MainActivity}
+I/r.geungeoji.app( 8169): Using CollectorTypeCMC GC.
+W/r.geungeoji.app( 8169): Unexpected CPU variant for x86: x86_64.
+W/r.geungeoji.app( 8169): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+D/CoreBackPreview(  579): Window{bab3b3a u0 Splash Screen kr.geungeoji.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e81d106, mPriority=0, mIsAnimationCallback=false}
+E/r.geungeoji.app( 8169): Not starting debugger since process cannot load the jdwp agent.
+I/AppsFilter(  579): interaction: PackageSetting{f5e26cc com.android.microdroid.empty_payload/10194} -> PackageSetting{6396a19 kr.geungeoji.app/10209} BLOCKED
+I/AppWidgetServiceImpl(  579): Updating package stopped masked state for uid 10209 package kr.geungeoji.app isStopped false
+I/TopTaskTracker( 1220): onTaskMovedToFront: (moved taskInfo to front) taskId=17, baseIntent=Intent { flg=0x10000000 cmp=kr.geungeoji.app/.MainActivity }
+W/r.geungeoji.app( 8169): Entry not found
+I/cr_VariationsUtils( 8169): Failed reading seed file "/data/user/0/kr.geungeoji.app/app_webview/variations_seed_new"
+V/WindowManager(  579): Sent Transition (#68) createdAt=12-25 10:39:37.454 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=17 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=kr.geungeoji.app/.MainActivity } baseActivity=ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity} topActivity=ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity} origActivity=null realActivity=ComponentInfo{kr.geungeoji.app/kr.geungeoji.app.MainActivity} numActivities=1 lastActiveTime=620047 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{81407a8 Task{87304a9 #17 type=standard A=10209:kr.geungeoji.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 85 - 0, 0) topActivityInfo=ActivityInfo{ecca2c1 kr.geungeoji.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=720 topActivityLetterboxHeight=1600 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 68 }
+V/WindowManager(  579):         {WCT{RemoteToken{81407a8 Task{87304a9 #17 type=standard A=10209:kr.geungeoji.app}}} m=OPEN f=NONE leash=Surface(name=Task=17)/@0xd2ad78e sb=Rect(0, 0 - 720, 1600) eb=Rect(0, 0 - 720, 1600) d=0 taskParent=-1},
+I/ActivityManager(  579): Start proc 8192:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for  {kr.geungeoji.app/org.chromium.content.app.SandboxedProcessService0:0}
+E/chromium( 8169): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/kr.geungeoji.app/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+D/ConnectivityService(  579): requestNetwork for uid/pid:10209/8169 activeRequest: null callbackRequest: 180 [NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: kr.geungeoji.app UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+D/OemPaidWifiNetworkFactory(  579): got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: kr.geungeoji.app UnderlyingNetworks: Null] ]
+D/MultiInternetWifiNetworkFactory(  579): got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: kr.geungeoji.app UnderlyingNetworks: Null] ]
+D/WifiNetworkFactory(  579): got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: kr.geungeoji.app UnderlyingNetworks: Null] ]
+D/UntrustedWifiNetworkFactory(  579): got request NetworkRequest [ REQUEST id=181, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: kr.geungeoji.app UnderlyingNetworks: Null] ]
+D/CoreBackPreview(  579): Window{16faf6f u0 kr.geungeoji.app/kr.geungeoji.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3e4290a, mPriority=0, mIsAnimationCallback=false}
+W/s.nexuslauncher( 1220): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~sL_uCeCzYnU1pmGwyoHEPQ==/kr.geungeoji.app-C36xcx99_n1uHKWpTyqagw==/base.apk' with 1 weak references
+I/ImeTracker(  579): kr.geungeoji.app:2f7e1e0e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  579): kr.geungeoji.app:2f7e1e0e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1446): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=kr.geungeoji.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+W/PackageConfigPersister(  579): App-specific configuration not found for packageName: kr.geungeoji.app and userId: 0
+D/CoreBackPreview(  579): Window{bab3b3a u0 Splash Screen kr.geungeoji.app EXITING}: Setting back callback null
+W/InputManager-JNI(  579): Input channel object 'bab3b3a Splash Screen kr.geungeoji.app (client)' was disposed without first being removed with the input manager!
+W/s.nexuslauncher( 1220): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~sL_uCeCzYnU1pmGwyoHEPQ==/kr.geungeoji.app-C36xcx99_n1uHKWpTyqagw==/base.apk' with 1 weak references
+W/r.geungeoji.app( 8169): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~MgHXvA7ImTF5FMTv0KbZJg==/com.google.android.webview-qFBgimitgWsAQbCwX3J7qQ==/WebViewGoogle.apk' with 2 weak references
+W/r.geungeoji.app( 8169): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+I/GoogleInputMethodService( 1446): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=kr.geungeoji.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+W/PackageConfigPersister(  579): App-specific configuration not found for packageName: kr.geungeoji.app and userId: 0
+D/CoreBackPreview(  579): Window{16faf6f u0 kr.geungeoji.app/kr.geungeoji.app.MainActivity}: Setting back callback null
+I/GoogleInputMethodService( 1446): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=kr.geungeoji.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+W/PackageConfigPersister(  579): App-specific configuration not found for packageName: kr.geungeoji.app and userId: 0
+W/InputManager-JNI(  579): Input channel object '16faf6f kr.geungeoji.app/kr.geungeoji.app.MainActivity (client)' was disposed without first being removed with the input manager!
+I/GoogleInputMethodService( 1446): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=kr.geungeoji.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+W/PackageConfigPersister(  579): App-specific configuration not found for packageName: kr.geungeoji.app and userId: 0
+D/CoreBackPreview(  579): Window{47af30b u0 kr.geungeoji.app/kr.geungeoji.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6189239, mPriority=0, mIsAnimationCallback=false}
+I/WindowManager(  579): finishDrawing of relaunch: Window{47af30b u0 kr.geungeoji.app/kr.geungeoji.app.MainActivity} 437ms
+10:39:52 메모리 TOTAL PSS:    70017            TOTAL RSS:   232424      TOTAL SWAP (KB):      100
