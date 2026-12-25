@@ -1,0 +1,20 @@
+name: 아이폰에서 열어 보기
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: 사파리로 눌러 보기
+        run: |
+          sw_vers; xcodebuild -version | head -1
+          python3 -u .github/iphone.py
+      - name: 화면 올리기
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q --orphan phone-ios && git rm -rqf --cached . && git add -f shots && git commit -qm '아이폰 화면' && git push -qf origin phone-ios
