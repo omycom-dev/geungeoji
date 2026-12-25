@@ -42,7 +42,7 @@ def ask(js,name=''):
 # 앱이 꺼졌으면 왜 꺼졌는지 안드로이드가 적어 둔 까닭을 본다
 def why(t=''):
     say('살아 있나',t,sh(f'pidof {PK}') or '꺼짐'); say('꺼진 까닭','\n'.join(l.strip()[:300] for l in sh(f'dumpsys activity exit-info {PK}',60).splitlines() if re.search(r'timestamp|reason|description|importance|pss|rss|status',l))[:3000])
-    say('멈춘 기록',adb('logcat -b crash -d -v brief',60)[-3500:]); say('메모리 정리','\n'.join([l for l in adb('logcat -d -v time',60).splitlines() if re.search(r'lowmemorykiller|am_kill|am_proc_died|has died|Killing|Fatal signal|ANR in|Input dispatching|Force finishing|Force removing',l)][-14:])[:3000]); say('남은 메모리',sh('grep -E "MemTotal|MemFree|MemAvailable|SwapFree" /proc/meminfo').replace('\n',' '))
+    say('멈춘 기록',adb('logcat -b crash -d -v brief',60)[-3500:]); say('메모리 정리','\n'.join([l for l in adb('logcat -d -v time',60).splitlines() if re.search(r'lowmemorykiller|am_kill|am_proc_died|has died|Killing|Fatal signal|ANR in|Input dispatching|Reason: |No response to|Force finishing|Force removing',l)][-14:])[:3000]); say('남은 메모리',sh('grep -E "MemTotal|MemFree|MemAvailable|SwapFree" /proc/meminfo').replace('\n',' '))
 def start(): r=sh(f'am start -W -n {PK}/.MainActivity',120); say('켜기',' '.join(re.findall(r'(?:Status|TotalTime|WaitTime): \S+',r)) or r[:200])
 S="""(()=>{const t=[...document.querySelectorAll('.page')].pop()||[...document.querySelectorAll('.tab')].find(x=>!x.hidden);const c=document.querySelector('#stage');return {w:innerWidth,h:innerHeight,dpr:devicePixelRatio,hash:location.hash,boot:!!document.querySelector('#boot'),wide:t&&t.scrollWidth>t.clientWidth+1,ua:navigator.userAgent.replace(/.*Chrome/,'Chrome'),stamp:document.querySelector('#frs')?.textContent,h1:document.querySelector('#hl')?.innerText.replace(/\\n/g,' '),card:(document.querySelector('.flag')?.innerText||'').replace(/\\n/g,' ')+' // '+(document.querySelector('#nl .nr')?.innerText||'').replace(/\\n/g,' | '),gl:!!c&&c.width,ver:window.GG&&GG.ver&&String(GG.ver())}})()"""
 say('안드로이드',sh('getprop ro.build.version.release'),sh('wm size'),sh('wm density'),'WebView',re.findall(r'Current WebView package[^\n]*',sh('dumpsys webviewupdate'))[:1])
@@ -86,6 +86,7 @@ def base():
     ask("[...document.querySelectorAll('#dock button')][0].click()",'급매로'); time.sleep(2); ask("location.hash='alerts'",'알림 화면'); time.sleep(3); shot('alarm'); sh('input keyevent 4'); time.sleep(1)
     # 4) 스스로 새로 받기와 알림
     say('자료 폴더',sh(f'ls -la /data/data/{PK}/files/gg /data/data/{PK}/files 2>&1 | head -30')); sh(f'pm grant {PK} android.permission.POST_NOTIFICATIONS')
+    sh('input keyevent 3'); time.sleep(3)  # 자료 받는 일은 앱을 나갈 때 걸린다
     J=sh(f'dumpsys jobscheduler {PK} | grep -E "JOB #|Run on|Minimum latency|PERIODIC|Periodic" | head -12'); say('예약된 일',J); ids=set(re.findall(r'JOB #u0a\d+/(\d+)',J)) or {'7'}
     for i in ids: say('일 시키기',i,sh(f'cmd jobscheduler run -f {PK} {i}'))
     time.sleep(25); say('새로 받은 뒤',sh(f'ls -la /data/data/{PK}/files/gg 2>&1 | head -30')); say('알림',sh(f'dumpsys notification --noredact | grep -A3 -E "pkg={PK}" | grep -E "tickerText|title|text" | head; dumpsys notification --noredact | grep -E "android.title|android.text" | head -12'))
@@ -203,6 +204,8 @@ def v5():
     drawer(W,H)
     # 위젯
     adb('install -r -g .github/host.apk',100); sh('cmd uimode night yes'); say('위젯 허락',sh('appwidget grantbind --package kr.test.host --user 0')); sh('am start -W -n kr.test.host/.A'); time.sleep(9); shot('widget'); sh('cmd uimode night no'); time.sleep(5); shot('widget-day')
+    if 'ANR in' in adb('logcat -d -v brief',60): why('v5 끝')
+
 
 if 'gl' in sys.argv: glt()
 if 'v5' in sys.argv: v5()

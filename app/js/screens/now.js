@@ -37,12 +37,14 @@ export const offBox = L => L.length ? `<div class="offb">${L.slice(0, 3).map(o =
 
 // ---- 첫 화면: 위는 도시가 보이는 창, 아래는 목록
 let cur = 0, L0 = [];
-export const stampTxt = () => { if (!NOW.ok) return '자료를 읽는 중'; const [d, t] = NOW.at.split(' '), k = kday(), y = kday(Date.now() - 864e5); return `${d === k ? '오늘' : d === y ? '어제' : md(d)} ${t} 확인`; };
+// 법원 자료를 이번에 못 받았으면 마지막으로 받은 때를 적는다. 목록은 거의 다 경매라서 그때가 진짜 확인한 때다
+export const stampAt = () => NOW.court.ok === false && NOW.court.at ? NOW.court.at : NOW.at;
+export const stampTxt = () => { if (!NOW.ok) return '자료를 읽는 중'; const [d, t] = stampAt().split(' '), k = kday(), y = kday(Date.now() - 864e5); return `${d === k ? '오늘' : d === y ? '어제' : md(d)} ${t} 확인`; };
 const active = F => (F.g.length ? 1 : 0) + (F.sz ? 1 : 0) + (F.mx ? 1 : 0) + (F.kd ? 1 : 0) + (F.bad ? 1 : 0);
 const RF = '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.300 6.300M20 5v6h-6"/></svg>';
 export const heroHTML = () => `<section class="hero" id="hero"><button class="hgo" id="hgo" data-act="ncur" aria-label="지금 비추는 집 열기" style="position:absolute;inset:0;touch-action:pan-y"></button><h1 style="position:relative;pointer-events:none;width:fit-content" id="hl"></h1><p class="cnt" id="cnt" style="position:relative;pointer-events:none;width:fit-content"></p><button class="frs" style="position:relative" data-act="fresh" aria-label="지금 새로고침"><i class="lv" id="lv"></i><span id="frs">${stampTxt()}</span>${RF}</button><button class="frs hnext" id="hnv" data-act="nstep" data-d="1">다음 집${ic('next', 19)}</button></section>`;
 export function hero(el, first) {
-  const h = $('#hl', el); if (!h) return; const F = S.now, a = hits(F).length; $('#frs', el).textContent = stampTxt(); $('#lv', el).classList.toggle('old', NOW.court.ok === false || NOW.at.slice(0, 10) !== kday());
+  const h = $('#hl', el); if (!h) return; const F = S.now, a = hits(F).length; $('#frs', el).textContent = stampTxt(); $('#lv', el).classList.toggle('old', Date.now() - Date.parse(stampAt().replace(' ', 'T') + ':00+09:00') > 648e5);
   h.textContent = a ? '실거래보다 싼 집' : '조건에 맞는'; const c = $('#cnt', el); if (a) odo(c, `${a.toLocaleString()}곳`); else { c._t = c._sg = null; c.className = 'cnt'; c.textContent = '급매가 없어요'; }
   { const B = best(40), ok1 = o => o.key && byKey(o.key)?.geo === 1; L0 = [...B.filter(ok1), ...B.filter(o => !ok1(o))].slice(0, 12); } cur = 0; // 자리가 확인된 단지부터 비춘다
    $('#hnv', el).hidden = L0.length < 2; if (L0[0]) setTimeout(() => heroAt(L0[cur]), first ? 1500 : 60);
