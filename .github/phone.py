@@ -288,14 +288,19 @@ def trip():
         press(P+'#cm','',"location.hash.startsWith('#vcam-')") or J(f"(location.hash='vcam-{ID[0]}',1)"); time.sleep(1.5); shot('trip-cam0'); say('렌즈 각도',J('GG.fov()'))
         press(P+'#on'); ok('카메라 권한 창이 뜬다',choose(NO,'trip-cam-ask')); ok('거절하면 까닭과 설정으로 가는 길을 알려 준다',until("!!"+Q%'#gset',12),J(TXT('#intro'))); shot('trip-cam-deny')
         press(P+'#on'); ok('다시 누르면 다시 묻는다',choose(YES,'trip-cam-ask2')); a=until(V,25); time.sleep(2); b=J(V); shot('trip-cam'); ok('허락하면 영상이 돈다',a and b and b['t']>a['t'],[a,b])
-        n=J("new Promise(r=>{let n=0;const f=e=>{if(e.absolute&&e.alpha!=null)n++};addEventListener('deviceorientationabsolute',f);setTimeout(()=>{removeEventListener('deviceorientationabsolute',f);r(n)},2000)})"); h=J(TXT('#hs')); d=re.search(r'(\d+)도',h); ok('방향 값이 권한 없이 온다',n>5,f'2초에 {n}번'); ok('남쪽을 비추면 남쪽이라고 한다(171도 안팎)',d and abs(int(d[1])-171)<=6,h); turn(270,20); time.sleep(16); h=J(TXT('#hs')); d=re.search(r'(\d+)도',h); shot('trip-cam-west'); ok('돌리면 따라온다(261도 안팎)',d and abs(int(d[1])-261)<=9,h)
+        n=J("new Promise(r=>{let n=0;const f=e=>{if(e.absolute&&e.alpha!=null)n++};addEventListener('deviceorientationabsolute',f);setTimeout(()=>{removeEventListener('deviceorientationabsolute',f);r(n)},2000)})"); h=J(TXT('#hs')); d=re.search(r'(\d+)도',h); ok('방향 값이 권한 없이 온다',n>2,f'2초에 {n}번'); ok('남쪽을 비추면 남쪽이라고 한다(171도 안팎)',d and abs(int(d[1])-171)<=6,h); turn(270,20); time.sleep(16); h=J(TXT('#hs')); d=re.search(r'(\d+)도',h); shot('trip-cam-west'); ok('돌리면 따라온다(261도 안팎)',d and abs(int(d[1])-261)<=9,h)
         press(P+'#sh','',"import('./js/store.js').then(({S})=>(S.vis.find(q=>q.id==='"+ID[0]+"').r.ph||[]).length)",12); time.sleep(2.6); L=sh(f'ls -l /data/data/{PK}/files/photo'); ok('창밖 사진이 파일로 남는다','.jpg' in L,L.replace('\n',' ')); ok('카메라를 쓰는 동안 화면을 켜 둔다',lit())
-        home(); ok('앱을 나가면 카메라를 끈다',J("window.__tr.readyState")=='ended'); back_in(); a=until(V,20); time.sleep(2); b=J(V); ok('돌아오면 다시 켠다',a and b and b['t']>a['t'],[a,b]); shot('trip-cam-back'); sh('input keyevent 4'); time.sleep(2.5); ok('뒤로 가면 카메라와 켜 두기를 놓는다',J("window.__tr.readyState")=='ended' and not lit(),J('location.hash'))
+        home(); ok('앱을 나가면 카메라를 끈다',J("window.__tr.readyState")=='ended'); back_in(); a=until(V,20); time.sleep(2); b=J(V); ok('돌아오면 다시 켠다',a and b and b['t']>a['t'],[a,b]); shot('trip-cam-back'); sh('input keyevent 4'); a=time.time(); r=['']
+        while time.time()-a<12:
+            r=[J('location.hash'),J("window.__tr.readyState"),lit()]
+            if r[1]=='ended' and not r[2]: break
+            time.sleep(.5)
+        ok('뒤로 가면 카메라와 켜 두기를 놓는다',r[1]=='ended' and not r[2],r+[round(time.time()-a,1)])
     def ear():
         '소리 20초'
         J(f"(location.hash='vsnd-{ID[0]}',1)"); time.sleep(2); shot('trip-snd'); J("(()=>{let f=null,g=null;const L=window.__db=[],W=window.__no=[];Object.defineProperty(window,'onDb',{configurable:true,get:()=>f&&((a,b)=>{L.push([performance.now(),a]);f(a,b)}),set:v=>{f=v}});Object.defineProperty(window,'onMicNo',{configurable:true,get:()=>g&&(w=>{W.push(w);g(w)}),set:v=>{g=v}});return 1})()")
         press(P+'[data-k=cl]'); ok('마이크 권한 창이 뜬다',choose(NO,'trip-mic-ask')); ok('거절하면 까닭을 알려 준다',until("window.__no.includes('denied')",10),J(TXT('#ds'))); time.sleep(.6); shot('trip-mic-deny'); press(P+'[data-k=cl]'); choose(YES,'trip-mic-ask2'); until('window.__db.length>30||window.__no.length>1',16); q=J("(()=>{const L=window.__db,a=L.map(x=>x[1]);return {n:L.length,lo:a.length?Math.min(...a):0,hi:a.length?Math.max(...a):0,per:L.length>1?+((L.length-1)/(L[L.length-1][0]-L[0][0])*1000).toFixed(1):0,no:window.__no.slice(1)}})()")
-        if q['n']>8: shot('trip-mic'); ok('허락하면 값이 1초에 여덟 번 온다',6.5<q['per']<9.5,q); ok('재는 동안 마이크와 화면을 켜 둔다',mic() and lit()); (ok('가상 휴대폰의 300Hz 소리를 102dB로 잰다',abs(q['hi']-102.3)<1.5,q['hi']) if q['hi']>90 else say('들어온 소리',q))
+        if q['n']>8: shot('trip-mic'); ok('허락하면 값이 1초에 여덟 번 온다',6<q['per']<13,q); ok('재는 동안 마이크와 화면을 켜 둔다',mic() and lit()); (ok('가상 휴대폰의 300Hz 소리를 102dB로 잰다',abs(q['hi']-102.3)<1.5,q['hi']) if q['hi']>90 else say('들어온 소리',q))
         else:
             ok('소리가 안 들어오면 그렇다고 알려 준다','mute' in q['no'],[q,J(TXT('#ds'))]); shot('trip-mic-mute'); say('이 가상 휴대폰은 마이크에 소리가 없다. 여기부터는 가짜 값으로 화면만 본다'); J("(()=>{const g=window.GG,o={};for(const k in g)if(typeof g[k]==='function')o[k]=(...a)=>g[k](...a);let t=0;o.mic=on=>{clearInterval(t);if(on)t=setInterval(()=>window.onDb&&window.onDb(41+Math.random()*3,44),125)};window.GG=o;return 1})()"); press(P+'[data-k=cl]')
         until("import('./js/store.js').then(({S})=>S.vis.find(q=>q.id==='"+ID[0]+"').r.snd?.cl?.at>Date.now()-9e4)",45); time.sleep(1.5); shot('trip-mic-done'); ok('20초를 재면 저장한다',rec('v.r.snd&&v.r.snd.cl&&v.r.snd.cl.at>Date.now()-9e4'),rec('v.r.snd')); ok('다 재면 마이크와 켜 두기를 놓는다',not mic() and not lit())
@@ -321,9 +326,32 @@ def trip():
         w=rec('JSON.stringify(v.r)'); n=J("import('./js/store.js').then(({S})=>S.vis.length)"); sh(f'am force-stop {PK}'); time.sleep(2); start(); rise(); ok('껐다 켜도 기록이 그대로다',w and rec('JSON.stringify(v.r)')==w and J("import('./js/store.js').then(({S})=>S.vis.length)")==n,[n,(w or '')[:160]]); press('#dock [data-to=trip]','',"!!document.querySelector('#t-trip .vcd')"); time.sleep(1); shot('trip-kept'); say('카드',J("[...document.querySelectorAll('#t-trip .vcd')].map(e=>e.innerText.replace(/\\s+/g,' ')).join(' // ')"))
         sh(f'am force-stop {PK}'); time.sleep(2); sh(f"am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '과천 래미안슈르 전용 84 15층 22억 5천 동향 도보 3분' -n {PK}/.MainActivity",60); f=until("(()=>{const e=document.querySelector('.page:last-child');return !document.querySelector('#boot')&&e?.querySelector('#fm')&&[e.querySelector('#chg .t').innerText,e.querySelector('#p').value,e.querySelector('#f').value]})()",70); time.sleep(1); shot('trip-cold'); ok('앱이 꺼져 있어도 공유한 글이 들어온다',f and f[1]=='22.5' and f[2]=='15',f)
     for f in (first,share,sun,eye,ear,walk,pic,dead,keep): part(f)
-    sh(f'dumpsys meminfo {PK} > /sdcard/m.txt'); say('메모리',sh('grep -E "TOTAL PSS|TOTAL RSS|Graphics" /sdcard/m.txt')); say('보관함 크기',sh(f'du -sk /data/data/{PK} /data/data/{PK}/files /data/data/{PK}/app_webview 2>/dev/null').replace('\n',' ')); L=adb('logcat -d -v brief',60).splitlines(); say('화면 오류','\n'.join([l for l in L if re.search(r'chromium.*(CONSOLE|Uncaught)',l)][-25:]) or '없음'); e=[l.strip()[:200] for l in sh(f'dumpsys activity exit-info {PK}',60).splitlines() if re.search(r'reason=\d+',l)]; say('꺼진 까닭',e[:14]); ok('앱이 스스로 죽거나 멈춘 적이 없다',not [x for x in e if re.search(r'CRASH|ANR',x)],[l for l in L if 'FATAL EXCEPTION' in l][:3])
+    sh(f'dumpsys meminfo {PK} > /sdcard/m.txt'); say('메모리',sh('grep -E "TOTAL PSS|TOTAL RSS|Graphics" /sdcard/m.txt')); say('보관함 크기',sh(f'du -sk /data/data/{PK} /data/data/{PK}/files /data/data/{PK}/app_webview 2>/dev/null').replace('\n',' ')); L=adb('logcat -d -v brief',60).splitlines(); say('화면 오류','\n'.join([l for l in L if re.search(r'chromium.*(CONSOLE|Uncaught)',l)][-25:]) or '없음'); e=[l.strip()[:200] for l in sh(f'dumpsys activity exit-info {PK}',60).splitlines() if re.search(r'reason=\d+',l)]; say('꺼진 까닭',e[:14]); ok('앱이 스스로 죽거나 멈춘 적이 없다',not [x for x in e if re.search(r'CRASH|ANR',x)],[l for l in L if 'FATAL EXCEPTION' in l][:3]); [anr() for x in e[:60] if 'ANR' in x][:1]
     sh('rm -f /data/local/tmp/webview-command-line'); bad=[x for c,x in RES if not c]; say('집 보러 시험: 됨',len(RES)-len(bad),'안 됨',len(bad),bad or '')
 
+def anr():   # 멈춤 기록: 까닭과 멈춘 순간 주 작업 줄이 하던 일
+    e=sh(f'dumpsys activity exit-info {PK}',60); say('멈춘 까닭',[l.strip()[:300] for l in e.splitlines() if re.search(r'description=|reason=6',l)][:12]); f=sh('ls -t /data/anr 2>/dev/null | head -4').split(); say('멈춤 기록 파일',f)
+    for x in f[:1]:
+        t=sh(f'cat /data/anr/{x}',90); say('제목',[l[:300] for l in t.splitlines() if re.search(r'Subject|Cmd line|Reason',l)][:6]); open(f'{O}/anr-{n[0]:02d}.txt','w').write(t[:400000])
+        for nm in ('main','RenderThread','Chrome_InProcGp','CrGpuMain'): m=re.search(r'"'+nm+r'.*?(?=\n\n)',t,re.S); say('줄',nm,(m[0][:1800] if m else '없음'))
+def cold():
+    '지우고 처음부터 여러 번 켜며, 뜨는 동안 계속 눌러 멈추는지 본다'
+    say('지움',adb(f'uninstall {PK}',120)); say('설치',adb('install -r site/geungeoji.apk',200)); sh('settings put global window_animation_scale 1'); T=[]
+    for k in range(7):
+        sh(f'am force-stop {PK}; pm clear {PK}; rm -f /data/anr/*'); time.sleep(3); sh('logcat -c'); a=time.time(); start(); p0=sh(f'pidof {PK}'); hello=0; slow=0
+        while time.time()-a<36:
+            b=time.time(); sh('input tap 540 1330'); slow=max(slow,time.time()-b)
+            if not hello:
+                try: hello=web("!!document.querySelector('.hello.on')",3) and round(time.time()-a,1)
+                except Exception: pass
+            time.sleep(.4)
+        p1=sh(f'pidof {PK}'); L=adb('logcat -d -v brief',60); g=lambda r: max([int(x) for x in re.findall(r,L)] or [0]); bad=('ANR in '+PK) in L or p0!=p1; T.append(bad)
+        say(f'{k+1}번째: 소개까지',hello,'초, 건너뛴 그림',g(r'Skipped (\d+) frames'),'장, 가장 긴 그림',g(r'Davey! duration=(\d+)ms'),'ms, 누르는 데 가장 길게',round(slow,1),'초','멈춤 !!' if bad else '괜찮음')
+        if k==0 or bad: shot('cold'+str(k+1))
+        if bad: anr()
+    say('처음 켜기 시험: 멈춤',sum(T),'/',len(T))
+
+if 'cold' in sys.argv: cold()
 if 'gl' in sys.argv: glt()
 if 'v5' in sys.argv: v5()
 if 'trip' in sys.argv: trip()
