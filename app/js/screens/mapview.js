@@ -79,17 +79,18 @@ const noStage = () => { document.body.classList.add('noland'); cv().hidden = tru
 function mount(geo) {
   if (!window.WebGL2RenderingContext || !window.DecompressionStream) { dead = true; noStage(); return; }
   try { R = new Land(cv(), geo, DB.D, DB.C, { st: DB.ST, e: DB.E, ln: DB.lines }, { base: 'land/', url: tiles(''), pack: !window.GG && !FR.live && !window.__land, keys: DB.C.map(c => fnv(keyOf(c))) }); } catch (e) { console.error(e); noStage(); dead = true; R = null; return; }
-  if (Date.now() - (S.slow || 0) < 2592e5) R.heavy(); R.cb.still = v => { clearTimeout(slowT); if (v) slowT = setTimeout(() => { if (R?.low) { S.slow = Date.now(); save(); } }, 15000); else if (S.slow) { S.slow = 0; save(); } }; // 많이 버거운 기기는 사흘 동안 가벼운 그림으로 시작한다
+  // 처음 보는 기기는 가볍게 그려 보고, 빠르면 곧바로 또렷한 그림으로 올린다. 세 번 버거웠던 기기는 사흘 동안 가벼운 채로 시작한다
+  if (Date.now() - (S.slow || 0) < 2592e5) { R.fit = 36; R.heavy(); } else if (!S.fast) R.heavy(1); R.cb.still = v => { S.fast = v ? 0 : 1; S.slow = v && R?.keep ? Date.now() : v ? S.slow : 0; save(); };
   offers(); R.hold = true; R.cb.frame = place; R.cb.tile = () => { if (view === 'map' || wide()) { clearTimeout(lastSet); lastSet = setTimeout(relabel, 120); } }; R.cb.net = v => { net = v; if (!v || R.off) cut = true; else if (cut) { cut = false; setTimeout(revive, 0); } if (view === 'map' && el) netBar(); };
   R.cb.idle = () => { compass(); relabel(); if (view === 'map' && !sel && mode !== 'tm' && mode !== 'budget' && el) panel(); }; R.cb.pick = h => { if (view === 'full') { pageEl?._pick?.(h); return; } if (view === 'map') pick(h); else if (wide() && h && view !== 'win') { nav.tab('map'); pick(h); } };
-  R.cb.lost = () => { if (dead || !R) return; const c = cv(), nw = c.cloneNode(); nw.classList.remove('on'); c.replaceWith(nw); R.destroy(); labs.clear(); $('#labs').replaceChildren(); mount(geo); if (R) { R.heavy(); R.keep = ++lostN > 1; } go(view, 1, pageEl); }; // 그림 장치가 한 번 멈췄으면 가벼운 그림으로 다시 세운다
+  R.cb.lost = () => { if (dead || !R) return; const c = cv(), nw = c.cloneNode(); nw.classList.remove('on'); c.replaceWith(nw); R.destroy(); labs.clear(); $('#labs').replaceChildren(); mount(geo); if (R) { S.fast = 0; save(); R.heavy(); R.keep = ++lostN > 1; } go(view, 1, pageEl); }; // 그림 장치가 한 번 멈췄으면 가벼운 그림으로 다시 세운다
   const die = () => { if (!R) return; dead = true; R.destroy(); R = window.__relief = null; noStage(); labs.clear(); $('#labs').replaceChildren(); flagEl?.remove(); flagEl = null; if (el && view === 'map') noMap(); pageEl?._dead?.(); }; R.cb.blind = die; R.cb.fail = e => { console.error(e); die(); };
   window.__relief = R; const h = HERO(); Object.assign(R.cam, { ...h, d: 900, pitch: 1.2, ox: OX(), oy: 0 }); Object.assign(R.env, env()); go(view, 1, pageEl);
 }
 // 그림을 까는 크기: 첫 화면과 매물 화면은 위쪽 창만큼만 그려 배터리를 아낀다
 function room(h) { const c = cv(), s = h ? Math.round(h) + 'px' : ''; if (c.style.height !== s) { c.style.height = s; R?.resize(); } }
 // 끊겼던 인터넷이 돌아오면 멀리서 보던 화면을 그 동네로 다시 데려간다
-let cut = false, slowT = 0, lostN = 0; const revive = () => { if (!R || R.lost) return; if (view === 'win' && pageEl && !pageEl._real) pageEl._scene?.(1); else if (view === 'today' && heroO && !wide()) heroAt(heroO, 1); else if (view === 'full') $('#rty', pageEl)?.click(); };
+let cut = false, lostN = 0; const revive = () => { if (!R || R.lost) return; if (view === 'win' && pageEl && !pageEl._real) pageEl._scene?.(1); else if (view === 'today' && heroO && !wide()) heroAt(heroO, 1); else if (view === 'full') $('#rty', pageEl)?.click(); };
 addEventListener('online', () => R?.again());
 addEventListener('resize', () => { if (!R) return; R.cam.ox = view === 'map' || wide() ? OX() : R.cam.ox; if (view === 'today') go('today', 1); else if (view === 'win') pageEl?._scene?.(1); else room(0); R.resize(); if (el && view === 'map') size(snap); });
 
