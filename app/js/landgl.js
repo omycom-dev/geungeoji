@@ -6,11 +6,20 @@ const LIN = `vec3 lin(vec3 c){return pow(c,vec3(2.2));}`;
 const NOISE = `float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
 // 해, 하늘빛, 안개, 그림자, 화면 색
-const LIGHT = `uniform vec3 uE,uL,uSun,uAmb,uGnd,uHz,uTop,uTn;uniform vec2 uFog;uniform float uNt;uniform sampler2DShadow uSh;uniform mat4 uSM;uniform vec2 uShK;
+// 그림자 견주기를 그림 장치가 못 하는 기기(SH1)에서는 깊이를 꺼내 직접 견준다
+const LIGHT = `
+#ifdef SH1
+uniform highp sampler2D uSh;
+float shc(vec3 q){vec2 n=vec2(textureSize(uSh,0)),u=q.xy*n-.5,f=fract(u);ivec2 i=ivec2(floor(u)),m=ivec2(n)-1,z=ivec2(0);vec4 d=vec4(texelFetch(uSh,clamp(i,z,m),0).r,texelFetch(uSh,clamp(i+ivec2(1,0),z,m),0).r,texelFetch(uSh,clamp(i+ivec2(0,1),z,m),0).r,texelFetch(uSh,clamp(i+ivec2(1,1),z,m),0).r),s=step(vec4(q.z),d);return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
+#else
+uniform sampler2DShadow uSh;
+float shc(vec3 q){return texture(uSh,q);}
+#endif
+uniform vec3 uE,uL,uSun,uAmb,uGnd,uHz,uTop,uTn;uniform vec2 uFog;uniform float uNt;uniform mat4 uSM;uniform vec2 uShK;
 vec3 haze(vec3 c,vec3 p){vec3 v=p-uE;float d=length(v),x=max(0.,d-uFog.y)*uFog.x,f=1.-exp(-x*sqrt(x));float s=pow(max(dot(v/d,uL),0.),5.);return mix(c,uHz+uSun*.06*s,f*.97);}
 vec3 tone(vec3 c){c=max(c*uTn.x,0.);vec3 k=.64+.36*(1.-exp(-(c-.64)/.36));c=mix(c,k,step(.64,c));c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),uTn.y);float y=dot(c,vec3(.299,.587,.114));return clamp(mix(vec3(y),c,uTn.z),0.,1.);}
 float shd(vec3 p,float nl){if(uShK.x<.01)return 1.;vec3 s=(uSM*vec4(p,1.)).xyz*.5+.5;vec2 e=min(s.xy,1.-s.xy);float k=smoothstep(.0,.06,min(e.x,e.y));if(k<=0.||s.z>.999)return 1.;float b=uShK.y*(1.+2.2*(1.-nl)),x=1.05/float(textureSize(uSh,0).x);
-float t=texture(uSh,vec3(s.xy+x*vec2(-.95,-.35),s.z-b))+texture(uSh,vec3(s.xy+x*vec2(.35,-.95),s.z-b))+texture(uSh,vec3(s.xy+x*vec2(.95,.35),s.z-b))+texture(uSh,vec3(s.xy+x*vec2(-.35,.95),s.z-b));return mix(1.,t*.25,uShK.x*k);}
+float t=shc(vec3(s.xy+x*vec2(-.95,-.35),s.z-b))+shc(vec3(s.xy+x*vec2(.35,-.95),s.z-b))+shc(vec3(s.xy+x*vec2(.95,.35),s.z-b))+shc(vec3(s.xy+x*vec2(-.35,.95),s.z-b));return mix(1.,t*.25,uShK.x*k);}
 ${NOISE}`;
 // 땅 높이: 성긴 전체 판 위에 둘레의 자세한 판을 덮는다
 const HGT = `uniform sampler2D uH0,uH1;uniform vec3 uW1;uniform float uEx;
