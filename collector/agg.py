@@ -122,7 +122,7 @@ def rents(R,cu,tu,today,ym1,gi):
         i=q[cut[t]:cut[t+1]]; js=i[(mo[i]==0)&(kd[i]!=2)&(p[i]>50)]; re_=i[(mo[i]==0)&(kd[i]==2)&(age[i]<=365)]; r={}
         r['nj']=int((age[js]<=365).sum()); r['nr']=len(re_); r['je']=0
         if len(js): v=np.log(p[js])-FJ[f[js]]-Bj[g[js],np.maximum(0,m[js]-(M-N))]; r['je']=int(round(math.exp(robust(v,np.exp(-age[js]/150.),.07)[0])))
-        r['jr']=[(int(age[k]),int(round(p[k])),max(0,int(R['fl'].values[k]))) for k in js[:4] if age[k]<1290]
+        r['jr']=[(int(age[k]),int(round(p[k])),max(0,int(R['fl'].values[k]))) for k in js[:8] if age[k]<1290]
         w=i[(mo[i]>0)&(kd[i]!=2)&(age[i]<=365)]
         if len(w)>=1: d=np.median(p[w]); z=w[np.abs(p[w]-d)<=max(50,d*.4)]; z=z if len(z) else w; r['w']=(len(w),int(round(np.median(p[z]))),int(round(np.median(mo[z]))))
         out['t'][int(t)]=r
@@ -149,9 +149,15 @@ def regions(G,B,g,m,ti,live,dr,E,lp,dead,Bj,nt,age):
         for q in range(M-24,M): i=z&(m==q); l=i&live&~dr; ms.append([int(l.sum()),int((l&new).sum()),int((l&(E<math.log(.93))).sum()),int((i&dead).sum())])
         S.append(dict(n=n,ix=[int(round(1000*math.exp(x))) for x in B[k]],vol=[int(x) for x in vol],m=ms,j=[int(round(1000*math.exp(x))) for x in Bj[k][-12:]]))
     return S
+def redo(ti,fl,p,age,dead):
+    """취소했지만 넉 달 안에 같은 층·같은 값으로 다시 신고된 것(날짜나 이름을 고친 신고). 값을 띄운 흔적으로 세지 않는다"""
+    L=defaultdict(list); out=np.zeros(len(ti),bool)
+    for i in np.nonzero(~dead)[0]: L[(ti[i],fl[i],p[i])].append(age[i])
+    for i in np.nonzero(dead)[0]: out[i]=any(abs(a-age[i])<=120 for a in L.get((ti[i],fl[i],p[i]),()))
+    return out
 def complexes(A,cu,ci,tu,ti,tc,ta,g,lp,f,F,m,age,dr,dead,live,est,disp,src,rent,ym1,G,gi):
     n=len(A); o=np.lexsort((age,ti)); cut=np.searchsorted(ti[o],np.arange(len(tu)+1)); hd=regions.high_dead
-    x24=np.bincount(ci[dead&(age<=730)],minlength=len(cu)); xh=np.bincount(ci[hd&(age<=730)],minlength=len(cu)); first=np.zeros(len(cu),int); oo=np.lexsort((age,ci)); cc=np.searchsorted(ci[oo],np.arange(len(cu)+1)); by=A['by'].values; road=A['road'].values; fl=A['fl'].values; day=A['day'].values.astype('datetime64[D]'); reg=A['reg'].ne('').values; P=A['p'].values/10.
+    again=redo(ti,A['fl'].values.astype(int),A['p'].values,age,dead); x24=np.bincount(ci[dead&~again&(age<=730)],minlength=len(cu)); xh=np.bincount(ci[hd&~again&(age<=730)],minlength=len(cu)); print('최고가로 신고했다 취소',int((hd&(age<=730)).sum()),'그중 고쳐 다시 신고한 것',int((hd&again&(age<=730)).sum()),'경고할 단지',int((xh>0).sum())); first=np.zeros(len(cu),int); oo=np.lexsort((age,ci)); cc=np.searchsorted(ci[oo],np.arange(len(cu)+1)); by=A['by'].values; road=A['road'].values; fl=A['fl'].values; day=A['day'].values.astype('datetime64[D]'); reg=A['reg'].ne('').values; P=A['p'].values/10.
     C=[]; T=defaultdict(list)
     for t in range(len(tu)): T[tc[t]].append(t)
     qn=m//3; qoff=(M//3)

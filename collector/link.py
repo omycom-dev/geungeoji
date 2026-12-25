@@ -49,6 +49,12 @@ def dongs(S,C):
         miss[(S[c['g']]['n'],k[1])]+=1; G=[g for (s,t),v in sg.items() if s==sd and (t.startswith(n[1]) or t==n[-1]) for g in v] or [g for (s,t),v in sg.items() if s==sd for g in v]; D[k]=('',unary_union(G).centroid.buffer(0.02),'x')
     if miss: print('경계 없는 동',dict(miss))
     return D
+def fees(K):
+    """K-apt 에 공개된 관리비: 전용면적 1㎡에 한 달 얼마인지(한 해 평균, 겨울에 가장 많은 달, 여름에 가장 많은 달, 그 가운데 장기수선충당금). 단지 표와 순서를 맞춘 표라, 단지 표가 바뀌었으면 쓰지 않는다"""
+    try: f=jx('fee.json.xz')
+    except FileNotFoundError: return {}
+    if f['n']!=len(K): print('관리비 표가 단지 표와 맞지 않아 뺀다'); return {}
+    return {id(k):v for k,v in zip(K,f['v']) if v}
 def main(src,out):
     S,C,meta=pickle.load(open(src,'rb')); D=dongs(S,C); o=jx('ov.json.xz')
     # ---- 좌표
@@ -79,7 +85,7 @@ def main(src,out):
     for q in C: q['p']=pr(*q['xy'])
     print('좌표',Counter(q['geo'] for q in C),flush=True)
     # ---- K-apt
-    K=[l.split('|') for l in jx('kapt.json.xz')]; rk=lambda r:re.sub(r'\s+','',r)
+    K=[l.split('|') for l in jx('kapt.json.xz')]; FE=fees(K); rk=lambda r:re.sub(r'\s+','',r)
     nsg=lambda n: short(n).replace('시 ','',1) if re.search(r'시 \S+구$',n) and '특별시' not in n and '광역시' not in n else short(n)
     byroad={};byjb={};byd=defaultdict(list)
     for r in K:
@@ -96,7 +102,7 @@ def main(src,out):
                 a,b=nm(q['nm']),nm(z[4]); s=SequenceMatcher(None,a,b).ratio()-(.2 if re.findall(r'\d+',a)!=re.findall(r'\d+',b) else 0)
                 if s>best[0]: best=(s,z)
             if best[0]>=.86: r=best[1]
-        r=r or L2.get((full,q['dong'],q['jb'],q['nm'])); q['k']=r; hk[bool(r)]+=1
+        r=r or L2.get((full,q['dong'],q['jb'],q['nm'])); q['k']=r; q['fee']=FE.get(id(r)) if r else None; hk[bool(r)]+=1
         if not q['by'] and r and r[5][:4].isdigit(): q['by']=int(r[5][:4])
     big=[q for q in C if sum(t['n12'] for t in q['t'])>=12]; print('K-apt',dict(hk),'활발한 단지 가운데',round(sum(bool(q['k']) for q in big)/max(1,len(big)),3),flush=True)
     # ---- 역과 노선
