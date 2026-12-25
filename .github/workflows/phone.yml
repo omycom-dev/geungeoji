@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       arg:
-        description: 'site = 공개 주소에서 내려받는 것까지'
+        description: 'trip = 집 보러(카메라, 소리, 공유), v5 = 낮 지도와 새 화면, more = 알림과 위젯, site = 공개 주소에서 내려받는 것까지'
         default: 'site'
 permissions:
   contents: write
@@ -33,7 +33,7 @@ jobs:
           yes | sdkmanager --install "system-images;android-$API;google_apis;x86_64" emulator platform-tools > /tmp/sdk.log 2>&1 || tail -5 /tmp/sdk.log
           echo no | avdmanager create avd -n p -k "system-images;android-$API;google_apis;x86_64" -d pixel_6 --force
           $ANDROID_HOME/emulator/emulator -version | head -1; $ANDROID_HOME/emulator/emulator -help-gpu | head -40
-          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu $GPU -memory 4096 -cores 4 -no-metrics > /tmp/emu.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu $GPU -memory 4096 -cores 4 -no-metrics -append-userspace-opt androidboot.audio.tinyalsa.simulate_input=1 > /tmp/emu.log 2>&1 &
           sleep 5; tail -5 /tmp/emu.log
           timeout 150 adb wait-for-device || { cat /tmp/emu.log | tail -30; ls -la $ANDROID_AVD_HOME ~/.android ~/.config 2>&1 | head -30; exit 1; }
           for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
