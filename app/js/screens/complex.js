@@ -12,7 +12,7 @@ import { art } from '../art.js';
 import { card, shareImage } from '../share.js';
 import { windowOn, eng } from './mapview.js';
 import { walkOf, wmin, hill } from './scene.js';
-import { offBox, seek, winHTML, seenBy } from './now.js';
+import { offBox, seek, winHTML, winFade, seenBy } from './now.js';
 import { byKeyNow } from '../now.js';
 
 const wk = d => isWalk(d) ? walk(d).replace('걸어서 ', '') : '<span class="dim">버스, 차</span>';
@@ -27,7 +27,7 @@ export function render(el, arg, opt = {}) {
   $('#star', el).onclick = () => { const o = toggleWatch(c, t); star(); if (o) window.GG?.askNotify?.(); toast(o ? '지켜보는 단지에 담았어요' : '지켜보는 단지에서 뺐어요'); nav.refresh('watch'); };
   $('#shr', el).onclick = () => copy(`${c.n} ${t.a}㎡\n시세 ${won(t.est)} (믿음 정도 ${CONF[conf(t)]}, 최근 1년 ${t.n12}건)\n${addr(c)}, ${c.by}년${c.hh ? `, ${n(c.hh)}세대` : ''}\n국토부 실거래 ${DB.v} 기준, 근거지`, '단지 요약');
   $('#pic', el).onclick = () => shareImage(card('cx', { c, t, f: t.est ? fl : 0, v: t.est ? atFloor(t, fl) : 0 }), c.n);
-  el.addEventListener('scroll', () => { const y = el.scrollTop; $('#ct', el).style.opacity = y > 300 ? 1 : 0; flb.style.visibility = y > 40 ? 'hidden' : ''; }, { passive: true });
+  el.addEventListener('scroll', () => { const y = el.scrollTop; $('#ct', el).style.opacity = y > 300 ? 1 : 0; flb.style.visibility = y > 40 ? 'hidden' : ''; winFade(el); }, { passive: true });
   // 위쪽 창에 실제 단지를 비추고, 고른 층을 건물에 띠로 보여 준다
   const flb = $('#flb', el); let mb = null; el._dead = () => { $('.win', el).innerHTML = art(c, 412, 320, { floor: fl, calm: 1 }); $('.win', el).classList.add('live', 'pic'); };
   windowOn(el, c, c, { floor: () => t.est ? fl : 0 }); const seen0 = el._seen; el._seen = s1 => { seen0(s1); mb = s1.real ? eng().of(ci).filter(b => b.ty === 0).sort((p, q) => q.f * q.h - p.f * p.h)[0] : null; };

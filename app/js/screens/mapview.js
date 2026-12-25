@@ -156,7 +156,7 @@ function flag() {
   if (flagEl._o !== o.id) { flagEl._o = o.id; flagEl.innerHTML = `<span>${esc(o.n.length > 11 ? o.n.slice(0, 10) + '…' : o.n)}</span><b>${won(vw(o).pr)}</b><em>${say(vw(o).gap)} 싸요</em>`; flagEl._w = flagEl.offsetWidth; flagEl._h = flagEl.offsetHeight; flagEl._l = wide() ? 0 : 12; const F0 = $('#frs')?.closest('.frs')?.getBoundingClientRect(); flagEl._t = Math.max(0, F0?.right || 0, ...['#hl', '#cnt'].map(k => $(k)?.getBoundingClientRect().right || 0)) + 10; flagEl._y = F0?.bottom || 0; }
   const c = o.key && byKey(o.key), p = c ? R.project(R.pos[c.i * 2], R.pos[c.i * 2 + 1], R.cHeight(c.i)) : R.project(o.x, o.y, R.zAt(o.x, o.y) + 6); if (!p) return; let y = p[1] - flagEl._h - 9; const top = ($('#t-today>.top')?.getBoundingClientRect().bottom || 60) + 2, lf = y < flagEl._y + 4 ? flagEl._t : flagEl._l; y = Math.max(top, y); const x = Math.min(innerWidth - flagEl._w - 12, Math.max(lf, p[0] - flagEl._w / 2)); flagEl.style.setProperty('--ax', Math.max(16, Math.min(flagEl._w - 16, p[0] - x)).toFixed(1) + 'px'); flagEl.style.transform = `translate(${x.toFixed(1)}px,${(y - sc).toFixed(1)}px)`;
 }
-export function heroScroll(y, H) { if (!R || view !== 'today' || wide()) return; cv().style.transform = y > 0 ? `translate3d(0,${(-y * .34).toFixed(1)}px,0)` : ''; if (y > H * 1.02) R.stop(); else if (!R.raf) R.start(); }
+export function heroScroll(y, H) { if (!R || view !== 'today' || wide()) return; cv().style.transform = y > 0 ? `translate3d(0,${(-y * .34).toFixed(1)}px,0)` : ''; if (y > H * 1.02) R.stop(); else if (!R.raf) R.start(); if (flagEl) flag(); }
 
 // ---- 매물·단지 화면 위쪽의 창. 화면 요소 .win 이 있는 만큼 실제 동네가 보인다
 export function windowOn(el2, o, c, { floor, tag, dong } = {}) {

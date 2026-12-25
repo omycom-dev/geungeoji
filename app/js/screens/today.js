@@ -41,7 +41,7 @@ export function render(el) {
   <section class="sec" id="mk"></section>
   <section class="sec" style="padding-left:0;padding-right:0"><h2 style="padding:0 var(--px)">구경하기</h2><div class="cards">${FEAT.filter(f => !isDead() || (f[0] !== 'look' && f[0] !== 'sun')).map(f => `<button class="feat" data-act="feat" data-k="${f[0]}" style="background-image:url(img/f-${f[0]}.webp)"><b>${f[1].replace('Y', recapYear())}</b><p>${f[2]}</p></button>`).join('')}</div></section>
   <section class="sec open" style="padding-top:22px">${src()}<button class="more" style="margin:8px 0 0 -6px" data-act="go" data-to="prefs">화면과 자료 설정${ic('go', 17)}</button></section></div>`;
-  const H = $('#hero', el); el.addEventListener('scroll', () => { const y = el.scrollTop, h = H.offsetHeight; if (y < h * 1.3) { heroScroll(y, h); H.style.opacity = 1 - Math.min(1, y / (h * .7)); } }, { passive: true });
+  const H = $('#hero', el), T0 = $('.top', el), K = ['#hl', '#cnt', '.frs'].map(k => $(k, H)); el.addEventListener('scroll', () => { const y = el.scrollTop, h = H.offsetHeight; if (y >= h * 1.3) return; heroScroll(y, h); H.style.opacity = 1 - Math.min(1, y / (h * .7)); const b = T0.offsetHeight - 15; for (const e of K) e.style.opacity = y > 0 ? Math.max(0, Math.min(1, (e.offsetTop - y - b) / 15)) : ''; }, { passive: true }); // 글은 위쪽 막대에 닿기 전에 걷혀 로고와 겹치지 않는다
   hero(el, true); flow(el); summary(el); watch(el); FR.pull(el);
 }
 // 시장 요약 세 줄. 누르면 자세한 화면이 열린다

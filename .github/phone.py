@@ -161,7 +161,7 @@ def glt():
     sh('am force-stop com.android.chrome')
 
 # 5.0: 실제 동네 지도가 설치한 앱에서 제대로 오는지, 새 화면들이 뜨는지
-M="""(async()=>{const R=window.__relief;if(!R)return 'R 없음';const n=m=>[...m.values()].filter(t=>t.ok).length;let c='';try{c=(await (await caches.open('gg-land-1')).keys()).length}catch(e){c='보관함 '+e}return {shown:R.shown,off:!!R.off,hB:!!R.hB,A:n(R.TA),B:n(R.TB),S:n(R.TS),bad:[...R.TA.values(),...R.TB.values(),...R.TS.values()].filter(t=>t.bad).length,busy:R.busy,jobs:R.jobs.length,q:R.q.length,worker:!!R.wk,cache:c,w:R.w,h:R.h,d:Math.round(R.cam.d),ql:R.ql||1,lod:+R.lod.toFixed(2),low:!!R.low,still:!!R.still,gt:Math.round(R.gt||0),gn:R.gn||0,tq:!!R.tq,gq:Math.round(R.gq||0),view:document.body.dataset.view,hash:location.hash}})()"""
+M="""(async()=>{const R=window.__relief;if(!R)return 'R 없음';const n=m=>[...m.values()].filter(t=>t.ok).length;let c='';try{c=(await (await caches.open('gg-land-1')).keys()).length}catch(e){c='보관함 '+e}return {shown:R.shown,off:!!R.off,hB:!!R.hB,A:n(R.TA),B:n(R.TB),S:n(R.TS),bad:[...R.TA.values(),...R.TB.values(),...R.TS.values()].filter(t=>t.bad).length,busy:R.busy,jobs:R.jobs.length,q:R.q.length,worker:!!R.wk,cache:c,w:R.w,h:R.h,d:Math.round(R.cam.d),ql:R.ql||1,lod:+R.lod.toFixed(2),low:!!R.low,still:!!R.still,gt:Math.round(R.gt||0),gn:R.gn||0,nh:R.nh||0,view:document.body.dataset.view,hash:location.hash}})()"""
 def settle(t=60):
     a=time.time(); ok=False
     while time.time()-a<t:

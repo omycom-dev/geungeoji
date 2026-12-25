@@ -83,6 +83,8 @@ export function changed() { save(); const T = $('#t-today'); if (T?.innerHTML) {
 
 // ---- 물건 하나
 // 화면 위쪽의 창: 실제 동네가 비친다. 아래 단추로 해, 창밖, 역까지 길을 열어 본다
+// 밀어 올리면 그림 위 단추 줄이 위쪽 둥근 단추에 닿기 전에 걷힌다
+export const winFade = el => { const w = $('.wtl', el), t = $('.top', el); if (!w || !t) return; const k = Math.max(0, Math.min(1, (w.getBoundingClientRect().top - t.getBoundingClientRect().bottom + 6) / 26)); w.style.transition = k < 1 ? 'none' : ''; w.style.opacity = k < 1 ? k.toFixed(2) : ''; w.style.pointerEvents = k < .6 ? 'none' : ''; };
 export const winHTML = (c, o) => `<div class="win"><p class="wcap" id="wcap"></p>${c ? `<div class="wtl"><button data-act="go" data-to="sun-${c.i}">${ic('sun', 19)}해 드는 시간</button><button data-act="go" data-to="look-${c.i}${o?.f ? '-' + o.f + (o.dg ? '-' + o.dg : '') : ''}">${ic('window', 19)}창밖 보기</button><button data-act="go" data-to="walk-${c.i}">${ic('walk', 19)}역까지 걷기</button></div>` : ''}</div>`;
 export const seenBy = el => s => { const c = $('#wcap', el), w = $('.win', el); w?.classList.toggle('real', !!s.real); if (c) c.textContent = s.real ? '' : s.wait ? '실제 동네 모습을 받고 있어요' : s.ok ? '정확한 동 자리가 확인되지 않아 동네 모습을 보여 드려요' : '인터넷이 연결되면 실제 동네 모습이 나와요'; };
 export function one(el, id) {
@@ -118,7 +120,7 @@ export function one(el, id) {
   const s = $('#st', el), si = () => { s?.classList.toggle('on', star()); s?.setAttribute('aria-pressed', star()); }; si(); if (s) s.onclick = () => { const i = S.star.findIndex(x => x.id === o.id); if (i >= 0) S.star.splice(i, 1); else S.star.unshift({ id: o.id, n: nameOf(o), pr: o.pr, dt: o.dt, at: Date.now() }); save(); si(); if (i < 0) window.GG?.askNotify?.(); toast(i >= 0 ? '별표를 뺐어요' : window.GG ? '별표했어요. 값이 내리거나 전날이 되면 알려 드려요' : '별표했어요'); nav.alarm?.(); };
   const rm = $('#rm', el); if (rm) rm.onclick = () => { S.picks = S.picks.filter(p => 'P' + p.id !== o.id); save(); build(); nav.back(); changed(); toast('담은 매물에서 뺐어요'); };
   $('#sh', el).onclick = () => o.base && o.pr ? shareImage(card('now', { o, c: art0 }), nameOf(o)) : copy(`${nameOf(o)}\n${esc(o.g)} ${o.d}`, '물건 요약');
-  el.addEventListener('scroll', () => { $('#ct', el).style.opacity = el.scrollTop > 300 ? 1 : 0; }, { passive: true });
+  el.addEventListener('scroll', () => { $('#ct', el).style.opacity = el.scrollTop > 300 ? 1 : 0; winFade(el); }, { passive: true });
 }
 export const seek = o => `https://m.search.naver.com/search.naver?query=${encodeURIComponent(`${o.g.replace(/^(서울|인천) /, '')} ${o.d} ${o.n} 매매 매물`)}`;
 const recs = o => `<div style="margin-top:4px">${(o.lt || []).map(r => { const d = o.pr ? o.pr / r[1] - 1 : 0; return `<div class="row" style="min-height:52px;padding:10px 0"><span class="g"><span class="t">${won(r[1])}</span><span class="s" style="display:block">${r[0].slice(0, 4)}년 ${md(r[0])}${r[2] ? `, ${r[2]}층` : ''}</span></span><span class="r">${o.pr ? `<span class="s ${d < 0 ? 'cut' : ''}">지금이 ${near(r[1] - o.pr)} ${d < 0 ? '싸요' : '비싸요'}</span>` : ''}</span></div>`; }).join('') || '<p class="empty">같은 크기의 최근 거래가 없어요</p>'}</div>${o.est ? `<p class="note">${o.f ? `${o.f}층 ` : ''}시세는 ${won(o.est)}로 봐요. 국토교통부 신고 실거래로 계산했고, 직거래는 뺐어요.</p>` : ''}`;
