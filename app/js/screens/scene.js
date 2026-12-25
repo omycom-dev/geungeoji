@@ -29,7 +29,7 @@ export function front(b, back) {
 }
 const DIR = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'], dirOf = v => DIR[Math.round((Math.atan2(v[0], v[1]) * deg + 360) % 360 / 45) % 8];
 const flats = c => { const R = eng(), had = new Set(); return R.of(c.i).filter(b => b.ty === 0 && b.f >= 3).sort((a, b) => b.f * b.X.length - a.f * a.X.length).filter(b => !b.num || !had.has(b.num) && had.add(b.num)); }; // 한 동이 여러 덩어리면 가장 큰 것만
-const labs = (el, L) => { const T = $('#tg', el); T.innerHTML = L.map(x => `<span class="${x.c || ''}">${x.h}</span>`).join(''); [...T.children].forEach((e, i) => { L[i].e = e; L[i].w = e.offsetWidth; L[i].t = e.offsetHeight; }); el._L = L; };
+const labs = (el, L) => { const T = $('#tg', el); T.innerHTML = L.map(x => `<span class="${x.c || ''}" style="visibility:hidden">${x.h}</span>`).join(''); [...T.children].forEach((e, i) => { L[i].e = e; L[i].w = e.offsetWidth; L[i].t = e.offsetHeight; }); el._L = L; const R = eng(); if (R) R.dirty = true; }; // 자리를 잡기 전에는 감춰 둔다
 const place = (el, R) => { const U = []; for (const x of el._L || []) { const p = R.project(x.p[0], x.p[1], x.p[2]), r = p && [p[0] - x.w / 2, p[1] - x.t - 8, p[0] + x.w / 2, p[1] - 4], ok = r && r[1] > 64 && !U.some(u => r[0] < u[2] + 3 && r[2] > u[0] - 3 && r[1] < u[3] + 2 && r[3] > u[1] - 2); x.e.style.visibility = ok ? '' : 'hidden'; if (ok) { U.push(r); x.e.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; } } }; // 겹치면 뒤의 것을 감춘다
 const wait = '<p class="empty" id="wt"><b>둘레 건물을 세우고 있어요</b>처음 여는 동네는 몇 초 걸려요.</p>';
 
