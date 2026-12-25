@@ -46,7 +46,7 @@ b,strong{font-weight:700}small{font-size:13.5px}
 #app>*{pointer-events:auto}#app>main,#pages{pointer-events:none}main>*,#pages>*{pointer-events:auto}
 main{position:absolute;inset:0;transition:transform .42s var(--ease),opacity .3s;transform-origin:50% 40%}
 /* 밑에 깔린 화면은 바탕색 막으로 흐린다. 투명하게 만들면 뒤에 있는 도시 그림이 비친다 */
-main::after{content:"";position:absolute;inset:0;z-index:30;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .3s}#app.deep main{transform:translateX(-12%)}#app.deep main::after{opacity:.5}
+main::before{content:"";position:absolute;left:100%;top:0;bottom:0;width:14%;background:var(--bg);pointer-events:none}main::after{content:"";position:absolute;inset:0;z-index:30;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .3s}#app.deep main{transform:translateX(-12%)}#app.deep main::after{opacity:.5}
 #app.film main,#app.film #dock{opacity:0;pointer-events:none;transform:none}#app.film main>*,#app.film #dock>*{pointer-events:none}#app.film .page:not(.clear){opacity:0;transition:opacity .3s}
 /* 매물 화면의 창과 가득 찬 그림: 밑에 깔린 화면을 감추고 도시를 비춘다 */
 #app.thru main,#app.thru #dock,#app.thru .page.under{visibility:hidden!important}
