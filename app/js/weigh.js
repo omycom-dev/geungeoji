@@ -33,7 +33,7 @@ export function weigh(t, p, f1, D, o = {}) {
   else if (d < -e) add('price', 0, `시세보다 ${near(ref - p)} 싸요`, `${fl} 시세 ${won(ref)}과 견준 값이에요. ${W.days > 120 ? '최근 넉 달 거래가 적어 한 해 거래로 셈했으니 어림으로 보세요.' : '왜 싼지만 확인되면 볼 만해요.'}`);
   else add('price', less.length > W.L.length / 2 && W.L.length >= 3 ? 1 : 0, '제값 언저리예요', less.length && W.L.length >= 3 ? `그래도 ${fl}으로 맞추면 ${n(W.L.length)}건 ${less.length === W.L.length ? '모두' : `가운데 ${n(less.length)}건은`} 이보다 쌌어요. 깎을 근거로 쓸 수 있어요.` : `${fl} 시세 ${won(ref)}의 오차 안이에요.`, less.length ? Math.max(0, p - less[0].q) : 0);
   // 2. 급매라는 말
-  if (p && ref && o.flags?.some(x => x === '급매라고 적힘')) d > -Math.max(.03, e) ? add('ad', d > e ? 2 : 1, '급매라고 보기 어려워요', `글에는 급매라고 적혔지만 최근 거래와 ${d > .005 ? '견주면 오히려 비싸요' : '차이가 거의 없어요'}.`, 0) : add('ad', 0, '급매라고 할 만해요', '최근 거래보다 낮은 값이에요.');
+  if (p && ref && o.flags?.some(x => x === '급매라고 적힘')) d > -Math.max(.03, e) ? add('ad', d > e ? 2 : 1, '급매라고 보기 어려워요', `글에는 급매라고 적혔지만 ${d > .005 ? '최근 거래와 견주면 오히려 비싸요.' : d > -.005 ? '최근 거래와 차이가 거의 없어요.' : `시세보다 ${Math.round(-d * 100)}% 싼 정도예요. 이만한 차이는 층이나 집 상태로도 나요.`}`, 0) : add('ad', 0, '급매라고 할 만해요', '최근 거래보다 낮은 값이에요.');
   // 3. 같은 단지가 경매로 나왔으면
   const au = p ? NOW.L.filter(x => x.k === 'a' && x.key === o.key && Math.abs(x.a - t.a) <= 6 && x.e) : []; if (au.length) { const x = au[0], w = x.e[1]; if (w < p * .97) add('court', 1, '같은 단지가 경매로 나와 있어요', `${+x.dt.slice(4, 6)}월 ${+x.dt.slice(6)}일 입찰, ${x.f ? x.f + '층, ' : ''}예상 낙찰가 ${wonR(w)}이에요. 권리 확인이 따로 필요하지만 값을 깎을 때 말해 볼 만해요.`, p - w); }
   // 4. 같은 돈이면. 가깝고 나은 점이 둘 넘고 나쁜 점이 거의 없는 곳만 센다. 많으면 그만큼 이 값이 비싸다는 뜻이다

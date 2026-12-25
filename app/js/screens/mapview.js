@@ -112,7 +112,10 @@ export function go(v, now, pg) {
   else R.start();
   if (v !== 'cover') from = v; else if (from === 'map') from = 'mapcover';
 }
-const show = () => { R.hold = false; R.dirty = true; };
+// 소개 화면이 덮고 있는 동안에는 지도 조각만 받아 두고 그리지 않는다. 처음 켤 때 그림 장치에 일이 몰리지 않게 한다
+let veil = false, due = false;
+const show = () => { if (veil) { due = true; return; } R.hold = false; R.dirty = true; };
+export const cover = v => { veil = v && !wide(); if (!veil && due) { due = false; if (R && !R.dead) show(); } };
 const HOME = () => ({ x: 330, y: 60, d: wide() ? 4700 : 5000, pitch: flat ? 0 : .80, yaw: flat ? 0 : -.22, ox: OX(), oy: 0 });
 const HERO = () => [{ x: 640, y: 40, d: 2300, pitch: 1.24, yaw: -.34 }, { x: 60, y: -700, d: 1900, pitch: 1.22, yaw: .3 }, { x: -2900, y: -1100, d: 2300, pitch: 1.22, yaw: .3 }][heroRg];
 export const hero = r => { heroRg = r; };

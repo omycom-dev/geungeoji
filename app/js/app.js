@@ -78,7 +78,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1) |
 window.onBack = () => { if (closeSheet()) return true; if (stack.length) { back(); return true; } if (cur !== 'today') { tab('today'); return true; } return false; };
 
 window.onInsets = (t, b) => { root.style.setProperty('--st', t + 'px'); root.style.setProperty('--sb', b + 'px'); }; // 앱판: 상태 막대와 아래 막대 높이
-window.onShare = t => { S.hi = 1; $('.hello')?.remove(); while (stack.length) pop(true); tab('trip'); push('vadd', { text: String(t || '') }); }; // 다른 앱에서 ‘공유’로 보낸 매물 글
+window.onShare = t => { S.hi = 1; $('.hello')?.remove(); mapv.cover(false); while (stack.length) pop(true); tab('trip'); push('vadd', { text: String(t || '') }); }; // 다른 앱에서 ‘공유’로 보낸 매물 글
 window.onOpen = h => { if (TABS[h]) tab(h); else if (h) { while (stack.length) pop(true); push(h); } };
 async function boot() {
   load(); nav.theme(); defs(); $('#dock').innerHTML = '<span class="gl"></span>' + [['today', 'today'], ['map', 'map'], ['trip', 'door'], ['mine', 'mine'], ['tools', 'tools']].map(([k, i]) => `<button data-act="tab" data-to="${k}">${ic(i, 24)}${TABS[k][0]}</button>`).join('');
@@ -89,9 +89,9 @@ async function boot() {
     await readVer(FR.live ? 5000 : 1500); const nw = loadNow().then(() => { $('#bt').innerHTML = `지금 실거래보다 싼 집 <b style="font-size:inherit;display:inline">${hits().length}곳</b>`; }).catch(e => console.error('now', e));
     const [core, tx, sig] = await Promise.all(parts.map(p => getText('data/' + p, tick(p)))); setCore(JSON.parse(core)); setComplexes(tx); Object.assign(today.SIG, JSON.parse(sig)); await nw; build();
   } catch (e) { console.error(e); $('#bt').innerHTML = '자료를 읽지 못했어요. 연결을 확인하고<br>다시 열어 주세요.'; const b = document.createElement('button'); b.className = 'btn'; b.style.width = '180px'; b.textContent = '다시 읽기'; b.onclick = () => location.reload(); $('#boot').append(b); return; }
-  const st = mapv.start(p => fetchJson(p)); await Promise.race([st, new Promise(r => setTimeout(r, 6000))]);
+  const h0 = location.hash.slice(1), hi = !S.hi && (!h0 || h0 === 'today'); mapv.cover(hi); const st = mapv.start(p => fetchJson(p)); await Promise.race([st, new Promise(r => setTimeout(r, 6000))]);
   const h = location.hash.slice(1); tab(TABS[h] ? h : /^v(add|sun|cam|snd|walk|eye|cmp|-)/.test(h) ? 'trip' : 'today', true); if (h && !TABS[h]) push(h, {}, true);
-  bell(); trip.badge(); if (!S.hi && (!h || h === 'today')) trip.hello(); setTimeout(() => sweep(p => getText(p)).then(k => { if (k) nav.refresh('trip'); }), 2500);
+  bell(); trip.badge(); if (hi) trip.hello(() => mapv.cover(false)); setTimeout(() => sweep(p => getText(p)).then(k => { if (k) nav.refresh('trip'); }), 2500);
   setTimeout(() => { glide(); $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 950); }, 160); initAI(); initSync(); initBoard(); onSync(() => { nav.refresh('all'); }); watchFresh(); if (window.GG) { watchHook.f = () => nav.alarm(); watchHook.f(); window.GG.ready(); } else if (FR.live && 'serviceWorker' in navigator && !/^(localhost|127)/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 boot();

@@ -335,20 +335,23 @@ def anr():   # 멈춤 기록: 까닭과 멈춘 순간 주 작업 줄이 하던 �
         t=sh(f'cat /data/anr/{x}',90); say('제목',[l[:300] for l in t.splitlines() if re.search(r'Subject|Cmd line|Reason',l)][:6]); open(f'{O}/anr-{n[0]:02d}.txt','w').write(t[:400000])
         for nm in ('main','RenderThread','Chrome_InProcGp','CrGpuMain'): m=re.search(r'"'+nm+r'.*?(?=\n\n)',t,re.S); say('줄',nm,(m[0][:1800] if m else '없음'))
 def cold():
-    '지우고 처음부터 여러 번 켜며, 뜨는 동안 계속 눌러 멈추는지 본다'
-    say('지움',adb(f'uninstall {PK}',120)); say('설치',adb('install -r site/geungeoji.apk',200)); sh('settings put global window_animation_scale 1'); T=[]
-    for k in range(7):
-        sh(f'am force-stop {PK}; pm clear {PK}; rm -f /data/anr/*'); time.sleep(3); sh('logcat -c'); a=time.time(); start(); p0=sh(f'pidof {PK}'); hello=0; slow=0
-        while time.time()-a<36:
-            b=time.time(); sh('input tap 540 1330'); slow=max(slow,time.time()-b)
-            if not hello:
-                try: hello=web("!!document.querySelector('.hello.on')",3) and round(time.time()-a,1)
+    '지우고 처음부터 여러 번 켜며, 뜨는 동안 계속 눌러 멈추는지 본다. 뒤의 세 번은 소개를 본 뒤에 다시 켜기'
+    say('지움',adb(f'uninstall {PK}',120)); say('설치',adb('install -r site/geungeoji.apk',200)); T=[]
+    for k in range(8):
+        new=k<5; sh(f'am force-stop {PK}; rm -f /data/anr/*'); new and sh(f'pm clear {PK}'); time.sleep(3); sh('logcat -c'); t0=sh('date +%s.%N'); a=time.time(); start(); p0=sh(f'pidof {PK}'); up=0; slow=0; Y=1330 if new else 1000
+        while time.time()-a<34:
+            b=time.time(); sh(f'input tap 540 {Y}'); slow=max(slow,time.time()-b)
+            if not up:
+                try: up=web("!!document.querySelector('.hello.on')" if new else "!document.querySelector('#boot')&&!!document.querySelector('#stage.on')",3) and round(time.time()-a,1)
                 except Exception: pass
             time.sleep(.4)
-        p1=sh(f'pidof {PK}'); L=adb('logcat -d -v brief',60); g=lambda r: max([int(x) for x in re.findall(r,L)] or [0]); bad=('ANR in '+PK) in L or p0!=p1; T.append(bad)
-        say(f'{k+1}번째: 소개까지',hello,'초, 건너뛴 그림',g(r'Skipped (\d+) frames'),'장, 가장 긴 그림',g(r'Davey! duration=(\d+)ms'),'ms, 누르는 데 가장 길게',round(slow,1),'초','멈춤 !!' if bad else '괜찮음')
-        if k==0 or bad: shot('cold'+str(k+1))
+        p1=sh(f'pidof {PK}'); L=[l for l in adb('logcat -d -v epoch',60).splitlines() if re.match(r'\s*\d+\.\d+',l)]; f=lambda r: [(round(float(l.split()[0])-float(t0),1),int(re.search(r,l)[1])) for l in L if re.search(r,l)]; bad=any('ANR in '+PK in l for l in L) or p0!=p1; T.append(bad)
+        say(f'{k+1}번째','처음' if new else '다시',': 화면까지',up,'초, 누르는 데 가장 길게',round(slow,1),'초','멈춤 !!' if bad else '괜찮음'); say('   건너뛴 그림(초, 장)',sorted(sorted(f(r'Skipped (\d+) frames'),key=lambda x:-x[1])[:6])); say('   긴 그림(초, ms)',sorted(sorted(f(r'Davey! duration=(\d+)ms'),key=lambda x:-x[1])[:6]))
+        if k in (0,5) or bad: shot('cold'+str(k+1))
         if bad: anr()
+        if k==4:
+            try: web("document.querySelector('.hello #h2')?.click()"); time.sleep(8); shot('cold-after')
+            except Exception as e: say('못 닫음',repr(e)[:100])
     say('처음 켜기 시험: 멈춤',sum(T),'/',len(T))
 
 if 'cold' in sys.argv: cold()
