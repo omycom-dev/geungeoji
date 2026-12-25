@@ -1,7 +1,7 @@
 // 내 기록: 기기에 저장하고, 웹판에서는 본인만 볼 수 있는 저장소에 함께 보관한다
 import { DB, gOf, dOf } from './data.js';
 const K = 'geungeoji.v1';
-const blank = () => ({ at: 0, look: '', sky: '', taste: null, homes: [], watch: [], works: [], prof: { cash: 0, income: 0, first: false, homes: 0, other: 0 }, notes: [], quotes: [], fam: ['나'], seen: '', recent: [], grade: {}, visited: false, sigArea: '', picks: [], now: { sd: '', g: [], sz: '', mx: 0, kd: '', bad: false, o: 'mix' }, al: { on: true, g: [], sd: '', th: 20, mx: 0, small: false }, star: [], nowAt: '', lastRec: {} });
+const blank = () => ({ at: 0, look: '', sky: '', taste: null, homes: [], watch: [], works: [], prof: { cash: 0, income: 0, first: false, homes: 0, other: 0 }, notes: [], quotes: [], fam: ['나'], seen: '', recent: [], grade: {}, visited: false, sigArea: '', picks: [], now: { sd: '', g: [], sz: '', mx: 0, kd: '', bad: false, o: 'mix' }, al: { on: true, g: [], sd: '', th: 20, mx: 0, small: false }, star: [], nowAt: '', lastRec: {}, vis: [], visDay: '', snd0: null, hi: 0 });
 const native = () => window.GG;
 export const S = blank();
 export function load() {

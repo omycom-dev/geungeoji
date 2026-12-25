@@ -7,7 +7,7 @@ export const AMEN = [['초', '초등학교'], ['공', '공원'], ['테', '테니
 
 export function setCore(core) {
   BASE = Date.parse(core.v + 'T00:00:00Z'); const [y0, m0] = core.m0.split('-').map(Number); DB.y0 = y0; DB.m0 = m0 - 1; DB.y = +core.v.slice(0, 4); DB.m = +core.v.slice(5, 7); DB.last = core.last || core.v; DB.first = null; cache.clear(); dj.clear();
-  Object.assign(DB, { v: core.v, F: core.F.map(x => x / 100), bt: core.bt, rows: core.rows, lines: core.ln, B: core.b });
+  Object.assign(DB, { v: core.v, F: core.F.map(x => x / 100), bt: core.bt, rows: core.rows, lines: core.ln, B: core.b, fee: core.fee || null });
   DB.G = core.g.map((g, i) => ({ i, n: g[0], reg: g[1], ix: g[2], vol: g[3], m24: g[4], j12: g[5], sd: g[6], x: g[7], y: g[8], s: g[0].replace(/^(서울|인천) /, '') }));
   DB.D = core.d.map((d, i) => ({ i, n: d[0], g: d[1], x: d[2], y: d[3], c: [] }));
   DB.ST = core.st.map((s, i) => ({ i, n: s[0], x: s[1], y: s[2], l: s[3] }));
@@ -26,7 +26,7 @@ export function setComplexes(txt) {
   const C = [], T = [];
   for (const l of txt.split('\n')) {
     const f = l.split(','), i = C.length, k = f[12].split(':');
-    const c = { i, g: +f[0], d: +f[1], n: f[2], jb: f[3], by: +f[4] || 0, hh: +f[5] || 0, x: +f[6], y: +f[7], geo: +f[8], st: [f[9], f[10], f[11]].map(s => s.split(':').map(Number)), am: k.map(Number), par: +f[13] || 0, heat: HEAT[+f[14]] || '', cor: COR[+f[15]] || '', bld: DB.B[+f[16]] || '', top: +f[17] || 0, ev: +f[18] || 0, rent: +f[19] || 0, x24: +f[20] || 0, xh: +f[21] || 0, cls: f[22] || '', t: [] };
+    const c = { i, g: +f[0], d: +f[1], n: f[2], jb: f[3], by: +f[4] || 0, hh: +f[5] || 0, x: +f[6], y: +f[7], geo: +f[8], st: [f[9], f[10], f[11]].map(s => s.split(':').map(Number)), am: k.map(Number), par: +f[13] || 0, heat: HEAT[+f[14]] || '', cor: COR[+f[15]] || '', bld: DB.B[+f[16]] || '', top: +f[17] || 0, ev: +f[18] || 0, rent: +f[19] || 0, x24: +f[20] || 0, xh: +f[21] || 0, cls: f[22] || '', fee: f[24] ? f[24].split(':').map(Number) : null, al: f[25] || '', t: [] };
     for (const s of f[23].split(' ')) {
       const a = s.split(':').map(v => v === '' ? 0 : +v);
       const t = { i: T.length, c: i, a: a[0], est: a[1] || 0, disp: (a[2] || 0) / 1000, src: a[3] || 0, n12: a[4] || 0, n3: a[5] || 0, nd: a[6] || 0, pk: a[7] || 0, pym: a[8] || 0, je: a[9] || 0, nj: a[10] || 0, nr: a[11] || 0, fair: a[12] || 0, wn: a[13] || 0, wd: a[14] || 0, wm: a[15] || 0 };
@@ -50,7 +50,7 @@ export function setComplexes(txt) {
   DB.grade = v => { for (let i = 0; i < 8; i++) if (v >= cut[i]) return i + 1; return 9; }; DB.gradeCut = cut;
   for (const c of C) c.gr = c.ppa ? DB.grade(c.ppa) : 0;
   // 검색용 정규화
-  for (const c of C) c.k = norm(c.n);
+  for (const c of C) { c.k = norm(c.n); if (c.al) c.ka = norm(c.al); } // al: K-apt 에 적힌 이름. 매물 글과 사람들은 이 이름을 더 자주 쓴다
   DB.ready = true;
 }
 export const norm = s => s.toLowerCase().replace(/[\s()\[\]·.,\-_~/&']/g, '').replace(/이편한세상/g, 'e편한세상').replace(/아파트$/, '');
@@ -65,8 +65,8 @@ export function searchComplex(q, limit = 20) {
   for (const c of DB.C) {
     const g = gOf(c), d = dOf(c); let s = 0;
     if (isCho) { const k = c.ch || (c.ch = cho(c.k)); const p = k.indexOf(q.replace(/\s/g, '')); if (p < 0) continue; s = p === 0 ? 60 : 30; }
-    else if (c.k === all) s = 120; else if (c.k.startsWith(all)) s = 90; else if (c.k.includes(all)) s = 70;
-    else { const hay = norm(g.n) + '|' + norm(d.n) + '|' + c.k; let hit = 0, nm = 0; for (const t of toks) { if (hay.includes(t)) hit++; if (c.k.includes(t)) nm++; } if (hit < toks.length) continue; s = 40 + nm * 12; }
+    else if (c.k === all || c.ka === all) s = 120; else if (c.k.startsWith(all) || c.ka?.startsWith(all)) s = 90; else if (c.k.includes(all) || c.ka?.includes(all)) s = 70;
+    else { const hay = norm(g.n) + '|' + norm(d.n) + '|' + c.k + (c.ka ? '|' + c.ka : ''); let hit = 0, nm = 0; for (const t of toks) { if (hay.includes(t)) hit++; if (c.k.includes(t) || c.ka?.includes(t)) nm++; } if (hit < toks.length) continue; s = 40 + nm * 12; }
     s += Math.min(25, Math.sqrt(c.n12) * 2.4) + Math.min(10, c.hh / 300); out.push([s, c]);
   }
   return out.sort((a, b) => b[0] - a[0]).slice(0, limit).map(x => x[1]);

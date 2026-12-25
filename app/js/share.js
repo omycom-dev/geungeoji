@@ -1,12 +1,14 @@
 // 보내기 좋은 그림 한 장. 캔버스에 직접 그린다
-import { DB, gOf, conf, CONF } from './data.js';
+import { DB, BASE, gOf, conf, CONF } from './data.js';
 import { won, wonS, pct, n, sheet, size, near, off, wonR } from './ui.js';
 import './art.js';
 import { photo } from './screens/mapview.js';
+import { photoUrl } from './sensor.js';
+import { gapTxt, wentAt } from './trip.js';
 const FN = '"Wanted Sans","Apple SD Gothic Neo",sans-serif', W = 1080, H = 1440;
 const G = (g, x0, y0, x1, y1, L) => { const q = g.createLinearGradient(x0, y0, x1, y1); L.forEach(([a, c]) => q.addColorStop(a, c)); return q; };
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-const tx = (g, s, x, y, z, w = 700, c = '#0E1C38', a = 'left', mw) => { g.font = `${w} ${z}px ${FN}`; g.letterSpacing = -z * .05 + 'px'; g.fillStyle = c; g.textAlign = a; if (mw) while (g.measureText(s).width > mw && z > 20) { z -= 2; g.font = `${w} ${z}px ${FN}`; g.letterSpacing = -z * .05 + 'px'; } g.fillText(s, x, y); return g.measureText(s).width; };
+const tx = (g, s, x, y, z, w = 700, c = '#0E1C38', a = 'left', mw) => { g.font = `${w} ${z}px ${FN}`; g.letterSpacing = -z * (z < 46 ? .03 : .045) + 'px'; g.fillStyle = c; g.textAlign = a; if (mw) while (g.measureText(s).width > mw && z > 20) { z -= 2; g.font = `${w} ${z}px ${FN}`; g.letterSpacing = -z * (z < 46 ? .03 : .045) + 'px'; } g.fillText(s, x, y); return g.measureText(s).width; };
 const logo = (g, x, y, k) => { g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = '#0E1C38'; g.lineWidth = 6.4; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D('M8 11h29v29')); g.stroke(new Path2D('M8 23.5h16.5V40')); g.fillStyle = G(g, 5, 0, 16, 0, [[0, '#FF5C4B'], [1, '#FFC566']]); rr(g, 5.5, 31.5, 10.5, 10.5, 3); g.fill(); g.restore(); };
 function city(g, seed, k, hues) { let s = seed; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let L = 0; L < 3; L++) { let x = -40; while (x < W + 40) { const w = 70 + r() * 90, h = (150 + r() * 330) * (.55 + L * .28) * k, y = H - h + (2 - L) * -60; g.fillStyle = hues[L]; g.fillRect(x, y, w, h + 400); if (L) for (let a = x + 12; a < x + w - 14; a += 21) for (let b = y + 16; b < H; b += 27) if (r() < .34) { g.fillStyle = ['#7E9DBE', '#93AECB', '#A9C0D8'][Math.floor(r() * 3)]; g.globalAlpha = .35 + r() * .6; g.fillRect(a, b, 10, 14); g.globalAlpha = 1; } x += w + 6 + r() * 18; } } }
 export function card(kind, F) {
@@ -34,4 +36,22 @@ export async function shareImage(cv, name) {
   const url = cv.toDataURL('image/jpeg', .92); if (window.GG?.shareImage) { window.GG.shareImage(url.slice(23), name); return; }
   try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare) { const f = new File([Uint8Array.from(atob(url.slice(23)), c => c.charCodeAt(0))], name.replace(/\s/g, '_') + '.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } } catch (e) { if (e?.name === 'AbortError') return; }
   sheet(`<h2>${name}</h2><p class="sub sm" style="margin:4px 0 12px">그림을 길게 누르거나 오른쪽 단추로 눌러 저장하세요</p><img src="${url}" alt="${name}" style="width:100%;border-radius:24px;display:block">`);
+}
+// ---- 보고 온 집 한 장: 값의 근거와 가서 잰 것을 한 그림에. 길이는 담은 만큼 늘어난다
+const C3 = { g: ['#E0F5EC', '#0A7450'], w: ['#FFF2DA', '#8A5200'], r: ['#FDE9EC', '#C41C36'], '': ['#F0F3F8', '#121826'] };
+const wrap = (g, s, x, y, mw, z, w, c, lh = 1.5, max = 9) => { g.font = `${w} ${z}px ${FN}`; g.letterSpacing = -z * .035 + 'px'; g.fillStyle = c; g.textAlign = 'left'; let l = '', k = 0; for (const p of s.split(' ')) { const q = l ? l + ' ' + p : p; if (g.measureText(q).width > mw && l) { if (++k >= max) { g.fillText(l + '…', x, y); return y + z * lh; } g.fillText(l, x, y); y += z * lh; l = p; } else l = q; } if (l) { g.fillText(l, x, y); y += z * lh; } return y; };
+const load = u => new Promise(r => { if (!u) { r(null); return; } const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+export async function tripCard(x, F) {
+  const { v, c, t, w, vd } = x, cv = document.createElement('canvas'); cv.width = W; cv.height = 3000; const g = cv.getContext('2d'), M = 64, IW = W - M * 2; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, 3000); g.fillStyle = G(g, 0, 0, 0, 620, [[0, '#CFE5F8'], [1, '#FFFFFF']]); g.fillRect(0, 0, W, 620);
+  const went = wentAt(v), d = new Date((went > 1e12 ? went : Date.now()) + 324e5); tx(g, `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()} ${went ? '보고 온' : '따져 본'} 집${v.demo ? ' (예시)' : ''}`, M, 112, 34, 640, '#33496E'); logo(g, W - 226, 66, 1.25); tx(g, '근거지', W - M, 112, 40, 900, '#0E1C38', 'right');
+  tx(g, c.n, M, 214, 80, 900, '#0E1C38', 'left', IW); tx(g, `${gOf(c).n}, ${size(t.a)}${v.dg ? ` ${v.dg}동` : ''}${v.f ? ` ${v.f}층` : ''}`, M, 272, 36, 560, '#33496E', 'left', IW);
+  let y = 372; tx(g, { sale: '들은 값', jeonse: '전세금', wolse: '보증금과 월세' }[v.deal], M, y, 34, 640, '#4A5365'); y += 104; tx(g, v.deal === 'wolse' ? `${won(v.p)} / 월 ${n(v.m)}만` : won(v.p), M, y, 112, 920, '#0E1C38', 'left', IW); y += 44;
+  const K = { no: C3.r, ok: C3.g, cut: C3.w, na: C3[''] }[vd[0]], gap = gapTxt(x); rr(g, M, y, IW, 128, 32); g.fillStyle = K[0]; g.fill(); tx(g, vd[1], M + 36, y + (gap ? 58 : 78), 40, 820, K[1], 'left', IW - 72); if (gap) tx(g, `${gap}${w.cap && v.deal === 'sale' ? `. 넘기지 말 값 ${won(w.cap)}` : ''}`, M + 36, y + 104, 32, 620, K[1], 'left', IW - 72); y += 128 + 60;
+  tx(g, '가서 재고 본 것', M, y, 42, 840, '#0E1C38'); y += 30; const R = F.slice(1); if (!R.length) { tx(g, '아직 재지 않았어요', M, y + 44, 34, 560, '#667085'); y += 90; }
+  for (const f of R) { const q = C3[f[2]] || C3['']; rr(g, M, y, IW, 96, 26); g.fillStyle = q[0]; g.fill(); tx(g, f[0], M + 32, y + 60, 33, 620, '#4A5365'); tx(g, f[1], W - M - 32, y + 60, 35, 760, q[1], 'right', IW - 330); y += 110; }
+  if (v.memo) { y += 34; y = wrap(g, v.memo.replace(/\s+/g, ' '), M, y, IW, 34, 540, '#4A5365', 1.5, 5); }
+  const L = w.W.L.slice(0, 5); if (L.length) { y += 48; tx(g, `견준 거래 ${w.W.L.length}건`, M, y, 42, 840, '#0E1C38'); y += 22; for (const r of L) { y += 62; const z = new Date(BASE - r.d * 864e5); tx(g, `${z.getUTCMonth() + 1}월 ${z.getUTCDate()}일 ${r.f}층`, M, y, 34, 540, '#4A5365'); tx(g, won(r.p), 560, y, 36, 740, '#0E1C38', 'right'); if (r.q) tx(g, `이 층으로 ${won(r.q)}`, W - M, y, 32, 600, v.p && r.q < v.p * .995 ? '#C7360F' : '#667085', 'right'); g.fillStyle = '#E6EAF0'; g.fillRect(M, y + 20, IW, 2); } y += 30; }
+  const P = (await Promise.all((v.r.ph || []).slice(-3).map(async p => load(await photoUrl(p.id))))).filter(Boolean); if (P.length) { y += 48; const pw = (IW - 20 * (P.length - 1)) / P.length, ph = Math.min(420, pw * 1.25); P.forEach((im, i) => { const k = Math.max(pw / im.width, ph / im.height), sw = pw / k, sh = ph / k; g.save(); rr(g, M + i * (pw + 20), y, pw, ph, 28); g.clip(); g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, M + i * (pw + 20), y, pw, ph); g.restore(); }); y += ph; }
+  y += 56; y = wrap(g, `값은 국토교통부에 ${DB.v.replace(/-/g, '.')}까지 신고된 실거래로 셈했고, 해는 건물 높이나 직접 그은 윗선으로 계산했어요. 소리와 걸은 시간은 휴대폰으로 잰 참고값이에요. 계약 전에는 등기부와 현장을 다시 확인하세요.`, M, y, IW, 27, 500, '#667085', 1.5, 4); y += 20;
+  const out = document.createElement('canvas'); out.width = W; out.height = Math.min(3000, Math.round(y)); out.getContext('2d').drawImage(cv, 0, 0); return out;
 }

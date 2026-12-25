@@ -1,6 +1,6 @@
 // 시작점: 자료를 읽고, 화면을 갈아 끼운다
 import { DB, setCore, setComplexes, stale } from './data.js';
-import { $, $$, ic, closeSheet } from './ui.js';
+import { $, $$, ic, closeSheet, toast } from './ui.js';
 import { nav, acts, on } from './nav.js';
 import { S, load, initSync, onSync, watchHook } from './store.js';
 import { initAI } from './ai.js';
@@ -13,6 +13,10 @@ import * as cx from './screens/complex.js';
 import * as more from './screens/more.js';
 import * as scn from './screens/scene.js';
 import * as plan from './screens/plan.js';
+import * as trip from './screens/trip.js';
+import { sunp, camp } from './screens/sunlight.js';
+import { snd, wlk, eye } from './screens/gauge.js';
+import { sweep } from './trip.js';
 import { board, post, initBoard } from './screens/board.js';
 import * as nowv from './screens/now.js';
 import { build, hits } from './now.js';
@@ -28,9 +32,9 @@ nav.theme = () => { const lt = !(S.look === 'dark' || (S.look === 'auto' && !mq.
 const scrolled = (el, at) => el.addEventListener('scroll', () => { const T = $('.top', el), b = el.scrollTop > at(); if (T && T.classList.contains('scrolled') !== b) { T.classList.toggle('scrolled', b); nav.theme(); } }, { passive: true });
 mq.addEventListener?.('change', () => nav.theme());
 
-const TABS = { today: ['급매', el => today.render(el)], map: ['지도', el => mapv.render(el)], find: ['찾기', el => find.render(el)], mine: ['내 집', el => mine.render(el)], tools: ['도구함', el => tools.render(el)] };
-const PAGES = { cmp: plan.compare, route: plan.route, sun: scn.sun, look: scn.look, walk: scn.walk, c: cx.render, t: tools.page, g: more.region, h: mine.home, homeform: mine.form, signals: more.signals, news: more.news, alerts: more.alerts, prefs: more.prefs, src: more.sources, recent: more.recent, now: nowv.list, n: nowv.one, 'find-complex': more.finder, board, post, recap, deck, market: today.market };
-let cur = 'today'; const stack = [], drawn = new Set();
+const TABS = { today: ['급매', el => today.render(el)], map: ['지도', el => mapv.render(el)], trip: ['집 보러', el => trip.render(el)], find: ['찾기', el => find.render(el)], mine: ['내 집', el => mine.render(el)], tools: ['도구함', el => tools.render(el)] };
+const PAGES = { v: trip.page, vadd: trip.add, vcmp: trip.cmp, vsun: sunp, vcam: camp, vsnd: snd, vwalk: wlk, veye: eye, cmp: plan.compare, route: plan.route, sun: scn.sun, look: scn.look, walk: scn.walk, c: cx.render, t: tools.page, g: more.region, h: mine.home, homeform: mine.form, signals: more.signals, news: more.news, alerts: more.alerts, prefs: more.prefs, src: more.sources, recent: more.recent, now: nowv.list, n: nowv.one, 'find-complex': more.finder, board, post, recap, deck, market: today.market };
+let cur = 'today', making = null; const stack = [], drawn = new Set();
 
 const parts = ['core.json', 'cx.txt', 'sig.json'], SIZE = { 'core.json': 136, 'cx.txt': 3590, 'sig.json': 99 };
 async function getText(path, tick) { const r = await fetch(q(path)); if (!r.ok) throw new Error(path + ' ' + r.status); if (!tick || !r.body) return r.text(); const rd = r.body.getReader(), b = []; let k = 0; for (;;) { const { value, done } = await rd.read(); if (done) break; b.push(value); k += value.length; tick(k / 1024); } return new Blob(b).text(); }
@@ -39,7 +43,7 @@ nav.fetchText = p => getText(p); const fetchJson = async p => JSON.parse(await g
 const setHash = (h, rep) => { try { if (location.hash.slice(1) !== h) rep ? location.replace('#' + h) : (location.hash = h); } catch { /* 주소를 못 바꿔도 화면은 움직인다 */ } };
 const topHash = () => stack.length ? stack[stack.length - 1].hash : cur;
 const stageFor = () => stack.length ? stack[stack.length - 1].el._stage || (stack[stack.length - 1].el._film ? 'film' : 'cover') : cur === 'today' || cur === 'map' ? cur : 'cover';
-const glide = () => { const b = $(`#dock [data-to=${cur}]`), g = $('#dock .gl'); if (!b || !g) return; g.style.width = '58px'; g.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - 29}px)`; }; addEventListener('resize', () => glide());
+const glide = () => { const b = $(`#dock [data-to=${cur}]`), g = $('#dock .gl'); if (!g) return; g.style.opacity = b ? 1 : 0; if (!b) return; g.style.width = '58px'; g.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - 29}px)`; }; addEventListener('resize', () => glide());
 const stage = now => mapv.go(stageFor(), now, stack[stack.length - 1]?.el), thru = v => $('#app').classList.toggle('thru', v); // thru: 매물 화면의 창으로 도시가 보이게 밑에 깔린 화면을 감춘다
 const deep = () => { const t = stack[stack.length - 1]?.el; $('#app').classList.toggle('deep', !!stack.length); $('#app').classList.toggle('film', !!t?._film); stack.forEach((p, i) => p.el.classList.toggle('under', i < stack.length - 1)); };
 function tab(n, quiet) {
@@ -49,14 +53,15 @@ function tab(n, quiet) {
 }
 function push(to, opt = {}, quiet) {
   const name = PAGES[to] ? to : to.split('-')[0], arg = PAGES[to] ? '' : to.slice(name.length + 1); if (!PAGES[name]) return false; const el = document.createElement('section'); el.className = 'page'; $('#pages').append(el);
-  const P = { hash: to, name, arg, opt, el }; try { PAGES[name](el, arg, opt); } catch (e) { console.error(e); el.innerHTML = `<header class="top nav"><button class="ib" data-act="back" aria-label="뒤로">${ic('back')}</button></header><p class="empty" style="padding:20px"><b>이 화면을 열지 못했어요</b>뒤로 갔다가 다시 열어 주세요.</p>`; }
+  const P = { hash: to, name, arg, opt, el }; making = P; try { PAGES[name](el, arg, opt); } catch (e) { console.error(e); el.innerHTML = `<header class="top nav"><button class="ib" data-act="back" aria-label="뒤로">${ic('back')}</button></header><p class="empty" style="padding:20px"><b>이 화면을 열지 못했어요</b>뒤로 갔다가 다시 열어 주세요.</p>`; }
+  const lost = !making; making = null; if (lost) { el.remove(); setHash(topHash(), true); toast(name[0] === 'v' ? '지운 기록이라 열 수 없어요' : '지금은 열 수 없는 화면이에요'); return false; }
   scrolled(el, () => el._over || 4); const prev = stack[stack.length - 1], under = prev ? prev.el : $('#t-' + cur); prev?.el._cover?.(); stack.push(P); requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('on'); deep(); })); const f = stageFor(); f === 'film' ? stage() : setTimeout(() => { if (stack[stack.length - 1] !== P) return; if (el._stage) thru(true); stage(); }, 430);
   setTimeout(() => { if (stack[stack.length - 1] === P && under !== el) under.inert = true; }, 0); if (!quiet) setHash(to); nav.theme(); return true;
 }
 function pop(now) { const P = stack.pop(); if (!P) return; const el = P.el; $('.win', el)?.classList.remove('live'); thru(false); el._off?.(); el.classList.add('off'); el.classList.remove('on'); const t = stack[stack.length - 1]?.el; (t || $('#t-' + cur)).inert = false; t?._uncover?.(); deep(); if (!now) { if (t?._stage) { $('.win', t)?.classList.remove('live'); setTimeout(() => { if (stack[stack.length - 1]?.el !== t) return; thru(true); stage(); }, 430); } else stage(); } now ? el.remove() : setTimeout(() => el.remove(), 480); nav.theme(); }
-function back() { if (closeSheet()) return; if (stack.length) { pop(); setHash(topHash(), true); } else tab('today'); }
+function back() { if (making) { making = null; return; } if (closeSheet()) return; if (stack.length) { pop(); setHash(topHash(), true); } else tab('today'); }
 Object.assign(nav, { tab, push, back, mapMode: k => mapv.setMode(k), pick: cb => push('find-complex', { pick: cb }), flyTo: o => mapv.flyTo(o, 1100), nowIn: () => { build(); const T = $('#t-today'); if (drawn.has('today')) { nowv.hero(T); nowv.flow(T); } mapv.fresh(); nav.refresh('now'); bell(); }, nwIn: () => bell(), alarm: () => window.GG?.setAlarm?.(JSON.stringify(alarmPayload())), ask: t => find.submit(t), refresh(w) {
-  const T = $('#t-today'), M = $('#t-mine'); if (w === 'watch' || w === 'mine' || w === 'all') { if (drawn.has('today')) today.watch(T); } if ((w === 'mine' || w === 'works' || w === 'watch' || w === 'all') && drawn.has('mine')) mine.render(M); if ((w === 'works' || w === 'all') && drawn.has('map')) mapv.refresh(); if (w === 'works') stack.forEach(p => p.el._re?.()); if (w === 'now') stack.forEach(p => p.el._now?.()); if (w === 'page' && stack.length) { const p = stack[stack.length - 1]; PAGES[p.name](p.el, p.arg, p.opt); } if (w === 'all') { nav.theme(); while (stack.length) pop(true); }
+  const T = $('#t-today'), M = $('#t-mine'); if (w === 'watch' || w === 'mine' || w === 'all') { if (drawn.has('today')) today.watch(T); } if ((w === 'mine' || w === 'works' || w === 'watch' || w === 'all') && drawn.has('mine')) mine.render(M); if ((w === 'works' || w === 'all') && drawn.has('map')) mapv.refresh(); if (w === 'works') stack.forEach(p => p.el._re?.()); if (w === 'now') stack.forEach(p => p.el._now?.()); if (w === 'trip' || w === 'triptab' || w === 'all') { if (drawn.has('trip')) trip.render($('#t-trip')); trip.badge(); if (w === 'trip') stack.slice(0, -1).forEach(p => p.el._re?.()); } if (w === 'page' && stack.length) { const p = stack[stack.length - 1]; PAGES[p.name](p.el, p.arg, p.opt); } if (w === 'all') { nav.theme(); while (stack.length) pop(true); }
 } });
 const bell = () => { const b = $('#bell'); if (b) b.hidden = !more.newsCount(); };
 stale.f = () => check(true); // 서버 자료가 그새 바뀌었으면 섞어 읽지 않고 다시 연다
@@ -73,10 +78,10 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1) |
 window.onBack = () => { if (closeSheet()) return true; if (stack.length) { back(); return true; } if (cur !== 'today') { tab('today'); return true; } return false; };
 
 window.onInsets = (t, b) => { root.style.setProperty('--st', t + 'px'); root.style.setProperty('--sb', b + 'px'); }; // 앱판: 상태 막대와 아래 막대 높이
-window.onShare = t => { while (stack.length) pop(true); push('t-read', { text: String(t || '') }); }; // 다른 앱에서 ‘공유’로 보낸 매물 글
+window.onShare = t => { S.hi = 1; $('.hello')?.remove(); while (stack.length) pop(true); tab('trip'); push('vadd', { text: String(t || '') }); }; // 다른 앱에서 ‘공유’로 보낸 매물 글
 window.onOpen = h => { if (TABS[h]) tab(h); else if (h) { while (stack.length) pop(true); push(h); } };
 async function boot() {
-  load(); nav.theme(); defs(); $('#dock').innerHTML = '<span class="gl"></span>' + [['today', 'today'], ['map', 'map'], ['find', 'search'], ['mine', 'mine'], ['tools', 'tools']].map(([k, i]) => `<button data-act="tab" data-to="${k}">${ic(i, 24)}${TABS[k][0]}</button>`).join('');
+  load(); nav.theme(); defs(); $('#dock').innerHTML = '<span class="gl"></span>' + [['today', 'today'], ['map', 'map'], ['trip', 'door'], ['mine', 'mine'], ['tools', 'tools']].map(([k, i]) => `<button data-act="tab" data-to="${k}">${ic(i, 24)}${TABS[k][0]}</button>`).join('');
   const box = $('#bl'); box.innerHTML = '<i></i>'.repeat(60); const wn = [...box.children].map((e, i) => [(i * 37 + 11) % 60, e]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const got = {}, tot = parts.reduce((a, p) => a + SIZE[p], 0), tick = p => k => { got[p] = Math.min(k, SIZE[p]); const r = Object.values(got).reduce((a, b) => a + b, 0) / tot; wn.forEach((e, i) => e.classList.toggle('on', i < r * 42)); };
   try {
@@ -85,8 +90,8 @@ async function boot() {
     const [core, tx, sig] = await Promise.all(parts.map(p => getText('data/' + p, tick(p)))); setCore(JSON.parse(core)); setComplexes(tx); Object.assign(today.SIG, JSON.parse(sig)); await nw; build();
   } catch (e) { console.error(e); $('#bt').innerHTML = '자료를 읽지 못했어요. 연결을 확인하고<br>다시 열어 주세요.'; const b = document.createElement('button'); b.className = 'btn'; b.style.width = '180px'; b.textContent = '다시 읽기'; b.onclick = () => location.reload(); $('#boot').append(b); return; }
   const st = mapv.start(p => fetchJson(p)); await Promise.race([st, new Promise(r => setTimeout(r, 6000))]);
-  const h = location.hash.slice(1); tab(TABS[h] ? h : 'today', true); if (h && !TABS[h]) push(h, {}, true);
-  bell();
+  const h = location.hash.slice(1); tab(TABS[h] ? h : /^v(add|sun|cam|snd|walk|eye|cmp|-)/.test(h) ? 'trip' : 'today', true); if (h && !TABS[h]) push(h, {}, true);
+  bell(); trip.badge(); if (!S.hi && (!h || h === 'today')) trip.hello(); setTimeout(() => sweep(p => getText(p)).then(k => { if (k) nav.refresh('trip'); }), 2500);
   setTimeout(() => { glide(); $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 950); }, 160); initAI(); initSync(); initBoard(); onSync(() => { nav.refresh('all'); }); watchFresh(); if (window.GG) { watchHook.f = () => nav.alarm(); watchHook.f(); window.GG.ready(); } else if (FR.live && 'serviceWorker' in navigator && !/^(localhost|127)/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 boot();

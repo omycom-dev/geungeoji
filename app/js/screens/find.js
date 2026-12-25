@@ -1,6 +1,7 @@
 // 말로 찾기: 조건을 알아듣고, 고른 이유를 붙인다. 계산과 단지 질문도 여기서 답한다
 import { DB, addr, gOf, conf, CONF } from '../data.js';
 import { parse, search, chips, dropChip, reasons, mentions, money } from '../nlp.js';
+import { talk, vagueName } from '../name.js';
 import { feeMax, loanLimit, buyCost } from '../calc.js';
 import { $, esc, ic, won, man, pct, cls, n, toast, pyeong, size, wonR } from '../ui.js';
 import { nav, on, acts } from '../nav.js';
@@ -32,11 +33,12 @@ export function submit(text) {
 }
 const Qword = /어때|어떄|괜찮|사도|살까|비싸|비싼가|싼가|싼 ?거|적당|얼마|전망|오를까|내릴까|떨어질|비교|차이|좋아|나아|나은|어디가|맞아|\?|？/;
 function answer(text) {
-  const C = mentions(text), M = money(text), ar = /(\d{2,3})\s*(?:㎡|타입|제곱|m2)/.exec(text) || /(?:^|\s)(\d{2,3})(?=\s|$|이면|에)/.exec(text.replace(/\d+(\.\d+)?\s*(억|천|만|분|년|층|평|세대|인)/g, ' ')), py = /(\d{2,3})\s*평/.exec(text), fl = /(\d{1,2})\s*층/.exec(text);
+  const K = talk(text), O = mentions(text), C = O.length > Math.max(1, K.length) ? O : K.length ? K : O.filter(c => c.near > 0 || c.hit === c.k && c.k.length > 3), M = money(text), ar = /(\d{2,3})\s*(?:㎡|타입|제곱|m2)/.exec(text) || /(?:^|\s)(\d{2,3})(?=\s|$|이면|에)/.exec(text.replace(/\d+(\.\d+)?\s*(억|천|만|분|년|층|평|세대|인)/g, ' ')), py = /(\d{2,3})\s*평/.exec(text), fl = /(\d{1,2})\s*층/.exec(text);
   const ty = c => { const w = ar ? +ar[1] : py ? +py[1] * 2.5 : 0; const L = c.t.map(j => DB.T[j]).filter(t => t.est); if (!L.length) return DB.T[c.m]; return w ? L.sort((a, b) => Math.abs(a.a - w) - Math.abs(b.a - w))[0] : DB.T[c.m]; };
-  if (C.length >= 2) return { kind: 'cmp', L: C.slice(0, 3).map(c => [c, ty(c)]) };
+  if (C.length >= 2) { const L = C.slice(0, 3), z = !ar && !py && [84, 59, 74, 49, 114].find(a => L.every(c => c.t.some(j => DB.T[j].est && Math.abs(DB.T[j].a - a) < 4))); return { kind: 'cmp', L: L.map(c => [c, z ? c.t.map(j => DB.T[j]).filter(t => t.est).sort((a, b) => Math.abs(a.a - z) - Math.abs(b.a - z))[0] : ty(c)]) }; }
   if (C.length === 1 && (Qword.test(text) || M.length || text.length < 24)) { const t = ty(C[0]), p = M.length && !/전세|월세/.test(text) ? M[0].v / 10 : 0; return { kind: 'one', c: C[0], t, p, f: fl ? +fl[1] : 0 }; }
   if (M.length && /복비|중개|수수료|대출|취득세|세금|비용|얼마(나)? ?(들|필요|있어야)|드는 ?돈|필요한 ?돈/.test(text) && !/(찾아|추천|있는 집|집 있)/.test(text)) return { kind: 'calc', p: M[0].v, text, first: /생애|첫/.test(text), reg: !/비규제/.test(text) };
+  if (!C.length && text.length < 24 && (Qword.test(text) || M.length)) { const w = vagueName(text); if (w) return { kind: 'where', n: w }; }
   const Q = parse(text); const only = (Q.g.length || Q.d.length || Q.sd != null) && !(Q.cash || Q.priceMax || Q.gapMax || Q.depMax || Q.moMax || Q.work.length || Q.near.length || Q.area || Q.age || Q.hh);
   if (only && Qword.test(text) && !/찾|추천|보여/.test(text)) { const two = [...new Set([...Q.g, ...Q.d.map(d => DB.D[d].g)])].slice(0, 3); if (two.length > 1 && !hasAI()) return { kind: 'regs', L: two.map(i => DB.G[i]) }; const g = Q.g.length ? DB.G[Q.g[0]] : Q.d.length ? DB.G[DB.D[Q.d[0]].g] : null; if (g && !hasAI()) return { kind: 'reg', g }; if (g) return { kind: 'ai', ctx: '', out: '' }; }
   let use = Q; if (lastQ) { const small = !(Q.cash || Q.priceMax || Q.depMax) || /말고|로 바꿔|바꾸|더 |만 |빼고|대신|추가/.test(text); if (small && Q.any) use = merge(lastQ, Q, text); }
@@ -56,6 +58,7 @@ function draw(down) {
 function body(x, i) {
   if (x.kind === 'res') return resHTML(x, i); const f = { one: oneHTML, cmp: cmpHTML, calc: calcHTML, reg: y => regHTML(y.g), regs: y => regsHTML(y.L) }[x.kind]; if (f) return `<div class="wcard">${f(x)}</div>`;
   if (x.kind === 'ai') return `<div class="wcard"><div class="ans" id="ai${i}">${esc(x.out || '자료를 찾아보는 중이에요…')}</div><p class="note">Claude가 이 앱의 실거래 자료로 답했어요. 중요한 결정 전에는 근거를 직접 확인하세요.</p></div>`;
+  if (x.kind === 'where') return `<p class="ans wcard">‘${esc(x.n)}’라는 이름은 여러 동네에 있어요.\n어느 동네인지 함께 적어 주세요. 예를 들면 "평촌 ${esc(x.n.replace(/\d+$/, ''))} 어때"처럼요.</p>`;
   return `<p class="ans wcard">이 문장에서는 찾을 조건을 읽지 못했어요.\n예산이나 직장, 동네 가운데 하나만 더 적어 주세요. 예를 들면 "5억 이하, 구로 출근 40분"처럼요.</p>`;
 }
 const chipsHTML = (x, i) => chips(x.Q).map(([k, t]) => `<button class="chip" data-act="fdrop" data-i="${i}" data-k="${k}" aria-label="${esc(t)} 빼기">${esc(t)}${ic('x', 16)}</button>`).join('');

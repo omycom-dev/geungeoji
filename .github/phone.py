@@ -207,7 +207,125 @@ def v5():
     if 'ANR in' in adb('logcat -d -v brief',60): why('v5 끝')
 
 
+# 5.1 집 보러: 첫 소개부터 예시, 공유로 받은 매물 글, 해와 방향, 카메라, 소리, 걷는 시간, 사진, 한 장 공유, 껐다 켜기까지 사람이 하듯 해 본다
+RES=[]
+def ok(name,c,d=''): RES.append((bool(c),name)); say('됨' if c else '안 됨 !!',name,'' if d=='' else '→ '+str(d)[:420]); return bool(c)
+def J(js,t=25):   # 앱에 물어본다. 오류를 답으로 잘못 읽지 않게 싸서 받는다
+    r=web('(async()=>{try{return {v:await ('+js+')}}catch(e){return {e:String(e&&e.stack||e).slice(0,300)}}})()',t)
+    if not isinstance(r,dict) or 'e' in r: raise RuntimeError('화면 오류 '+str(r)[:300])
+    return r.get('v')
+def until(js,t=15,gap=.6):
+    a=time.time(); r=None
+    while time.time()-a<t:
+        try:
+            r=J(js)
+            if r: return r
+        except Exception as e: r='?'+repr(e)[:140]
+        time.sleep(gap)
+    say('기다려도 안 됨:',js[:120],'→',r); return None
+def press(sel,txt='',done='',t=9):   # 앱 안 단추를 손가락으로: 자리를 물어 그곳을 누른다. 먹지 않으면 적어 두고 대신 누른다. 움직이는 틀만 굴린다(scrollIntoView는 고정된 화면까지 밀어 그림이 어긋난다)
+    F="(()=>{const t=%s,L=[...document.querySelectorAll(%s)].filter(e=>e.getClientRects().length&&(!t||e.innerText.includes(t)));return L[L.length-1]})()"%(json.dumps(txt,ensure_ascii=False),json.dumps(sel))
+    q=until("(async()=>{const e="+F+";if(!e)return 0;let p=e.parentElement;while(p&&!(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+2))p=p.parentElement;if(p){const r=e.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.top<q.top+70||r.bottom>q.bottom-96)p.scrollTo({top:p.scrollTop+r.top+r.height/2-q.top-q.height/2,behavior:'instant'})}await new Promise(r=>setTimeout(r,300));const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return {x,y,k:devicePixelRatio,n:(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').slice(0,26),on:!!h&&(e.contains(h)||h.contains(e))}})()",6)
+    if not q: say('없음:',sel,txt); return None
+    sh(f"input tap {round(q['x']*q['k'])} {round(q['y']*q['k'])}"); say('누름:',q['n'] or sel,'' if q['on'] else '(다른 것에 가려 있다)')
+    if not done: time.sleep(1.4); return True
+    r=until(done,t)
+    if r: return r
+    say('손가락이 먹지 않아 대신 누른다:',sel,txt); J(F+'.click(),1'); return until(done,t)
+def nodes():   # 앱 밖의 창(권한, 공유, 설정)은 이름표(resource-id)로 찾는다. 글자는 안드로이드 판마다 다르다
+    for _ in range(4):
+        r=sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml',60)
+        if '<node' in r: break
+        time.sleep(1)
+    out=[]
+    for m in re.finditer(r'<node [^>]*>',r):
+        g=lambda k: (re.search(' '+k+r'="([^"]*)"',m.group(0)) or ['',''])[1]; out.append((g('resource-id').split('/')[-1],g('text') or g('content-desc'),[int(x) for x in re.findall(r'-?\d+',g('bounds'))]))
+    return out
+YES=('permission_allow_foreground_only_button','permission_allow_button'); NO=('permission_deny_button','permission_deny_and_dont_ask_again_button')
+def choose(ids,name,t=16):   # 권한 창이 뜨면 찍고 고른다
+    a=time.time()
+    while time.time()-a<t:
+        L=nodes(); b=[x for x in L if x[0] in ids]
+        if b: shot(name); say('권한 창',[x for _,x,_ in L if x][:5]); y=b[0][2]; sh(f'input tap {(y[0]+y[2])//2} {(y[1]+y[3])//2}'); say('고름:',b[0][1]); time.sleep(2.5); return True
+        time.sleep(1)
+    say('권한 창이 뜨지 않았다:',name); shot(name+'-none'); return False
+def mic(): return [l.strip()[:120] for l in sh('dumpsys audio',60).splitlines() if '-- source client=' in l and PK in l]   # 지금 마이크를 쓰고 있나
+def lit(): return any('KEEP_SCREEN_ON' in l for l in sh('dumpsys window windows',60).splitlines())   # 화면을 켜 두고 있나
+def topa(): return (re.findall(r'topResumedActivity[^\n]*',sh('dumpsys activity activities',60)) or [''])[0]
+def turn(az,up=0):   # 가상 휴대폰을 돌린다. 뒷면이 나침반 az도를 보고 up도 위를 향하게(자기장은 수평 30, 아래로 41)
+    import math; a,u=math.radians(az),math.radians(up); f=lambda *v: ':'.join(f'{x:.3f}' for x in v); r=(math.cos(a),-math.sin(a),0); z=(-math.sin(a)*math.cos(u),-math.cos(a)*math.cos(u),-math.sin(u)); y=(-math.sin(a)*math.sin(u),-math.cos(a)*math.sin(u),math.cos(u)); B=(0,30,-41); d=lambda p,q: sum(i*j for i,j in zip(p,q))
+    say('휴대폰을 돌림',az,'도',adb('emu sensor set acceleration '+f(9.81*r[2],9.81*y[2],9.81*z[2]),20),adb('emu sensor set magnetic-field '+f(d(r,B),d(y,B),d(z,B)),20))
+def home(): sh('input keyevent 3'); time.sleep(3.5)
+def back_in(): sh(f'am start -n {PK}/.MainActivity',60); time.sleep(3)
+def rise(t=60): a=time.time(); until("!document.querySelector('#boot')&&!!document.querySelector('.tab:not([hidden])>*')",t); say('화면까지',round(time.time()-a,1),'초'); time.sleep(3.5)   # 집 보러 화면으로 되살아나면 급매 목록은 아직 그리지 않는다
+P='#pages>.page:last-child '; Q="document.querySelector('.page:last-child %s')"; TXT=lambda s: "("+Q%s+"?.innerText||'').replace(/\\s+/g,' ').trim()"
+def trip():
+    ID=['']; rec=lambda e: J("import('./js/store.js').then(({S})=>{const v=S.vis.find(q=>q.id==='"+ID[0]+"');return v?("+e+"):null})")
+    def part(f):
+        say('——',f.__doc__)
+        try: f()
+        except Exception as e: ok(f.__doc__+': 중간에 멈췄다',False,repr(e)[:300]); shot('stopped')
+    say('지움',adb(f'uninstall {PK}',120)); say('설치 파일',sp.run('sha256sum site/geungeoji.apk; ls -l site/geungeoji.apk',shell=True,capture_output=True,text=True).stdout.strip()); ok('설치','Success' in adb('install -r site/geungeoji.apk',200)); say('판',sh(f'dumpsys package {PK} | grep -E "versionName|versionCode" | head -2').replace('\n',' '))
+    # 가상 휴대폰의 카메라는 번호가 0부터가 아니라 웹뷰가 찾지 못한다. 크롬에 든 가짜 카메라를 쓰게 하면 권한 창부터 영상까지 앱의 길은 그대로다
+    sh("echo '_ --use-fake-device-for-media-stream' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line"); say('가짜 마이크',sh('getprop ro.boot.audio.tinyalsa.simulate_input') or '없음(phone.yml)'); turn(180); sh('logcat -c'); start(); rise()
+    def first():
+        '첫 화면과 예시'
+        shot('trip-hello'); ok('처음 켜면 소개가 뜬다',J("!!document.querySelector('.hello.on')"),J("(document.querySelector('.hello')?.innerText||'').replace(/\\s+/g,' ').slice(0,60)")); press('.hello #h2','',"!document.querySelector('.hello')"); press('#dock [data-to=trip]','',"!!document.querySelector('#t-trip [data-act=vdemo]')"); time.sleep(1); shot('trip-tab'); ok('집 보러 자리',J("!document.querySelector('#t-trip').hidden"))
+        v=press('#t-trip [data-act=vdemo]','',"location.hash.startsWith('#v-')&&location.hash.slice(3)",20); ID[0]=v or ''; time.sleep(1.5); shot('trip-demo'); ok('예시가 열린다',v and rec('v.demo&&!!v.d'),J(TXT('.top h1'))+' / '+J(TXT('#ld'))[:120]); press(P+'[data-seg=st][data-v=pre]'); shot('trip-demo-pre'); press(P+'[data-seg=st][data-v=at]'); shot('trip-demo-at')
+    def share():
+        '공유로 받은 매물 글'
+        sh(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '래미안 옥수 리버젠 84㎡ 12/20층 매매 24억 5천 급매 남향 도보 7분' -n {PK}/.MainActivity",60)
+        f=until("(()=>{const e=document.querySelector('.page:last-child'),q=s=>e?.querySelector(s);return q('#fm')&&{n:q('#chg .t').innerText,a:q('[data-a][aria-pressed=true]')?.dataset.a,p:q('#p').value,f:q('#f').value,d:q('[data-d][aria-pressed=true]')?.dataset.d,w:q('#wk').value}})()",20); time.sleep(1); shot('trip-form'); ok('공유한 글이 폼에 들어왔다',f and f['p']=='24.5' and f['f']=='12' and f['d']=='180' and f['w']=='7',f)
+        press(P+'#ok'); ok('첫 집을 넣으면 알림을 묻는다',choose(YES,'trip-ask-note') and J('GG.canNotify()')); v=until("location.hash.startsWith('#v-')&&!!"+Q%'#ld .vdc'+"&&location.hash.slice(3)",25); ID[0]=v or ID[0]; time.sleep(1); shot('trip-pre'); ok('값을 따졌다',v and rec('!v.demo&&!!v.d&&v.d.rec.length>0'),J(TXT('#ld'))); press(P+'#nx','그 집에 도착했어요',"!!"+Q%'[data-to^=vsnd-]'); time.sleep(1); shot('trip-at')
+    def sun():
+        '해와 방향'
+        J(f"(location.hash='v-{ID[0]}',1)"); time.sleep(1); press(P+'[data-seg=st][data-v=at]'); press(P+'[data-to^=vsun-]','',"location.hash.startsWith('#vsun-')"); settle(80); until("!!"+Q%'#go'+"||!!"+Q%'#rs',25); shot('trip-sun-pick')
+        if J("!!"+Q%'#go'): press(P+'#go','',"!!"+Q%'#rs h2',30)
+        settle(60); shot('trip-sun'); ask(M,'지도'); ok('동지에 해가 얼마나 드는지 셈했다',J("!!"+Q%'#rs h2'),J(TXT('#rs')))
+    V="(()=>{const v="+Q%'video'+";if(!v||!v.videoWidth||!v.currentTime)return 0;window.__tr=v.srcObject.getVideoTracks()[0];return {w:v.videoWidth,h:v.videoHeight,t:v.currentTime}})()"
+    def eye():
+        '카메라'
+        press(P+'#cm','',"location.hash.startsWith('#vcam-')") or J(f"(location.hash='vcam-{ID[0]}',1)"); time.sleep(1.5); shot('trip-cam0'); say('렌즈 각도',J('GG.fov()'))
+        press(P+'#on'); ok('카메라 권한 창이 뜬다',choose(NO,'trip-cam-ask')); ok('거절하면 까닭과 설정으로 가는 길을 알려 준다',until("!!"+Q%'#gset',12),J(TXT('#intro'))); shot('trip-cam-deny')
+        press(P+'#on'); ok('다시 누르면 다시 묻는다',choose(YES,'trip-cam-ask2')); a=until(V,25); time.sleep(2); b=J(V); shot('trip-cam'); ok('허락하면 영상이 돈다',a and b and b['t']>a['t'],[a,b])
+        n=J("new Promise(r=>{let n=0;const f=e=>{if(e.absolute&&e.alpha!=null)n++};addEventListener('deviceorientationabsolute',f);setTimeout(()=>{removeEventListener('deviceorientationabsolute',f);r(n)},2000)})"); h=J(TXT('#hs')); d=re.search(r'(\d+)도',h); ok('방향 값이 권한 없이 온다',n>5,f'2초에 {n}번'); ok('남쪽을 비추면 남쪽이라고 한다(171도 안팎)',d and abs(int(d[1])-171)<=6,h); turn(270,20); time.sleep(16); h=J(TXT('#hs')); d=re.search(r'(\d+)도',h); shot('trip-cam-west'); ok('돌리면 따라온다(261도 안팎)',d and abs(int(d[1])-261)<=9,h)
+        press(P+'#sh','',"import('./js/store.js').then(({S})=>(S.vis.find(q=>q.id==='"+ID[0]+"').r.ph||[]).length)",12); time.sleep(2.6); L=sh(f'ls -l /data/data/{PK}/files/photo'); ok('창밖 사진이 파일로 남는다','.jpg' in L,L.replace('\n',' ')); ok('카메라를 쓰는 동안 화면을 켜 둔다',lit())
+        home(); ok('앱을 나가면 카메라를 끈다',J("window.__tr.readyState")=='ended'); back_in(); a=until(V,20); time.sleep(2); b=J(V); ok('돌아오면 다시 켠다',a and b and b['t']>a['t'],[a,b]); shot('trip-cam-back'); sh('input keyevent 4'); time.sleep(2.5); ok('뒤로 가면 카메라와 켜 두기를 놓는다',J("window.__tr.readyState")=='ended' and not lit(),J('location.hash'))
+    def ear():
+        '소리 20초'
+        J(f"(location.hash='vsnd-{ID[0]}',1)"); time.sleep(2); shot('trip-snd'); J("(()=>{let f=null,g=null;const L=window.__db=[],W=window.__no=[];Object.defineProperty(window,'onDb',{configurable:true,get:()=>f&&((a,b)=>{L.push([performance.now(),a]);f(a,b)}),set:v=>{f=v}});Object.defineProperty(window,'onMicNo',{configurable:true,get:()=>g&&(w=>{W.push(w);g(w)}),set:v=>{g=v}});return 1})()")
+        press(P+'[data-k=cl]'); ok('마이크 권한 창이 뜬다',choose(NO,'trip-mic-ask')); ok('거절하면 까닭을 알려 준다',until("window.__no.includes('denied')",10),J(TXT('#ds'))); time.sleep(.6); shot('trip-mic-deny'); press(P+'[data-k=cl]'); choose(YES,'trip-mic-ask2'); until('window.__db.length>30||window.__no.length>1',16); q=J("(()=>{const L=window.__db,a=L.map(x=>x[1]);return {n:L.length,lo:a.length?Math.min(...a):0,hi:a.length?Math.max(...a):0,per:L.length>1?+((L.length-1)/(L[L.length-1][0]-L[0][0])*1000).toFixed(1):0,no:window.__no.slice(1)}})()")
+        if q['n']>8: shot('trip-mic'); ok('허락하면 값이 1초에 여덟 번 온다',6.5<q['per']<9.5,q); ok('재는 동안 마이크와 화면을 켜 둔다',mic() and lit()); (ok('가상 휴대폰의 300Hz 소리를 102dB로 잰다',abs(q['hi']-102.3)<1.5,q['hi']) if q['hi']>90 else say('들어온 소리',q))
+        else:
+            ok('소리가 안 들어오면 그렇다고 알려 준다','mute' in q['no'],[q,J(TXT('#ds'))]); shot('trip-mic-mute'); say('이 가상 휴대폰은 마이크에 소리가 없다. 여기부터는 가짜 값으로 화면만 본다'); J("(()=>{const g=window.GG,o={};for(const k in g)if(typeof g[k]==='function')o[k]=(...a)=>g[k](...a);let t=0;o.mic=on=>{clearInterval(t);if(on)t=setInterval(()=>window.onDb&&window.onDb(41+Math.random()*3,44),125)};window.GG=o;return 1})()"); press(P+'[data-k=cl]')
+        until("import('./js/store.js').then(({S})=>S.vis.find(q=>q.id==='"+ID[0]+"').r.snd?.cl?.at>Date.now()-9e4)",45); time.sleep(1.5); shot('trip-mic-done'); ok('20초를 재면 저장한다',rec('v.r.snd&&v.r.snd.cl&&v.r.snd.cl.at>Date.now()-9e4'),rec('v.r.snd')); ok('다 재면 마이크와 켜 두기를 놓는다',not mic() and not lit())
+        k=rec('v.r.snd.op&&v.r.snd.op.at||0'); press(P+'[data-k=op]'); time.sleep(6); say('재는 중',J(TXT('#ds')),'마이크',len(mic())); home(); ok('재다가 나가면 바로 마이크를 놓는다',not mic()); back_in(); shot('trip-mic-back'); ok('재다 만 값은 저장하지 않는다',rec('v.r.snd.op&&v.r.snd.op.at||0')==k,J(TXT('#ds')))
+    def walk():
+        '역에서 현관까지'
+        J(f"(location.hash='vwalk-{ID[0]}',1)"); time.sleep(2.5); shot('trip-walk0'); press(P+'#go','',"!!"+Q%'#ck'); t0=time.time(); time.sleep(3); shot('trip-walk'); C="("+Q%'#ck'+"?.textContent||'').split(':').reduce((a,b)=>a*60+ +b,0)"
+        home(); sh(f'am kill {PK}'); time.sleep(2); ok('뒤에 있는 앱을 휴대폰이 껐다',not sh(f'pidof {PK}')); start(); rise(); g=until(C,15); shot('trip-walk-back'); ok('다시 열면 걷던 화면으로 돌아온다',J('location.hash')==f'#vwalk-{ID[0]}' and g and abs(g-(time.time()-t0))<6,[J('location.hash'),g,round(time.time()-t0)])
+        sh(f'am force-stop {PK}'); time.sleep(2); start(); rise(); ok('강제로 끄면 첫 화면이고 재는 중이라는 점이 있다',J("!!document.querySelector('#dock [data-to=trip].new')&&!document.querySelector('.page')")); press('#dock [data-to=trip]','',"!!document.querySelector('#t-trip .vcd')"); time.sleep(1); shot('trip-list'); J(f"(location.hash='vwalk-{ID[0]}',1)"); g=until(C,8); ok('강제로 꺼도 시간이 이어진다',g and abs(g-(time.time()-t0))<6,[g,round(time.time()-t0)]); press(P+'#fin','현관 앞에 도착했어요',"import('./js/store.js').then(({S})=>!S.vis.find(q=>q.id==='"+ID[0]+"').r.wk0)"); time.sleep(1.5); shot('trip-walk-done'); ok('걸은 시간을 남겼다',rec('v.r.wk&&v.r.wk.s>=20&&!v.r.wk0'),rec('v.r.wk'))
+    def pic():
+        '사진과 한 장 공유'
+        see="new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth+'x'+i.naturalHeight);i.onerror=()=>r('');i.src='photo/%s.jpg?'+Math.random()})"; q=J("(async()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');for(let i=0;i<9000;i++){g.fillStyle='hsl('+Math.random()*360+' 60% '+(20+Math.random()*60)+'%)';g.fillRect(Math.random()*1080,Math.random()*1920,30,30)}const u=c.toDataURL('image/jpeg',.84).slice(23),t=performance.now(),a=GG.putPhoto('ptest1',u),ms=Math.round(performance.now()-t);return {kb:Math.round(u.length/1366),ms,a,bad:[GG.putPhoto('../x',u),GG.putPhoto('px','aGVsbG8=')]}})()"); w=J(see%'ptest1'); J("(GG.delPhoto('ptest1'),1)"); ok('사진을 넣고 꺼내고 지운다',q['a'] and w=='1080x1920' and J(see%'ptest1')=='' and q['bad']==[False,False],[q,w]); ok('사진을 저장하는 동안 화면이 거의 멈추지 않는다',q['ms']<250,f"{q['kb']}KB에 {q['ms']}ms")
+        J(f"(location.hash='v-{ID[0]}',1)"); time.sleep(1); press(P+'[data-seg=st][data-v=at]','',"!!"+Q%'#pc'); k=rec('(v.r.ph||[]).length'); ok('찍은 사진이 기록에 보인다',until("[...document.querySelectorAll('.page:last-child .phs img')].some(i=>i.naturalWidth>100)",8),k); shot('trip-photo'); O="(document.querySelector('.snp video')?.videoWidth||0)>0&&!!(window.__tr=document.querySelector('.snp video').srcObject.getVideoTracks()[0])"
+        press(P+'#pc'); (choose(YES,'trip-snap-ask') if any(i in YES for i,_,_ in nodes()) else None); until(O,20); time.sleep(1.5); shot('trip-snap'); home(); ok('사진 창을 띄운 채 나가도 카메라를 끈다',J("window.__tr.readyState")=='ended'); back_in(); press(P+'#pc','',O,20); time.sleep(1.5); press('.sheet #sh','찍기'); time.sleep(2.5); ok('찍으면 한 장 늘어난다',rec('v.r.ph.length')==k+1,rec('v.r.ph.map(p=>p.t)')); x=rec('v.r.ph[v.r.ph.length-1].id'); press(P+f'[data-ph={x}]','',"!!document.querySelector('.sheet #rm')"); time.sleep(1); shot('trip-photo-big'); press('.sheet #rm'); time.sleep(1.5); ok('지우면 파일도 사라진다',rec('v.r.ph.length')==k and x not in sh(f'ls /data/data/{PK}/files/photo'))
+        press(P+'[data-seg=st][data-v=after]','',"!!"+Q%'#rp'); time.sleep(1); shot('trip-after'); press(P+'#rp','가족에게'); a=time.time()
+        while time.time()-a<20 and PK+'/.MainActivity' in topa(): time.sleep(1)
+        time.sleep(2); t=topa(); shot('trip-share'); ok('한 장으로 보내면 공유 창이 뜬다',re.search(r'chooser|resolver',t,re.I),t.strip()[:160]); sh('input keyevent 4'); time.sleep(2); press(P+'#lt','',"!!document.querySelector('.sheet #ws')"); time.sleep(1); shot('trip-letter'); ok('글 창에 복사하기와 바로 보내기가 있다',J("['#wc','#ws'].map(s=>document.querySelector('.sheet '+s)?.innerText).join()")=='복사하기,바로 보내기'); press('.sheet #ws','바로 보내기'); time.sleep(4); t=topa(); shot('trip-letter-share'); ok('바로 보내기도 공유 창이 뜬다',re.search(r'chooser|resolver',t,re.I),t.strip()[:160]); sh('input keyevent 4'); time.sleep(2)
+    def dead():
+        '웹 화면이 죽을 때'
+        J(f"(location.hash='vsnd-{ID[0]}',1)"); time.sleep(2); press(P+'[data-k=op]'); time.sleep(5); a=sh(f'pidof {PK}'); r=[l.split()[0] for l in sh('ps -A -o PID,NAME',60).splitlines() if 'webview' in l and 'sandboxed_process' in l]; say('재는 중 마이크',len(mic()),'앱',a,'일꾼',r); sh('kill -9 '+' '.join(r)); time.sleep(6); rise(90); ok('웹 화면이 죽어도 앱은 살아 보던 자리로 돌아온다',sh(f'pidof {PK}')==a and J('location.hash')==f'#vsnd-{ID[0]}',J('location.hash')); ok('그때 마이크와 켜 두기를 놓는다',not mic() and not lit()); shot('trip-reborn')
+    def keep():
+        '껐다 켜기'
+        w=rec('JSON.stringify(v.r)'); n=J("import('./js/store.js').then(({S})=>S.vis.length)"); sh(f'am force-stop {PK}'); time.sleep(2); start(); rise(); ok('껐다 켜도 기록이 그대로다',w and rec('JSON.stringify(v.r)')==w and J("import('./js/store.js').then(({S})=>S.vis.length)")==n,[n,(w or '')[:160]]); press('#dock [data-to=trip]','',"!!document.querySelector('#t-trip .vcd')"); time.sleep(1); shot('trip-kept'); say('카드',J("[...document.querySelectorAll('#t-trip .vcd')].map(e=>e.innerText.replace(/\\s+/g,' ')).join(' // ')"))
+        sh(f'am force-stop {PK}'); time.sleep(2); sh(f"am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '과천 래미안슈르 전용 84 15층 22억 5천 동향 도보 3분' -n {PK}/.MainActivity",60); f=until("(()=>{const e=document.querySelector('.page:last-child');return !document.querySelector('#boot')&&e?.querySelector('#fm')&&[e.querySelector('#chg .t').innerText,e.querySelector('#p').value,e.querySelector('#f').value]})()",70); time.sleep(1); shot('trip-cold'); ok('앱이 꺼져 있어도 공유한 글이 들어온다',f and f[1]=='22.5' and f[2]=='15',f)
+    for f in (first,share,sun,eye,ear,walk,pic,dead,keep): part(f)
+    sh(f'dumpsys meminfo {PK} > /sdcard/m.txt'); say('메모리',sh('grep -E "TOTAL PSS|TOTAL RSS|Graphics" /sdcard/m.txt')); say('보관함 크기',sh(f'du -sk /data/data/{PK} /data/data/{PK}/files /data/data/{PK}/app_webview 2>/dev/null').replace('\n',' ')); L=adb('logcat -d -v brief',60).splitlines(); say('화면 오류','\n'.join([l for l in L if re.search(r'chromium.*(CONSOLE|Uncaught)',l)][-25:]) or '없음'); e=[l.strip()[:200] for l in sh(f'dumpsys activity exit-info {PK}',60).splitlines() if re.search(r'reason=\d+',l)]; say('꺼진 까닭',e[:14]); ok('앱이 스스로 죽거나 멈춘 적이 없다',not [x for x in e if re.search(r'CRASH|ANR',x)],[l for l in L if 'FATAL EXCEPTION' in l][:3])
+    sh('rm -f /data/local/tmp/webview-command-line'); bad=[x for c,x in RES if not c]; say('집 보러 시험: 됨',len(RES)-len(bad),'안 됨',len(bad),bad or '')
+
 if 'gl' in sys.argv: glt()
 if 'v5' in sys.argv: v5()
+if 'trip' in sys.argv: trip()
 if set(sys.argv)&{'more','note','site','base'}: (more if {'more','note'}&set(sys.argv) else base)()
 log.close()

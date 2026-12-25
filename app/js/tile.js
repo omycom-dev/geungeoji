@@ -1,5 +1,6 @@
 // 지도 조각 풀기: 압축을 푼 자료를 그래픽 장치에 바로 올릴 수 있는 배열로 바꾼다. 화면과 뒷일꾼(tilew.js)이 함께 쓴다
 import earcut from './earcut.js';
+import { LOW } from './low.js';
 export const inflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
 export const parts = u => { const v = new DataView(u.buffer, u.byteOffset), n = v.getUint32(0, true), o = []; let p = 4 + n * 4; for (let i = 0; i < n; i++) { const l = v.getUint32(4 + i * 4, true); o.push(l ? u.slice(p, p + l) : null); p += (l + 3) & ~3; } return o; };
 export const heights = u => { const d = new Int16Array(u.buffer, u.byteOffset, u.byteLength >> 1), n = Math.round(Math.sqrt(d.length)), o = new Float32Array(n * n); for (let r = 0; r < n; r++) { let v = r ? o[(r - 1) * n] : 0; for (let c = 0; c < n; c++) { v += d[r * n + c]; o[r * n + c] = v; } } return { n, a: o }; };
@@ -14,8 +15,8 @@ class Rec { // 20바이트짜리 기록을 차곡차곡
 }
 // 건물: 벽은 면마다 한 조각, 옥상은 삼각형. 큰 것부터 늘어서 있어 멀면 앞쪽만 그린다
 // hash(값)→단지 번호, info(단지)→[준공연도, 색을 고를 씨앗]
-export function build(u, ox, oy, gnd, hash, info) {
-  const r = rd(u), [n, nc] = r.u32(2), cx = Array.from(r.u32(nc), h => hash(h)), fx = r.u16(n), fy = r.u16(n), H = r.u16(n), col = r.u16(n), ow = r.u16(n), num = r.u16(n), nv = r.u8(n), fl = r.u8(n), ty = r.u8(n); if (n % 2) r.skip(1); const tot = sum1(nv), dx = r.i16(tot), dy = r.i16(tot);
+export function build(u, ox, oy, gnd, hash, info, low) {
+  const r = rd(u), [n, nc] = r.u32(2), cx = Array.from(r.u32(nc), h => hash(h)), fx = r.u16(n), fy = r.u16(n), H = r.u16(n), col = r.u16(n), ow = r.u16(n), num = r.u16(n), nv = r.u8(n), fl = r.u8(n), ty = r.u8(n); if (n % 2) r.skip(1); const tot = sum1(nv), dx = r.i16(tot), dy = r.i16(tot), H0 = low ? H.slice() : H; if (low) for (const i of low) if (i < n && !num[i]) { H[i] = 82; fl[i] = 2; ty[i] = 2; } // 차례(큰 것부터)는 원래 높이로 지킨다
   const W = new Rec(tot + n + 200), R = new Rec(tot + n + 200), wn = new Uint32Array(n + 1), rn = new Uint32Array(n + 1), size = new Float32Array(n), gz = new Int16Array(n), cen = new Float32Array(n * 2), own = new Int32Array(n), seen = new Map(), X = [], Y = []; let I = new Uint32Array(tot * 3 + 1200), ni = 0, k = 0, nw = 0, nr = 0;
   const wall = (x0, y0, x1, y1, z, h, a, b, c, d, o1, nm) => { const o = W.at(), v = W.v; v.setUint16(o, x0, true); v.setUint16(o + 2, y0, true); v.setUint16(o + 4, x1, true); v.setUint16(o + 6, y1, true); v.setInt16(o + 8, z, true); v.setInt16(o + 10, h, true); W.a[o + 12] = a; W.a[o + 13] = b; W.a[o + 14] = c; W.a[o + 15] = d; v.setUint16(o + 16, o1, true); v.setUint16(o + 18, nm, true); nw++; };
   const vert = (x, y, z, h, a, b, c, d, rr, g, bl, o1) => { const o = R.at(), v = R.v; v.setUint16(o, x, true); v.setUint16(o + 2, y, true); v.setInt16(o + 4, z, true); v.setInt16(o + 6, h, true); R.a[o + 8] = a; R.a[o + 9] = b; R.a[o + 10] = c; R.a[o + 11] = d; R.a[o + 12] = rr; R.a[o + 13] = g; R.a[o + 14] = bl; v.setUint16(o + 16, o1, true); return nr++; };
@@ -24,7 +25,7 @@ export function build(u, ox, oy, gnd, hash, info) {
     const m = nv[i]; X.length = Y.length = m; X[0] = fx[i]; Y[0] = fy[i]; for (let q = 1; q < m; q++, k++) { X[q] = X[q - 1] + dx[k]; Y[q] = Y[q - 1] + dy[k]; }
     let a2 = 0, sx = 0, sy = 0, bl = 0, bs = 0; for (let q = 0; q < m; q++) { const s = q + 1 === m ? 0 : q + 1; a2 += X[q] * Y[s] - X[s] * Y[q]; sx += X[q]; sy += Y[q]; const L = Math.hypot(X[s] - X[q], Y[s] - Y[q]); if (L > bl) { bl = L; bs = q; } } sx /= m; sy /= m;
     const c = own[i] = ow[i] ? cx[ow[i] - 1] : -1, [by, seed] = c >= 0 ? info(c) : [0, 0], wx = ox - 10 + sx * .01, wy = oy - 10 + sy * .01, z = Math.round(gnd(wx, wy) * 100), sd = (fx[i] * 7 + fy[i] * 13 + H[i]) & 255, ag = by ? by < 1996 ? 0 : by < 2012 ? 1 : 2 : ty[i] === 0 ? 1 : 0, o1 = c + 1, s0 = ty[i] === 0 && c >= 0 ? seed & 255 : sd, area = Math.abs(a2) * .5;
-    size[i] = Math.max(H[i] * .1, Math.sqrt(area) * .1); gz[i] = z; cen[i * 2] = wx; cen[i * 2 + 1] = wy;
+    size[i] = Math.max(H0[i] * .1, Math.sqrt(area) * .1); gz[i] = z; cen[i * 2] = wx; cen[i * 2 + 1] = wy;
     // 동 번호는 옆면 가운데 넓은 면에만(방향이 다른 세 면까지). 둥근 벽의 좁은 면마다 되풀이되지 않게. 16384 를 더한 면에 글자를 그린다
     const S0 = []; if (num[i] && ty[i] === 0 && H[i] >= 140) { const E = []; for (let q = 0; q < m; q++) { const s = q + 1 === m ? 0 : q + 1, ex = X[s] - X[q], ey = Y[s] - Y[q], L = Math.hypot(ex, ey); if (L >= 36 && L <= 150) E.push([L, q, ex / L, ey / L]); } E.sort((p, q) => q[0] - p[0]); const C = []; for (const e of E) { if (C.length > 2 || C.length && e[0] < 55) break; if (C.some(c => c[2] * e[2] + c[3] * e[3] > .64)) continue; C.push(e); S0[e[1]] = 16384; } }
     for (let q = 0; q < m; q++) { const s = q + 1 === m ? 0 : q + 1, nm = num[i] + (S0[q] || 0); if (a2 > 0) wall(X[q], Y[q], X[s], Y[s], z, H[i], ty[i], fl[i], s0, ag, o1, nm); else wall(X[s], Y[s], X[q], Y[q], z, H[i], ty[i], fl[i], s0, ag, o1, nm); }
@@ -68,7 +69,7 @@ export function trees(u, key, ox, oy, own, pa) {
 export const keep = new Map();
 export function tile(m, hash, info) {
   const p = parts(m.buf), o = { id: m.id, k: m.k, key: m.key };
-  if (m.k === 'a') { const h = heights(p[3]); for (let i = 0; i < h.a.length; i++) h.a[i] *= .01; o.h = h; const g = (x, y) => bi(h, (x - m.ox) / 4, (y - m.oy) / 4); if (p[0]) o.b = build(p[0], m.ox, m.oy, g, hash, info); const r = rawRoads(p[1]); o.r = roads(r); o.p = polys(p[2]); keep.set(m.key, { ox: m.ox, oy: m.oy, b: o.b && { fx: o.b.raw.fx.slice(), fy: o.b.raw.fy.slice(), dx: o.b.raw.dx.slice(), dy: o.b.raw.dy.slice(), nv: o.b.raw.nv.slice() }, r }); }
+  if (m.k === 'a') { const h = heights(p[3]); for (let i = 0; i < h.a.length; i++) h.a[i] *= .01; o.h = h; const g = (x, y) => bi(h, (x - m.ox) / 4, (y - m.oy) / 4); if (p[0]) o.b = build(p[0], m.ox, m.oy, g, hash, info, LOW.get('a' + (m.ox + 7168) / 512 + '.' + (m.oy + 7168) / 512)); const r = rawRoads(p[1]); o.r = roads(r); o.p = polys(p[2]); keep.set(m.key, { ox: m.ox, oy: m.oy, b: o.b && { fx: o.b.raw.fx.slice(), fy: o.b.raw.fy.slice(), dx: o.b.raw.dx.slice(), dy: o.b.raw.dy.slice(), nv: o.b.raw.nv.slice() }, r }); }
   else { const h = { n: 33, a: m.h }, g = (x, y) => bi(h, (x - m.ox) / 4, (y - m.oy) / 4); if (p[0]) o.b = build(p[0], m.ox, m.oy, g, hash, info); const r = rawRoads(p[1]); o.r = roads(r); o.t = trees(p[2], m.key, m.ox, m.oy, { b: o.b?.raw, r }, keep.get(m.pa)); }
   return o;
 }

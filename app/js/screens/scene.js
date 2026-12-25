@@ -1,6 +1,6 @@
 // 그림이 화면을 가득 채우는 세 가지 보기: 해 드는 시간, 창밖, 역까지 걷는 길. 모두 실제 건물 모양과 땅 높이로 셈한다
 import { DB } from '../data.js';
-import { $, $$, esc, ic, n, seg } from '../ui.js';
+import { $, $$, esc, ic, n, seg, midX } from '../ui.js';
 import { keyOf } from '../store.js';
 import { sunAt, SOL } from '../paint.js';
 import { SKY, fnv } from '../land.js';
@@ -15,7 +15,7 @@ function shell(el, c, title, body) {
   if (isDead()) el._dead(); return !isDead();
 }
 // 둘레 건물을 다 받은 다음에만 셈한다. 덜 받은 채로 '트였다', '해가 든다'고 말하지 않게
-const when = (R, el, id, gone, cb, k = 0) => R.arrive(full => { if (gone()) return; if (full) cb(); else if (hasNet() && k < 5) when(R, el, id, gone, cb, k + 1); else lost(el, id); }, hasNet() ? 6000 : 300);
+const when = (R, el, id, gone, cb, bad = null, k = 0) => R.arrive(full => { if (gone()) return; if (full) cb(); else if (hasNet() && k < 5) when(R, el, id, gone, cb, bad, k + 1); else if (bad) bad(); else lost(el, id); }, hasNet() ? 6000 : 300);
 // 인터넷이 끊겨 건물을 못 받았을 때
 const lost = (el, id, what = '건물을') => { $(id, el).innerHTML = `<p class="empty"><b>${hasNet() ? '' : '인터넷이 끊겨 '}${what} 받지 못했어요</b>연결을 확인하고 다시 눌러 주세요.</p><button class="btn soft" id="rty">다시 받기</button>`; $('#rty', el).onclick = () => { $(id, el).innerHTML = id === '#wk' ? '<p class="empty"><b>길을 찾고 있어요</b></p>' : wait; eng()?.index(); el._scene(); }; };
 const pad = el => Math.min(.5, ($('.scp', el).offsetHeight + 10) / innerHeight * .9); // 아래 판이 가린 만큼 그림을 올린다
@@ -28,6 +28,8 @@ export function front(b, back) {
   return E.map(e => ({ ...e, s: e.len * Math.max(.01, e.n[0] * t[0] + e.n[1] * t[1]) ** 3 })).sort((p, q) => q.s - p.s)[0];
 }
 const DIR = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'], dirOf = v => DIR[Math.round((Math.atan2(v[0], v[1]) * deg + 360) % 360 / 45) % 8];
+// 그 날 그 시각의 빛으로 도시를 비춘다
+export function lightAt(R, m, d, h) { const s = sunAt(m, d, h), a = Math.max(0, s.el), k = sm(3, 26, a), G = SKY.gold, Y = SKY.day, mix = (p, q1) => Array.isArray(p) ? p.map((v, i) => v + (q1[i] - v) * k) : p + (q1 - p) * k, E = {}; for (const x of ['sun', 'amb', 'gnd', 'top', 'mid', 'hz', 'cl', 'gr', 'fog', 'tn', 'nt']) E[x] = mix(G[x], Y[x]); if (s.el < 3) { const z = sm(-3, 3, s.el); E.sun = E.sun.map(v => v * z); E.nt = 1 - z; } E.l = s.el > 1 ? s.l : [s.l[0], s.l[1], .04]; Object.assign(R.env, E, { paint: 0, line: 0, rail: 0, pin: 0 }); R.shv = 0; R.stale(); R.dirty = true; return s; }
 const flats = c => { const R = eng(), had = new Set(); return R.of(c.i).filter(b => b.ty === 0 && b.f >= 3).sort((a, b) => b.f * b.X.length - a.f * a.X.length).filter(b => !b.num || !had.has(b.num) && had.add(b.num)); }; // 한 동이 여러 덩어리면 가장 큰 것만
 const labs = (el, L) => { const T = $('#tg', el); T.innerHTML = L.map(x => `<span class="${x.c || ''}" style="visibility:hidden">${x.h}</span>`).join(''); [...T.children].forEach((e, i) => { L[i].e = e; L[i].w = e.offsetWidth; L[i].t = e.offsetHeight; }); el._L = L; const R = eng(); if (R) R.dirty = true; }; // 자리를 잡기 전에는 감춰 둔다
 const place = (el, R) => { const U = []; for (const x of el._L || []) { const p = R.project(x.p[0], x.p[1], x.p[2]), r = p && [p[0] - x.w / 2, p[1] - x.t - 8, p[0] + x.w / 2, p[1] - 4], ok = r && r[1] > 64 && !U.some(u => r[0] < u[2] + 3 && r[2] > u[0] - 3 && r[1] < u[3] + 2 && r[3] > u[1] - 2); x.e.style.visibility = ok ? '' : 'hidden'; if (ok) { U.push(r); x.e.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; } } }; // 겹치면 뒤의 것을 감춘다
@@ -38,7 +40,7 @@ export function sun(el, arg) {
   const c = DB.C[+arg]; if (!c) return; const now = new Date(), D0 = { now: [now.getMonth() + 1, now.getDate(), '오늘'], ...SOL }; let day = 'win', h = 12.5, play = 0, gone = false, ok = false, B = [], res = null;
   if (!shell(el, c, '해 드는 시간', `${seg('sd', [['now', '오늘'], ['win', '동지'], ['eq', '춘분'], ['sum', '하지']], day)}<div class="snr"><button class="play" id="sp" aria-label="하루 돌려 보기">${ic('playf', 22)}</button><div style="flex:1;min-width:0"><b id="st1"></b><input type="range" id="sr" min="0" max="78" value="33" aria-label="시각"></div></div><div id="so">${wait}</div>`)) return;
   const R0 = () => eng(), tm = v => { const m = Math.round(v * 60), H = Math.floor(m / 60), M = m % 60; return `${H < 12 ? '오전' : '오후'} ${H % 12 || 12}시${M ? ` ${M}분` : ''}`; };
-  const light = () => { const R = R0(); if (!R || gone) return; const d = D0[day], s = sunAt(d[0], d[1], h), a = Math.max(0, s.el), k = sm(3, 26, a), G = SKY.gold, Y = SKY.day, mix = (p, q1) => Array.isArray(p) ? p.map((v, i) => v + (q1[i] - v) * k) : p + (q1 - p) * k, E = {}; for (const x of ['sun', 'amb', 'gnd', 'top', 'mid', 'hz', 'cl', 'gr', 'fog', 'tn', 'nt']) E[x] = mix(G[x], Y[x]); if (s.el < 3) { const z = sm(-3, 3, s.el); E.sun = E.sun.map(v => v * z); E.nt = 1 - z; } E.l = s.el > 1 ? s.l : [s.l[0], s.l[1], .04]; Object.assign(R.env, E, { paint: 0, line: 0, rail: 0, pin: 0 }); R.shv = 0; R.stale(); R.dirty = true; $('#st1', el).innerHTML = `${tm(h)} <small>${s.el > 0 ? `해 높이 ${Math.round(s.el)}도, ${dirOf([Math.sin(s.az / deg), Math.cos(s.az / deg)])}쪽` : '해가 졌어요'}</small>`; const r = $('#sr', el); r.value = Math.round((h - 6.5) * 6); r.style.setProperty('--p', r.value / 78 * 100 + '%'); };
+  const light = () => { const R = R0(); if (!R || gone) return; const d = D0[day], s = lightAt(R, d[0], d[1], h); $('#st1', el).innerHTML = `${tm(h)} <small>${s.el > 0 ? `해 높이 ${Math.round(s.el)}도, ${dirOf([Math.sin(s.az / deg), Math.cos(s.az / deg)])}쪽` : '해가 졌어요'}</small>`; const r = $('#sr', el); r.value = Math.round((h - 6.5) * 6); r.style.setProperty('--p', r.value / 78 * 100 + '%'); };
   // 동마다, 층마다 8시부터 16시까지 20분 간격으로 앞면 가운데에서 해가 보이는지 센다
   const calc = async () => {
     const R = R0(), F = B.slice(0, 36), d = D0[day], T = []; if (!R) return; if (!F.length) { $('#so', el).innerHTML = `<p class="note" style="margin-top:12px">이 단지는 건물 모양 자료가 없어 층마다 셈하지 못했어요. 위에서 시각을 밀어 둘레 그림자를 볼 수 있어요.</p>`; return; }
@@ -71,7 +73,7 @@ export function look(el, arg) {
   };
   const ui = () => {
     const nums = B.filter(b => b.num).length >= 2; $('#lk', el).innerHTML = B.length ? `<div class="lkh"><b id="lf"></b><span><b id="lv"></b><small id="lo"></small></span></div><input type="range" id="lr" min="1" max="${cur().f}" value="${fl}" aria-label="층">${nums ? `<div class="hs lks">${B.map((b, i) => `<button class="chip" data-k="${i}" aria-pressed="${i === k}">${b.num ? b.num + '동' : i + 1}</button>`).join('')}</div>` : ''}<div style="margin-top:12px">${seg('lb', [['0', '거실 쪽(남쪽)'], ['1', '반대쪽']], '0')}</div><p class="note">그림을 밀면 고개를 돌려요. 건물 자리와 층수, 땅 높이로 만든 어림이고 실제 호수와 창 자리는 담지 못했어요. ${nums ? dg && cur().num === dg ? `이 물건이 있는 ${dg}동이에요.` : '가장 트인 동부터 보여 드려요. 보고 있는 매물의 동을 골라 보세요.' : '동 번호 자료가 없어 가장 트인 동 기준이에요.'}</p>` : `<p class="empty"><b>이 단지는 건물 모양 자료가 없어요</b>자리가 정확히 확인된 단지만 창밖을 보여 드려요.</p><button class="btn soft" data-act="back">돌아가기</button>`;
-    if (!B.length) return; $('.lks [aria-pressed=true]', el)?.scrollIntoView({ inline: 'center', block: 'nearest' }); $('#lr', el).oninput = e => { fl = +e.target.value; put(); }; $$('[data-k]', el).forEach(b => b.onclick = () => { k = +b.dataset.k; $$('[data-k]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); put(); window.GG?.haptic?.(); }); $('#lb', el).addEventListener('seg', e => { back = +e.detail; put(); }); put();
+    if (!B.length) return; midX($('.lks [aria-pressed=true]', el)); $('#lr', el).oninput = e => { fl = +e.target.value; put(); }; $$('[data-k]', el).forEach(b => b.onclick = () => { k = +b.dataset.k; $$('[data-k]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); put(); window.GG?.haptic?.(); }); $('#lb', el).addEventListener('seg', e => { back = +e.detail; put(); }); put();
   };
   el._scene = () => { const R = eng(); if (!R) return; R.unlook(); R.choose(-1); R.hold = false; const p = placeOf(c, c); Object.assign(R.cam, { x: p.x, y: p.y, d: 200, pitch: 1.2, ox: OX(), oy: isWide() ? 0 : pad(el) * .75 }); R.tzs = 0; const E = SKY[sky()]; Object.assign(R.env, E, { paint: 0, line: 0, rail: 0, pin: 0 }); when(R, el, '#lk', () => gone, () => { B = flats(c).slice(0, 40); const i0 = dg ? B.findIndex(b => b.num === dg) : -1; if (i0 >= 0) k = i0; let nm1 = B[k]; if (i0 < 0 && B.length > 1) { const R1 = eng(); let bs = -1; for (const b of B.slice(0, 24)) { const s = airy(R1, b, Math.min(fl, b.f)); if (s > bs) { bs = s; nm1 = b; } } } if (B.some(b => b.num)) B.sort((a, b) => (a.num || 9999) - (b.num || 9999)); k = Math.max(0, B.indexOf(nm1)); ui(); if (B.length) R.cam.oy = isWide() ? 0 : pad(el) * .8; }); };
   el._off = () => { gone = true; eng()?.unlook(); };
@@ -98,3 +100,5 @@ export function walk(el, arg) {
   };
   el._frame = R => { place(el, R); }; el._off = () => { gone = true; const R = eng(); if (R) { R.cb.ground = null; ln = null; R.stale(); R.dirty = true; } };
 }
+
+export { when, lost, pad, OX, flats, labs, place, sm, wait };

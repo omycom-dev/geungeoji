@@ -12,8 +12,8 @@ export const GAM = hx('#EE4E1E');
 export const SKIES = [['day', '낮'], ['gold', '노을'], ['night', '밤']];
 
 // 해의 자리: 서울(북위 37.5도, 동경 127도), 한국 표준시. 방위는 북에서 시계 방향
-export function sunAt(m, d, h) {
-  const N = Math.floor(30.6 * ((m + 9) % 12) + .5) + d + (m > 2 ? 59 : -306), r = Math.PI / 180, B = 2 * Math.PI * (N - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), dc = 23.45 * r * Math.sin(2 * Math.PI * (284 + N) / 365), H = 15 * r * (h + (4 * (127 - 135) + eot) / 60 - 12), f = 37.5 * r;
+export function sunAt(m, d, h, la = 37.5, lo = 127) {
+  const r = Math.PI / 180, n = Date.UTC(2027, m - 1, d) / 864e5 - 10957.5 + (h - 9) / 24, g = (357.528 + .9856003 * n) * r, L = (280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, e = 23.435 * r, dc = Math.asin(Math.sin(e) * Math.sin(L)), H = (280.46062 + 360.98564736629 * n + lo) * r - Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), f = la * r;
   const el = Math.asin(Math.sin(f) * Math.sin(dc) + Math.cos(f) * Math.cos(dc) * Math.cos(H)), az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dc) * Math.cos(f)) / r + 180; return { az, el: el / r, l: sunDir(az, el / r) };
 }
 export const SOL = { win: [12, 22, '동지'], eq: [3, 20, '춘분'], sum: [6, 21, '하지'] };

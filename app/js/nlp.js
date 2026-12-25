@@ -14,7 +14,7 @@ const DAL = {
 };
 const SAL = { 마곡: '마곡나루', 가산: '가산디지털단지', 구로: '구로디지털단지', 상암: '디지털미디어시티', dmc: '디지털미디어시티', 테헤란로: '선릉', 코엑스: '삼성', 삼성동: '삼성', 종로: '종로3가', 을지로: '을지로입구', 송도: '인천대입구', 과천청사: '정부과천청사', 광교: '광교중앙', 서초: '서초', 문정: '문정', 시청: '시청', 종각: '종각', 분당: '서현', 수내: '수내', 인천: '인천시청', 마포: '마포', 용산: '용산', 서울역: '서울역', 영등포: '영등포', 강서: '마곡', 삼성전자: '매탄권선' };
 const NEAR = [['초', /초품아|초등학교|초등|학군|학교/], ['공', /공원|산책|숲세권|녹지/], ['테', /테니스/], ['마', /마트|장보기/], ['백', /백화점/], ['병', /병원/], ['도', /도서관/], ['수', /수영/]];
-const MON = /(\d+(?:\.\d+)?)\s*억(?:\s*(\d+(?:\.\d+)?)(?![\d.])(?!\s*(?:㎡|평|타입|층|m2|m²|\/|동|호|년|세대|인|명|분|[A-Za-z]))\s*(천|백)?\s*(?:만)?\s*원?)?|(\d+(?:[.,]\d+)?)\s*(천만|천|백만|만)(?!\s*세대)\s*원?/g;
+const MON = /(\d+(?:\.\d+)?)\s*억(?:\s*([1-9]\d{3}(?![\d.])(?!\s*(?:㎡|년|세대|동|호|[A-Za-z]))|\d+(?:\.\d+)?(?![\d.])(?!\s*(?:㎡|평|타입|층|m2|m²|\/|동|호|년|세대|인|명|분|[A-Za-z])))\s*(천|백)?\s*(?:만)?\s*원?)?|(\d+(?:[.,]\d+)?)\s*(천만|천|백만|만)(?!\s*세대)\s*원?/g;
 
 export const clean = s => String(s).replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/\s+/g, ' ');
 export function money(s) {
@@ -92,14 +92,32 @@ export function parse(text) {
 
 // 문장 속 단지 이름. 1단지·2차 같은 꼬리는 떼고도 견준다
 const core = c => c.kc ?? (c.kc = c.k.replace(/(\d+[,~·]?\d*(단지|차|블록|bl|동)|\(.*?\)|주상복합|테라스)+$/g, '').replace(/^(의왕|과천|수원|용인|성남|화성|김포|고양|서울)(?=.{4,})/, ''));
-export function mentions(text, max = 3) {
-  const k = norm(text), hits = [];
+// 괄호 속을 뗀 이름(현대1차(12·13동) → 현대1차), 가운데 낀 '아파트'를 뗀 이름(주공아파트 5단지 → 주공5단지)
+const bare = c => c.kb ?? (c.kb = norm(c.n.replace(/\([^)]*\)?/g, '')).replace(/아파트(?=\d|$)/, ''));
+// 괄호로 나뉜 이름(정든마을(6단지)(우성))은 조각이 모두 글에 있으면 같은 단지로 본다
+const parts = c => c.kp ?? (c.kp = /\(/.test(c.n) ? [...new Set(c.n.split(/[()\s]+/).map(norm).filter(x => x.length > 1 && !/^[\d~·,.\-]+(동)?$/.test(x)))] : []);
+// short: 매물 글에서는 은마, 미도처럼 두 글자 이름도 낱말째 맞으면 알아듣는다. 번지만 적힌 이름은 그 번지가 글에 그대로 있을 때만
+let PL = null; const places = () => PL ||= new Set([...DB.G.flatMap(g => g.n.split(' ')), ...DB.D.map(d => d.n)].flatMap(x => [norm(x), norm(x).replace(/[시군구동읍면리]$/, '')])), STOP = new Set('매매전세월세급매수리남향동향서향북향층수융자입주협의고층중층저층탑층전용공급'.match(/../g));
+// 이름 끝 숫자 뒤에 숫자나 층·동·평·억이 이어지면 이름이 아니라 '현대 105동', '우성 15층'을 붙여 읽은 것이다
+const TAIL = /^(\d|층|동|평|억|천|만|㎡|m2|m²|호|년|분|룸|세대|[a-z]?\/)/;
+export function mentions(text, max = 3, short = false) {
+  const k = norm(text), hits = [], PS = places(), W = short ? new Set((String(text).match(/[가-힣]{2,}/g) || []).map(w => w.replace(/아파트$/, '')).flatMap(w => { const o = [w]; for (let i = 2; i <= w.length - 2; i++) if (PS.has(w.slice(0, i))) o.push(w.slice(i)); return o; })) : null;
+  const S0 = new Set(), S1 = new Set(); { let n = 0; for (const w of String(text).split(/[\s()\[\]·,\/|]+/)) { const m = norm(w + '|').length - 1; if (!m) continue; S0.add(n); n += m; S1.add(n); } } // 낱말이 시작하고 끝나는 자리
+  const at = (k, key) => { for (let p = k.indexOf(key); p >= 0; p = k.indexOf(key, p + 1)) if (!/\d$/.test(key) || S1.has(p + key.length) || !TAIL.test(k.slice(p + key.length))) return p; return -1; };
+  // 글에 적힌 동네. 이름 안에 든 동네 글자(목동신시가지, 반포자이)는 빼고 센다
+  const loc = (c, p, len) => { const g = gOf(c), r = k.slice(0, p) + '|' + k.slice(p + len), d = norm(dOf(c).n), ds = d.replace(/\d*가?동$|[읍면리]$/, ''), P = g.s.split(' ').flatMap(w => [w, w.replace(/[시군구]$/, '')]).filter(w => w.length > 1); return (r.includes(d) ? 14 : ds.length > 1 && r.includes(ds) ? 10 : 0) + (P.some(w => r.includes(w)) ? 6 : 0); };
+  // 다른 낱말 한가운데서 시작하거나 끝나면 덜 믿는다. 앞이 동네 이름(과천래미안슈르)이면 괜찮다
+  const edge = (p, e) => { let q = 0; if (!S0.has(p)) { let a = p; while (a > 0 && !S0.has(a)) a--; if (!PS.has(k.slice(a, p))) q -= 7; } if (!S1.has(e) && /^[가-힣]/.test(k[e] || '') && !/^(아파트|단지|차|동|\d|은|는|이|가|에|의|로)/.test(k.slice(e))) q -= 7; return q; };
   for (const c of DB.C) {
-    if (c.n12 < 1 && c.hh < 100) continue; let key = c.k, p = key.length >= 3 ? k.indexOf(key) : -1, sc = key.length * 3 + 1; if (p < 0) { key = core(c); if (key.length < 4 || (p = k.indexOf(key)) < 0) continue; sc = key.length * 3; }
-    const g = gOf(c), loc = (k.includes(norm(dOf(c).n).replace(/동$/, '')) ? 6 : 0) + (k.includes(norm(g.s).replace(/[시군구]$/, '')) ? 4 : 0) + (norm(g.s).split(/시|\s/).some(w => w.length > 1 && k.includes(w.replace(/구$/, ''))) ? 2 : 0); hits.push([sc + loc + Math.min(8, Math.sqrt(c.n12)), p, c, key]);
+    if (c.n12 < 1 && c.hh < 100) continue; let key = c.k, p = key.length >= 3 ? at(k, key) : -1, sc = key.replace(/\d{2,4}동$/, '').length * 5 + 6, two = 0; if (p >= 0 && !/[^\d]/.test(key) && !text.includes(c.n.replace(/[()\s]/g, ''))) continue;
+    if (p < 0 && bare(c) !== c.k && bare(c).length >= 3 && (p = at(k, bare(c))) >= 0) { key = bare(c); sc = key.length * 5 + 3; }
+    if (parts(c).length > 1 && parts(c).every(q => at(k, q) >= 0)) { const L = parts(c), z = L.reduce((a, q) => a + q.length, 0) * 4 + 4; if (p < 0 || z > sc) { key = L[0]; p = at(k, key); sc = z; } }
+    if (p < 0 && W && (key = [c.k, bare(c), core(c)].find(q => q.length === 2)) && W.has(key) && !STOP.has(key)) { p = k.indexOf(key); two = PS.has(key) || key !== c.k ? 2 : 1; sc = 12; }
+    if (p < 0) { key = core(c); if (key.length < 3 || (p = at(k, key)) < 0) continue; sc = key.length * 5; if (key.length < 4 && loc(c, p, key.length) < 4) continue; }
+    const L = loc(c, p, key.length); if (two === 2 && L < 10) continue; hits.push([sc + L + edge(p, p + key.length) + Math.min(6, Math.sqrt(c.n12) * .7), p, c, key]);
   }
   hits.sort((a, b) => b[0] - a[0]); const out = [], used = [];
-  for (const [, p, c, key] of hits) { const e = p + key.length; if (used.some(([a, b]) => p < b && e > a)) continue; used.push([p, e]); c.alts = hits.filter(h => h[3] === key && h[2] !== c).slice(0, 5).map(h => h[2]); out.push(c); if (out.length >= max) break; }
+  for (const [, p, c, key] of hits) { const e = p + key.length; if (used.some(([a, b]) => p < b && e > a)) continue; used.push([p, e]); c.same = hits.filter(h => h[3] === key && h[2] !== c).map(h => h[2]); c.alts = c.same.slice(0, 5); c.near = loc(c, p, key.length); c.hit = key; out.push(c); if (out.length >= max) break; }
   return out;
 }
 

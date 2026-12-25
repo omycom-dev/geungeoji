@@ -1,6 +1,7 @@
 // 이 값이 정말 이득인지 따지는 셈: 같은 돈이면 살 수 있는 다른 집, 이득이 사라지는 값, 얼마나 드문 값인지
 import { DB, gOf, conf, err, commute, isWalk, walkMin } from './data.js';
 import { workStations } from './parts.js';
+import { S } from './store.js';
 import { esc, won, near, off, n, pyeong } from './ui.js';
 
 // ---- 같은 돈이면. 면적은 비슷하거나 넓고, 10km 안이거나 출근 시간이 비슷한 단지 가운데 하나라도 더 나은 곳
@@ -9,8 +10,8 @@ export function rivals(o, c) {
   for (const d of DB.C) {
     if (c && d.i === c.i || !d.ppa) continue; const far = Math.hypot(d.x - x0, d.y - y0) / 100; if (far > 25) continue; let best = null; for (const j of d.t) { const t = DB.T[j]; if (!t.est || t.est < lo || t.est > hi || t.n12 < 2 || conf(t) < 2 || t.a < o.a - 5 || t.a > o.a + 46) continue; if (!best || t.a > best.a || t.a === best.a && t.est > best.est) best = t; } if (!best) continue;
     const wk = Math.max(...ws.map(w => commute(d, w.i).min)); if (far > 10 && wk > w0 + 5) continue; const G = [], B = [], dp = pyeong(best.a) - pyeong(o.a), da = d.by ? d.by - by0 : 0, dw = w0 - wk, ds = isWalk(d.st[0][1]) ? Math.round(walkMin(Math.min(st0, 160)) - walkMin(d.st[0][1])) : 0;
-    if (dp >= 3) G.push([Math.min(1.3, dp * .09), `${dp}평 넓어요`]); if (da >= 5) G.push([Math.min(1.1, da * .05), `${da}년 새 집이에요`]); if (dw >= 7) G.push([Math.min(1.1, dw * .035), `출근이 ${dw}분 짧아요`]); if (ds >= 4) G.push([Math.min(.9, ds * .06), `역이 ${ds}분 가까워요`]); if (d.hh >= 900 && d.hh > hh0 * 2) G.push([.35, `${n(d.hh)}세대 대단지예요`]); if (d.gr && d.gr < gr0) G.push([(gr0 - d.gr) * .4, `더 비싼 동네예요(${d.gr}급지)`]);
-    if (da <= -8) B.push([Math.min(.8, -da * .035), `${-da}년 더 오래됐어요`]); if (dw <= -10) B.push([Math.min(1, -dw * .03), `출근이 ${-dw}분 길어요`]); if (d.st[0][1] > st0 + 60) B.push([.4, '역이 더 멀어요']); if (hh0 > 300 && d.hh && d.hh < hh0 / 3) B.push([.25, '작은 단지예요']); if (!G.length) continue;
+    if (dp >= 3) G.push([Math.min(1.3, dp * .09), `${dp}평 넓어요`]); if (da >= 5) G.push([Math.min(1.1, da * .05), `${da}년 새 집이에요`]); if (dw >= 7) G.push([Math.min(1.1, dw * .035), `${S.works.length ? '출근이' : '강남까지'} ${dw}분 짧아요`]); if (ds >= 4) G.push([Math.min(.9, ds * .06), `역이 ${ds}분 가까워요`]); if (d.hh >= 900 && d.hh > hh0 * 2) G.push([.35, `${n(d.hh)}세대 대단지예요`]); if (d.gr && d.gr < gr0) G.push([(gr0 - d.gr) * .4, `더 비싼 동네예요(${d.gr}급지)`]);
+    if (da <= -8) B.push([Math.min(.8, -da * .035), `${-da}년 더 오래됐어요`]); if (dw <= -10) B.push([Math.min(1, -dw * .03), `${S.works.length ? '출근이' : '강남까지'} ${-dw}분 길어요`]); if (d.st[0][1] > st0 + 60) B.push([.4, '역이 더 멀어요']); if (hh0 > 300 && d.hh && d.hh < hh0 / 3) B.push([.25, '작은 단지예요']); if (!G.length) continue;
     G.sort((p, q) => q[0] - p[0]); B.sort((p, q) => q[0] - p[0]); const s = G.reduce((a, g) => a + g[0], 0) - B.reduce((a, g) => a + g[0], 0) - far * .012; if (s < .25) continue; L.push({ c: d, t: best, v: best.est, s, G, B, far });
   }
   return L.sort((p, q) => q.s - p.s);
