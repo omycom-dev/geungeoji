@@ -5,7 +5,11 @@ permissions:
   contents: write
 jobs:
   iphone:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
@@ -17,4 +21,4 @@ jobs:
         if: always()
         run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -q --orphan phone-ios && git rm -rqf --cached . && git add -f shots && git commit -qm '아이폰 화면' && git push -qf origin phone-ios
+          git checkout -q --orphan phone-${{ matrix.os }} && git rm -rqf --cached . && git add -f shots && git commit -qm '아이폰 화면' && git push -qf origin phone-${{ matrix.os }}
